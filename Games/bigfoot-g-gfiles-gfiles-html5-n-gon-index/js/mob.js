@@ -59,7 +59,33 @@ const mobs = {
         }
 
         function applySlow(whom) {
-            if (!whom.shield && !whom.isShielded) {
+            if (!whom.shield && !whom.isShielded && whom.alive) {
+                if (tech.isIceMaxHealthLoss && whom.health > 0.65 && whom.damageReduction > 0) whom.health = 0.66
+                if (tech.isIceKill && whom.health < 0.34 && whom.damageReduction > 0 && whom.alive) {
+                    // whom.death();
+                    whom.damage(Infinity);
+                    simulation.drawList.push({
+                        x: whom.position.x,
+                        y: whom.position.y,
+                        radius: whom.radius * 1.2,
+                        color: "rgb(0,100,255)",
+                        time: 8
+                    });
+                    simulation.drawList.push({
+                        x: whom.position.x,
+                        y: whom.position.y,
+                        radius: whom.radius * 0.7,
+                        color: "rgb(0,100,255)",
+                        time: 12
+                    });
+                    simulation.drawList.push({
+                        x: whom.position.x,
+                        y: whom.position.y,
+                        radius: whom.radius * 0.4,
+                        color: "rgb(0,100,255)",
+                        time: 16
+                    });
+                }
                 if (whom.isBoss) cycles = Math.floor(cycles * 0.25)
                 let i = whom.status.length
                 while (i--) {
@@ -68,8 +94,8 @@ const mobs = {
                 whom.isSlowed = true;
                 whom.status.push({
                     effect() {
-                        if (whom.speed > 2) {
-                            const drag = 0.95
+                        if (whom.speed > 1) {
+                            const drag = 0.94
                             Matter.Body.setVelocity(whom, {
                                 x: whom.velocity.x * drag,
                                 y: whom.velocity.y * drag
@@ -115,13 +141,19 @@ const mobs = {
             who.isStunned = true;
             who.status.push({
                 effect() {
-                    who.seePlayer.yes = false;
-                    who.seePlayer.recall = 0;
-                    who.seePlayer.position = {
-                        x: who.position.x + 100 * (Math.random() - 0.5),
-                        y: who.position.y + 100 * (Math.random() - 0.5)
+                    if (who.memory !== Infinity) {
+                        who.seePlayer.yes = false;
+                        who.seePlayer.recall = 0;
+                        who.seePlayer.position = {
+                            x: who.position.x + 100 * (Math.random() - 0.5),
+                            y: who.position.y + 100 * (Math.random() - 0.5)
+                        }
+                    } else {
+                        Matter.Body.setVelocity(who, {
+                            x: who.velocity.x * 0.6,
+                            y: who.velocity.y * 0.6
+                        });
                     }
-                    // && !who.isBoss
                     if (who.velocity.y < 2) who.force.y += who.mass * 0.0004 //extra gravity
 
                     //draw health bar
@@ -141,7 +173,6 @@ const mobs = {
                         ctx.lineTo(who.vertices[j].x, who.vertices[j].y);
                     }
                     ctx.lineTo(who.vertices[0].x, who.vertices[0].y);
-                    ctx.stroke();
                     ctx.fill();
                 },
                 endEffect() {
@@ -157,7 +188,7 @@ const mobs = {
             who.status.push({
                 effect() {
                     if ((simulation.cycle - this.startCycle) % 30 === 0) {
-                        let dmg = m.dmgScale * this.dmg
+                        let dmg = m.dmgScale * this.dmg * tech.radioactiveDamage
                         who.damage(dmg);
                         if (who.damageReduction) {
                             simulation.drawList.push({ //add dmg to draw queue
@@ -205,7 +236,11 @@ const mobs = {
     //     })
     //   }
     // },
-
+    deathCount: 0,
+    mobSpawnWithHealth: 1,
+    setMobSpawnHealth() {
+        mobs.mobSpawnWithHealth = 0.88 ** (tech.mobSpawnWithHealth) //+ (m.fieldMode === 0 || m.fieldMode === 7) * m.coupling
+    },
     //**********************************************************************************************
     //**********************************************************************************************
     spawn(xPos, yPos, sides, radius, color) {
@@ -226,7 +261,7 @@ const mobs = {
             onHit: undefined,
             alive: true,
             index: i,
-            health: tech.mobSpawnWithHealth,
+            health: mobs.mobSpawnWithHealth,
             showHealthBar: true,
             accelMag: 0.001 * simulation.accelScale,
             cd: 0, //game cycle when cooldown will be over
@@ -307,12 +342,6 @@ const mobs = {
                     this.seePlayer.position.y = player.position.y;
                 }
             },
-            // alwaysSeePlayerIfRemember() {
-            //     if (!m.isCloak && this.seePlayer.recall) {
-            //         this.seePlayer.position.x = player.position.x;
-            //         this.seePlayer.position.y = player.position.y;
-            //     }
-            // },
             seePlayerByHistory(depth = 30) { //depth max 60?  limit of history
                 if (!(simulation.cycle % this.seePlayerFreq)) {
                     if (Matter.Query.ray(map, this.position, this.playerPosRandomY()).length === 0 && !m.isCloak) {
@@ -559,6 +588,21 @@ const mobs = {
                     ctx.setLineDash([]);
                 }
             },
+            wing(a, radius = 250, ellipticity = 0.4, dmg = 0.0006) {
+                const minorRadius = radius * ellipticity
+                const perp = { x: Math.cos(a), y: Math.sin(a) } //
+                const where = Vector.add(this.position, Vector.mult(perp, radius + 0.8 * this.radius))
+
+                ctx.beginPath();
+                ctx.ellipse(where.x, where.y, radius, minorRadius, a, 0, 2 * Math.PI)
+                ctx.fill();
+
+                //check for wing -> player damage
+                const hitPlayer = Matter.Query.ray([player], this.position, Vector.add(this.position, Vector.mult(perp, radius * 2.05)), minorRadius)
+                if (hitPlayer.length && m.immuneCycle < m.cycle) {
+                    m.damage(dmg * simulation.dmgScale);
+                }
+            },
             searchSpring() {
                 //draw the two dots on the end of the springs
                 ctx.beginPath();
@@ -672,10 +716,40 @@ const mobs = {
                         vertexCollision(this.position, look, map);
                         vertexCollision(this.position, look, body);
                         if (best.dist2 != Infinity) {
-                            this.springTarget.x = best.x;
-                            this.springTarget.y = best.y;
-                            this.cons.length = 100 + 1.5 * this.radius;
-                            this.cons2.length = 100 + 1.5 * this.radius;
+                            if (Math.random() > 0.5) {
+                                this.springTarget.x = best.x;
+                                this.springTarget.y = best.y;
+                                this.cons.length = 100 + 1.5 * this.radius;
+                                this.cons2.length = 100 + 1.5 * this.radius;
+                            } else {
+                                this.springTarget2.x = best.x;
+                                this.springTarget2.y = best.y;
+                                this.cons.length = 100 + 1.5 * this.radius;
+                                this.cons2.length = 100 + 1.5 * this.radius;
+                            }
+
+
+
+                            // if (!(simulation.cycle % (this.seePlayerFreq * 2))) {
+                            //     const unit = Vector.normalise(Vector.sub(this.seePlayer.position, this.position))
+                            //     const goal = Vector.add(this.position, Vector.mult(unit, stepRange))
+                            //     this.springTarget.x = goal.x;
+                            //     this.springTarget.y = goal.y;
+                            //     // this.springTarget.x = this.seePlayer.position.x;
+                            //     // this.springTarget.y = this.seePlayer.position.y;
+                            //     this.cons.length = -200;
+                            //     this.cons2.length = 100 + 1.5 * this.radius;
+                            // } else if (!(simulation.cycle % this.seePlayerFreq)) {
+                            //     const unit = Vector.normalise(Vector.sub(this.seePlayer.position, this.position))
+                            //     const goal = Vector.add(this.position, Vector.mult(unit, stepRange))
+                            //     this.springTarget2.x = goal.x;
+                            //     this.springTarget2.y = goal.y;
+                            //     // this.springTarget2.x = this.seePlayer.position.x;
+                            //     // this.springTarget2.y = this.seePlayer.position.y;
+                            //     this.cons.length = 100 + 1.5 * this.radius;
+                            //     this.cons2.length = -200;
+                            // }
+
                         }
                     }
                 }
@@ -851,7 +925,7 @@ const mobs = {
                 //accelerate towards the searchTarget
                 if (!this.seePlayer.recall) {
                     const newTarget = function(that) {
-                        if (Math.random() < 0.0005) {
+                        if (Math.random() < 0.0007) {
                             that.searchTarget = player.position; //chance to target player
                         } else {
                             //target random body
@@ -1057,29 +1131,22 @@ const mobs = {
             },
             damage(dmg, isBypassShield = false) {
                 if ((!this.isShielded || isBypassShield) && this.alive) {
-                    dmg *= tech.damageFromTech()
-                    //mobs specific damage changes
-                    if (tech.isFarAwayDmg) dmg *= 1 + Math.sqrt(Math.max(500, Math.min(3000, this.distanceToPlayer())) - 500) * 0.0067 //up to 50% dmg at max range of 3500
-                    // if (this.shield) dmg *= 0.075
-                    // if (this.isBoss) dmg *= 0.25
-                    // if (this.damageReduction < 1) { //only used for bosses with this.armor()  or shields
-                    //     this.damageReductionGoal += dmg * this.damageReductionScale //reduce damageReductionGoal
-                    //     dmg *= this.damageReduction
-                    // }
-                    dmg *= this.damageReduction
-                    //energy and heal drain should be calculated after damage boosts
-                    if (tech.energySiphon && dmg !== Infinity && this.isDropPowerUp && m.immuneCycle < m.cycle) m.energy += Math.min(this.health, dmg) * tech.energySiphon
-                    if (tech.healthDrain && dmg !== Infinity && this.isDropPowerUp) {
-                        m.addHealth(Math.min(this.health, dmg) * tech.healthDrain)
-                        if (m.health > m.maxHealth) m.health = m.maxHealth
+                    if (dmg !== Infinity) {
+                        dmg *= tech.damageFromTech()
+                        //mobs specific damage changes
+                        if (tech.isFarAwayDmg) dmg *= 1 + Math.sqrt(Math.max(500, Math.min(3000, this.distanceToPlayer())) - 500) * 0.0067 //up to 33% dmg at max range of 3000
+                        dmg *= this.damageReduction
+                        //energy and heal drain should be calculated after damage boosts
+                        if (tech.energySiphon && dmg !== Infinity && this.isDropPowerUp && m.immuneCycle < m.cycle) m.energy += Math.min(this.health, dmg) * tech.energySiphon
+                        if (tech.healthDrain && dmg !== Infinity && this.isDropPowerUp && Math.random() < tech.healthDrain * Math.min(this.health, dmg)) {
+                            powerUps.spawn(m.pos.x + 20 * (Math.random() - 0.5), m.pos.y + 20 * (Math.random() - 0.5), "heal");
+                        }
+                        dmg /= Math.sqrt(this.mass)
                     }
-                    dmg /= Math.sqrt(this.mass)
                     this.health -= dmg
                     //this.fill = this.color + this.health + ')';
                     this.onDamage(dmg); //custom damage effects
-                    if ((this.health < 0.05 || isNaN(this.health)) && this.alive) {
-                        this.death();
-                    }
+                    if ((this.health < 0.01 || isNaN(this.health)) && this.alive) this.death();
                 }
             },
             onDamage() {
@@ -1128,7 +1195,7 @@ const mobs = {
                     if (tech.iceIXOnDeath && this.isSlowed) {
                         for (let i = 0, len = 2 * Math.sqrt(Math.min(this.mass, 25)) * tech.iceIXOnDeath; i < len; i++) b.iceIX(3, Math.random() * 2 * Math.PI, this.position)
                     }
-                    if (tech.deathSpawnsFromBoss || (tech.deathSpawns && this.isDropPowerUp)) {
+                    if (tech.deathSpawnsFromBoss || tech.deathSpawns) {
                         const spawns = tech.deathSpawns + tech.deathSpawnsFromBoss
                         const len = Math.min(12, spawns * Math.ceil(Math.random() * simulation.difficulty * spawns))
                         for (let i = 0; i < len; i++) {
@@ -1139,11 +1206,36 @@ const mobs = {
                             });
                         }
                     }
-                    if (tech.isEnergyLoss) m.energy *= 0.75;
+
+                    if (tech.deathSkipTime && !m.isBodiesAsleep) {
+                        requestAnimationFrame(() => {
+                            simulation.timePlayerSkip((this.isBoss ? 45 : 25) * tech.deathSkipTime)
+                            simulation.loop(); //ending with a wipe and normal loop fixes some very minor graphical issues where things are draw in the wrong locations
+                        }); //wrapping in animation frame prevents errors, probably
+
+                        // if (tech.isFlipFlopOn) {
+                        //     m.rewind(this.isBoss ? 45 : 25)
+                        // } else {
+                        //     requestAnimationFrame(() => {
+                        //         simulation.timePlayerSkip(this.isBoss ? 45 : 25)
+                        //         simulation.loop(); //ending with a wipe and normal loop fixes some very minor graphical issues where things are draw in the wrong locations
+                        //     }); //wrapping in animation frame prevents errors, probably
+                        // }
+                    }
+                    if (tech.isEnergyLoss) m.energy *= 0.8;
                     powerUps.spawnRandomPowerUp(this.position.x, this.position.y);
                     m.lastKillCycle = m.cycle; //tracks the last time a kill was made, mostly used in simulation.checks()
+                    mobs.mobDeaths++
+
                     if (Math.random() < tech.sporesOnDeath) {
-                        if (tech.isSporeWorm) {
+                        if (tech.isSporeFlea) {
+                            const len = Math.min(25, Math.floor(2 + this.mass * (0.5 + 0.5 * Math.random()))) / 2
+                            for (let i = 0; i < len; i++) {
+                                const speed = 10 + 5 * Math.random()
+                                const angle = 2 * Math.PI * Math.random()
+                                b.flea(this.position, { x: speed * Math.cos(angle), y: speed * Math.sin(angle) })
+                            }
+                        } else if (tech.isSporeWorm) {
                             const len = Math.min(25, Math.floor(2 + this.mass * (0.5 + 0.5 * Math.random()))) / 2
                             for (let i = 0; i < len; i++) b.worm(this.position)
                         } else {
@@ -1157,30 +1249,22 @@ const mobs = {
                     }
                     if (tech.isBotSpawnerReset) {
                         for (let i = 0, len = bullet.length; i < len; i++) {
-                            if (bullet[i].botType && bullet[i].endCycle !== Infinity) {
-                                bullet[i].endCycle = simulation.cycle + 840 //14 seconds
-                                // //draw a flash on top of bot
-                                // ctx.beginPath();
-                                // const v = bullet[i].vertices;
-                                // ctx.moveTo(v[0].x, v[0].y);
-                                // for (let i = 1; i < v.length; ++i) ctx.lineTo(v[i].x, v[i].y);
-                                // ctx.lineTo(v[0].x, v[0].y);
-                                // ctx.fillStyle = "#fff"
-                                // ctx.fill();
-                            }
+                            if (bullet[i].botType && bullet[i].endCycle !== Infinity) bullet[i].endCycle = simulation.cycle + 780 //13 seconds
                         }
                     }
                     if (Math.random() < tech.botSpawner) {
                         b.randomBot(this.position, false)
-                        bullet[bullet.length - 1].endCycle = simulation.cycle + 840 //14 seconds
+                        bullet[bullet.length - 1].endCycle = simulation.cycle + 780 //13 seconds
                         this.leaveBody = false; // no body since it turned into the bot
                     }
                     if (tech.isAddRemoveMaxHealth) {
                         if (this.isBoss && this.isDropPowerUp) {
-                            powerUps.spawn(this.position.x, this.position.y, "tech", false)
-                            // if (0.5 < Math.random()) powerUps.spawn(this.position.x, this.position.y, "tech", false)
+                            powerUps.spawn(this.position.x + 20, this.position.y, "tech", false)
+                            powerUps.spawn(this.position.x - 20, this.position.y, "ammo", false)
+                            powerUps.spawn(this.position.x, this.position.y + 20, "research", false)
+                            powerUps.spawn(this.position.x, this.position.y - 20, "heal", false)
                         } else {
-                            const amount = 0.0045
+                            const amount = 0.005
                             if (tech.isEnergyHealth) {
                                 if (m.maxEnergy > amount) {
                                     tech.healMaxEnergyBonus -= amount
@@ -1190,18 +1274,6 @@ const mobs = {
                                 tech.extraMaxHealth -= amount //decrease max health
                                 m.setMaxHealth();
                             }
-                        }
-                    }
-                    if (tech.removeMaxHealthOnKill) {
-                        const amount = 0.002
-                        if (tech.isEnergyHealth) {
-                            if (m.maxEnergy > amount) {
-                                tech.healMaxEnergyBonus -= amount
-                                m.setMaxEnergy();
-                            }
-                        } else if (m.maxHealth > amount) {
-                            tech.extraMaxHealth -= amount //decrease max health
-                            m.setMaxHealth();
                         }
                     }
                     if (tech.cloakDuplication && !this.isBoss) {
@@ -1258,10 +1330,8 @@ const mobs = {
             removeConsBB() {
                 for (let i = 0, len = consBB.length; i < len; ++i) {
                     if (consBB[i].bodyA === this) {
-                        if (consBB[i].bodyB.shield) {
-                            consBB[i].bodyB.do = function() {
-                                this.death();
-                            };
+                        if (consBB[i].bodyB.shield) { //&& !this.shield
+                            consBB[i].bodyB.do = function() { this.death() }
                         }
                         consBB[i].bodyA = consBB[i].bodyB;
                         consBB.splice(i, 1);
@@ -1269,9 +1339,7 @@ const mobs = {
                         break;
                     } else if (consBB[i].bodyB === this) {
                         if (consBB[i].bodyA.shield) {
-                            consBB[i].bodyA.do = function() {
-                                this.death();
-                            };
+                            consBB[i].bodyA.do = function() { this.death() }
                         }
                         consBB[i].bodyB = consBB[i].bodyA;
                         consBB.splice(i, 1);
@@ -1365,8 +1433,11 @@ const mobs = {
                     mob.splice(i, 1);
                     if (tech.isMobBlockFling) {
                         const who = body[body.length - 1]
-                        b.targetedBlock(who, true)
-                        Matter.Body.setAngularVelocity(who, (0.5 + 0.2 * Math.random()) * (Math.random() < 0.5 ? -1 : 1));
+                        if (!who.isNotHoldable) {
+                            b.targetedBlock(who)
+                            Matter.Body.setAngularVelocity(who, (0.5 + 0.2 * Math.random()) * (Math.random() < 0.5 ? -1 : 1));
+                            // who.torque += who.inertia * 0.002 * (Math.random() - 0.5)
+                        }
                     }
                 } else {
                     Matter.Composite.remove(engine.world, this);

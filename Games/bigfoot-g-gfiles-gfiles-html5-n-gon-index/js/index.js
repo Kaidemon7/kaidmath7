@@ -52,7 +52,7 @@ const cat = {
 }
 
 const color = { //light
-    background: "#ddd",
+    // background: "#ddd", // used instead:  document.body.style.backgroundColor
     block: "rgba(140,140,140,0.85)",
     blockS: "#222",
     map: "#444",
@@ -152,6 +152,12 @@ window.addEventListener('load', () => {
             }
             if (property === "level") document.getElementById("starting-level").value = Math.max(Number(set[property]) - 1, 0)
             if (property === "noPower") document.getElementById("no-power-ups").checked = Number(set[property])
+            if (property === "molMode") {
+                simulation.molecularMode = Number(set[property])
+                const i = 4 //update experiment text
+                m.fieldUpgrades[i].description = m.fieldUpgrades[i].setDescription()
+                document.getElementById(`field-${i}`).innerHTML = `<div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${build.nameLink(m.fieldUpgrades[i].name)}</div> ${m.fieldUpgrades[i].description}`
+            }
             // if (property === "seed") {
             //     document.getElementById("seed").placeholder = Math.initialSeed = String(set[property])
             //     Math.seed = Math.abs(Math.hash(Math.initialSeed))
@@ -187,7 +193,7 @@ window.addEventListener('load', () => {
 const canvas = document.getElementById("canvas");
 //using "const" causes problems in safari when an ID shares the same name.
 const ctx = canvas.getContext("2d");
-// const ctx = canvas.getContext('2d', { alpha: false });  //optimization, but doesn't work
+// const ctx = canvas.getContext('2d', { alpha: false }); //optimization, this works if you wipe with the background color of each level
 
 document.body.style.backgroundColor = "#fff";
 
@@ -218,36 +224,78 @@ window.onresize = () => {
 for (let i = 0, len = tech.tech.length; i < len; i++) {
     if (!tech.tech[i].link) tech.tech[i].link = `<a target="_blank" href='https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(tech.tech[i].name).replace(/'/g, '%27')}&title=Special:Search' class="link">${tech.tech[i].name}</a>`
 }
-
 const build = {
-    // onLoadPowerUps() {
-    //     const set = getUrlVars()
-    //     if (Object.keys(set).length !== 0) {
-    //         for (const property in set) {
-    //             set[property] = set[property].replace(/%20/g, " ")
-    //             if (property.substring(0, 3) === "gun") b.giveGuns(set[property])
-    //             if (property.substring(0, 3) === "tech") tech.giveTech(set[property])
-    //             if (property === "field") m.setField(set[property])
-    //             if (property === "difficulty") {
-    //                 simulation.difficultyMode = Number(set[property])
-    //                 document.getElementById("difficulty-select").value = Number(set[property])
-    //             }
-    //             if (property === "level") {
-    //                 level.levelsCleared += Number(set[property]);
-    //                 level.difficultyIncrease(Number(set[property]) * simulation.difficultyMode) //increase difficulty based on modes
-    //                 spawn.setSpawnList(); //picks a couple mobs types for a themed random mob spawns
-    //                 level.onLevel++
-    //             }
-    //         }
-    //         for (let i = 0; i < bullet.length; ++i) Matter.Composite.remove(engine.world, bullet[i]);
-    //         bullet = []; //remove any bullets that might have spawned from tech
-    //         if (b.inventory.length > 0) {
-    //             b.activeGun = b.inventory[0] //set first gun to active gun
-    //             simulation.makeGunHUD();
-    //         }
-    //     }
-    // },
+    pixelDraw() {
+        let count = 0
+        let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let data = imgData.data;
+
+        function loop() {
+            count++
+            if (!(count % 2)) {
+                for (let y = 0; y < canvas.height; ++y) {
+                    for (let x = 0; x < canvas.width; x += 1) {
+                        const index = (y * canvas.width + x) * 4;
+                        // let mag = 0;
+                        //   for (let j = 0, len = who.length; j < len; j++) {
+                        //     const dx = who[j].position.x - x;
+                        //     const dy = who[j].position.y - y;
+                        //     mag -= who[j].charge / (Math.sqrt(dx * dx + dy * dy) + 1);
+                        //   }
+
+                        //get dark
+                        // data[index + 0] *= 0.96
+                        // data[index + 1] *= 0.96
+                        // data[index + 2] *= 0.96
+                        // data[index + 3] -= 1; // alpha
+
+                        //invert
+                        data[index + 0] = 255 - data[index + 0] // red
+                        data[index + 1] = 255 - data[index + 1] // green
+                        data[index + 2] = 255 - data[index + 2] // blue
+                    }
+                }
+
+
+                // fade alpha for all pixels
+                // for (let i = 0; i < data.length; i += 4) {
+                //     if (data[i + 3] > 0) {
+                //         data[i + 3]--;
+                //     }
+                // }
+
+                //add random speckles
+                // for (let i = 0, len = Math.floor(data.length / 15000); i < len; ++i) {
+                //     const index = Math.floor((Math.random() * data.length) / 4) * 4;
+                //     data[index + 0] = 255; // red
+                //     data[index + 1] = 255; // green
+                //     data[index + 2] = 255; // blue
+                //     data[index + 3] = Math.floor(Math.random() * Math.random() * 155); // alpha
+                // }
+
+                // ctx.putImageData(imgData, 0, 1); //pixels fall because of the 1 in third parameter
+                ctx.putImageData(imgData, 0, 0);
+            }
+            if (simulation.paused && m.alive) requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    },
     pauseGrid() {
+        // build.pixelDraw();
+
+
+
+
+
+        //used for junk estimation
+        let junkCount = 0
+        let totalCount = 1 //start at one to avoid NaN issues
+        for (let i = 0; i < tech.tech.length; i++) {
+            if (tech.tech[i].count < tech.tech[i].maxCount && tech.tech[i].allowed() && !tech.tech[i].isBanished) {
+                totalCount += tech.tech[i].frequency
+                if (tech.tech[i].isJunk) junkCount += tech.tech[i].frequency
+            }
+        }
         //left side
         let botText = ""
         if (tech.nailBotCount) botText += `<br>nail-bots: ${tech.nailBotCount}`
@@ -264,54 +312,50 @@ const build = {
 <br><br><svg class="SVG-button" onclick="build.shareURL(false)" width="92" height="20" style="padding:0px; margin: 1px;">
     <g stroke='none' fill='#333' stroke-width="2" font-size="14px" font-family="Ariel, sans-serif"> <text x="5" y="15">copy build url</text></g>
 </svg><br>`
-        //{ /* <strong class='color-d'>damage</strong> increase: ${((tech.damageFromTech()-1)*100).toFixed(0)}% */ }
-        // <br>damage difficulty reduction: ${((1-m.dmgScale)*100).toFixed(2)}%
-        // <br>effective damage: ${(((tech.damageFromTech()-1)*m.dmgScale)*100).toFixed(0)}%
-        // <br>
-        // <br><strong class='color-d'>damage</strong> =  ${((tech.damageFromTech())*100).toFixed(0)}% × ${((m.dmgScale)*100).toFixed(2)}% = ${(((tech.damageFromTech())*m.dmgScale)*100).toFixed(0)}%
-        /// <br>heal difficulty scale: ${(simulation.healScale*100).toFixed(1)}%
-        text +=
-            `
-<br>effective <strong class='color-d'>damage</strong>: ${(tech.damageFromTech() * m.dmgScale).toPrecision(4)}
-<br>damage: ${((tech.damageFromTech())).toPrecision(4)}, difficulty: ${((m.dmgScale)).toPrecision(4)}
-<br>
-<br>effective <strong class='color-harm'>harm</strong>: ${(simulation.dmgScale*m.harmReduction()).toPrecision(4)}
-<br>reduction: ${(m.harmReduction()).toPrecision(4)}, difficulty: ${(simulation.dmgScale).toPrecision(4)}
-<br>
+        text += `
+<br><strong class='color-d'>damage</strong>: ${((tech.damageFromTech())).toPrecision(3)} &nbsp; &nbsp; difficulty: ${((m.dmgScale)).toPrecision(3)}
+<br><strong class='color-defense'>defense</strong>: ${tech.isEnergyHealth  ? (1-Math.pow(m.harmReduction(), 0.1)).toPrecision(3) : (1-m.harmReduction()).toPrecision(3) } &nbsp; &nbsp; difficulty: ${(1/simulation.dmgScale).toPrecision(3)}
+<br><strong><em>fire rate</em></strong>: ${((1-b.fireCDscale)*100).toFixed(b.fireCDscale < 0.1 ? 2 : 0)}%
+${tech.duplicationChance() ?  `<br><strong class='color-dup'>duplication</strong>: ${(tech.duplicationChance()*100).toFixed(0)}%`: ""}
+${m.coupling ? `<br><strong class='color-coupling'>coupling</strong>: ${(m.coupling).toFixed(2)} &nbsp; <span style = 'font-size:90%;'>`+m.couplingDescription()+"</span>": ""}
 ${botText}
-<br><strong class='color-h'>health</strong>: (${(m.health*100).toFixed(0)} / ${(m.maxHealth*100).toFixed(0)}) &nbsp; <strong class='color-f'>energy</strong>: (${(m.energy*100).toFixed(0)} / ${(m.maxEnergy*100).toFixed(0)})
-<br><strong class='color-g'>gun</strong>: ${b.activeGun !== null ? b.guns[b.activeGun].name: "null"} &nbsp; <strong class='color-g'>ammo</strong>: ${b.activeGun !== null ? b.guns[b.activeGun].ammo: "0"}
-<br><strong><em>fire delay</em></strong> decrease: ${((1-b.fireCDscale)*100).toFixed(b.fireCDscale < 0.1 ? 2 : 0)}%
-<br><strong class='color-dup'>duplication</strong> chance: ${(tech.duplicationChance()*100).toFixed(0)}%
+<br>
+<br><strong class='color-h'>health</strong>: (${(m.health*100).toFixed(0)} / ${(m.maxHealth*100).toFixed(0)})
+<br><strong class='color-f'>energy</strong>: (${(m.energy*100).toFixed(0)} / ${(m.maxEnergy*100).toFixed(0)}) +(${(m.fieldRegen*6000).toFixed(0)}/s)
+<br><strong class='color-g'>gun</strong>: ${b.activeGun === null || b.activeGun === undefined ? "undefined":b.guns[b.activeGun].name} &nbsp; <strong class='color-g'>ammo</strong>: ${b.activeGun === null || b.activeGun === undefined ? "0":b.guns[b.activeGun].ammo}
 <br><strong class='color-m'>tech</strong>: ${tech.totalCount}  &nbsp; <strong class='color-r'>research</strong>: ${powerUps.research.count}  
-<br>position: (${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}) &nbsp; velocity: (${player.velocity.x.toFixed(1)}, ${player.velocity.y.toFixed(1)})
-<br>mouse: (${simulation.mouseInGame.x.toFixed(1)}, ${simulation.mouseInGame.y.toFixed(1)}) &nbsp; mass: ${player.mass.toFixed(1)}      
+${junkCount ?  `<br><strong class='color-j'>JUNK</strong>: ${(junkCount / totalCount * 100).toFixed(1)}%  `: ""}
+ 
 <br>
 <br>seed: ${Math.initialSeed}
 <br>level: ${level.levels[level.onLevel]} (${level.difficultyText()}) &nbsp; ${m.cycle} cycles
-<br>${mob.length} mobs, &nbsp; ${body.length} blocks, &nbsp; ${bullet.length} bullets, &nbsp; ${powerUp.length} power ups
+<br>mobs: ${mob.length} &nbsp; deaths: ${mobs.mobDeaths}
+<br>blocks: ${body.length} &nbsp; bullets: ${bullet.length} &nbsp; power ups: ${powerUp.length} 
+<br>position: (${player.position.x.toFixed(1)}, ${player.position.y.toFixed(1)}) &nbsp; velocity: (${player.velocity.x.toFixed(1)}, ${player.velocity.y.toFixed(1)})
+<br>mouse: (${simulation.mouseInGame.x.toFixed(1)}, ${simulation.mouseInGame.y.toFixed(1)}) &nbsp; mass: ${player.mass.toFixed(1)}   
 ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
 </div>`;
         for (let i = 0, len = b.inventory.length; i < len; i++) {
             text += `<div class="pause-grid-module"><div class="grid-title"><div class="circle-grid gun"></div> &nbsp; ${build.nameLink(b.guns[b.inventory[i]].name)} - <span style="font-size:100%;font-weight: 100;">${b.guns[b.inventory[i]].ammo}</span></div> ${b.guns[b.inventory[i]].description}</div>`
         }
         let el = document.getElementById("pause-grid-left")
-        el.style.display = "grid"
+        el.style.display = tech.isNoDraftPause ? "none" : "grid" //disabled for eternalism because eternalism lets the player play while this menu is up but the menu doesn't update
         el.innerHTML = text
-
         //right side
         text = "";
-        if (tech.isPauseSwitchField) {
+        if (tech.isPauseSwitchField && !simulation.isChoosing) {
             text += `<div class="pause-grid-module" id ="pause-field" style="animation: fieldColorCycle 1s linear infinite alternate;"><div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${build.nameLink(m.fieldUpgrades[m.fieldMode].name)}</div> ${m.fieldUpgrades[m.fieldMode].description}</div>`
         } else {
             text += `<div class="pause-grid-module" id ="pause-field"><div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${build.nameLink(m.fieldUpgrades[m.fieldMode].name)}</div> ${m.fieldUpgrades[m.fieldMode].description}</div>`
         }
 
-        const style = tech.isPauseEjectTech ? 'style="animation: techColorCycle 1s linear infinite alternate;"' : ''
+        const style = (tech.isPauseEjectTech && !simulation.isChoosing) ? 'style="animation: techColorCycle 1s linear infinite alternate;"' : ''
         for (let i = 0, len = tech.tech.length; i < len; i++) {
-            if (tech.tech[i].count > 0 && !tech.tech[i].isNonRefundable) {
+            if (tech.tech[i].count > 0) {
                 const techCountText = tech.tech[i].count > 1 ? `(${tech.tech[i].count}x)` : "";
-                if (tech.tech[i].isFieldTech) {
+                if (tech.tech[i].isNonRefundable) {
+                    text += `<div class="pause-grid-module" id ="${i}-pause-tech" onclick="powerUps.pauseEjectTech(${i})" style = "border: 0px; opacity:0.5; font-size: 60%; line-height: 130%; margin: 1px; padding-top: 6px; padding-bottom: 6px;"><div class="grid-title">${tech.tech[i].link} ${techCountText}</div>${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div></div>`
+                } else if (tech.tech[i].isFieldTech) {
                     text += `<div class="pause-grid-module" id ="${i}-pause-tech" onclick="powerUps.pauseEjectTech(${i})" ${style}><div class="grid-title">
                                             <span style="position:relative;">
                                                 <div class="circle-grid tech" style="position:absolute; top:0; left:0;opacity:0.8;"></div>
@@ -335,13 +379,31 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
             }
         }
         el = document.getElementById("pause-grid-right")
-        el.style.display = "grid"
+        el.style.display = tech.isNoDraftPause ? "none" : "grid" //disabled for eternalism because eternalism lets the player play while this menu is up but the menu doesn't update
         el.innerHTML = text
+
+        document.getElementById("tech").style.display = "none"
+        document.getElementById("guns").style.display = "none"
+        document.getElementById("field").style.display = "none"
+        document.getElementById("health").style.display = "none"
+        document.getElementById("health-bg").style.display = "none"
     },
     unPauseGrid() {
+        document.getElementById("tech").style.display = "inline"
+        document.getElementById("guns").style.display = "inline"
+        document.getElementById("field").style.display = "inline"
+        if (tech.isEnergyHealth) {
+            document.getElementById("health").style.display = "none"
+            document.getElementById("health-bg").style.display = "none"
+        } else {
+            document.getElementById("health").style.display = "inline"
+            document.getElementById("health-bg").style.display = "inline"
+        }
         // document.body.style.overflow = "hidden"
         document.getElementById("pause-grid-left").style.display = "none"
         document.getElementById("pause-grid-right").style.display = "none"
+        document.getElementById("pause-grid-right").style.opacity = "1"
+        document.getElementById("pause-grid-left").style.opacity = "1"
         window.scrollTo(0, 0);
     },
     isExperimentSelection: false,
@@ -372,7 +434,27 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
                 document.getElementById("field-" + m.fieldMode).classList.remove("build-field-selected");
                 m.setField(index)
                 who.classList.add("build-field-selected");
+            } else if (m.fieldMode === 4) {
+                const i = 4 //update experiment text
+                simulation.molecularMode++
+                if (simulation.molecularMode > i - 1) simulation.molecularMode = 0
+                m.fieldUpgrades[i].description = m.fieldUpgrades[i].setDescription()
+                document.getElementById(`field-${i}`).innerHTML = `<div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${build.nameLink(m.fieldUpgrades[i].name)}</div> ${m.fieldUpgrades[i].description}`
             }
+
+            // if (m.fieldMode === 4 && simulation.molecularMode < 3) {
+            //     simulation.molecularMode++
+            //     m.fieldUpgrades[4].description = m.fieldUpgrades[4].setDescription()
+            // } else {
+            //     m.setField((m.fieldMode === m.fieldUpgrades.length - 1) ? 1 : m.fieldMode + 1) //cycle to next field
+
+            //     if (m.fieldMode === 4) {
+            //         simulation.molecularMode = 0
+            //         m.fieldUpgrades[4].description = m.fieldUpgrades[4].setDescription()
+            //     }
+            // }
+
+
         } else if (type === "tech") {
             if (tech.tech[index].count < tech.tech[index].maxCount) {
                 // if (!tech.tech[index].isLore && !tech.tech[index].isNonRefundable && !who.classList.contains("build-tech-selected")) who.classList.add("build-tech-selected");
@@ -410,7 +492,7 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
         //update tech text //disable not allowed tech
         for (let i = 0, len = tech.tech.length; i < len; i++) {
             const techID = document.getElementById("tech-" + i)
-            if (!tech.tech[i].isExperimentHide && !tech.tech[i].isNonRefundable && (!tech.tech[i].isJunk || tech.tech[i].isExperimentalMode || localSettings.isJunkExperiment)) {
+            if ((!tech.tech[i].isJunk || localSettings.isJunkExperiment)) { //!tech.tech[i].isNonRefundable && //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  does removing this cause problems????
                 if (tech.tech[i].allowed() || isAllowed || tech.tech[i].count > 0) {
                     const techCountText = tech.tech[i].count > 1 ? `(${tech.tech[i].count}x)` : "";
                     // <div class="circle-grid-small research" style="position:absolute; top:13px; left:30px;opacity:0.85;"></div>
@@ -439,8 +521,6 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
                         </div>`
                     } else if (tech.tech[i].isJunk) {
                         techID.innerHTML = `<div class="grid-title"><div class="circle-grid junk"></div> &nbsp; ${tech.tech[i].link} ${techCountText}</div>${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() : tech.tech[i].description}</div>`
-                    } else if (tech.tech[i].isExperimentalMode) {
-                        techID.innerHTML = `<div class="grid-title">${tech.tech[i].name}</div>${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
                     } else {
                         techID.innerHTML = `<div class="grid-title"><div class="circle-grid tech"></div> &nbsp; ${tech.tech[i].link} ${techCountText}</div>${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() : tech.tech[i].description}</div>`
                     }
@@ -510,17 +590,16 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
             text += `<div id = "gun-${i}" class="experiment-grid-module" onclick="build.choosePowerUp(this,${i},'gun')"><div class="grid-title"><div class="circle-grid gun"></div> &nbsp; ${build.nameLink(b.guns[i].name)}</div> ${b.guns[i].description}</div>`
         }
         for (let i = 0, len = tech.tech.length; i < len; i++) {
-            if (!tech.tech[i].isExperimentHide && (!tech.tech[i].isJunk || localSettings.isJunkExperiment)) { //&& (!tech.tech[i].isNonRefundable || tech.tech[i].isExperimentalMode)) {
-                if (tech.tech[i].allowed() && (!tech.tech[i].isNonRefundable || tech.tech[i].isExperimentalMode || localSettings.isJunkExperiment)) { // || tech.tech[i].name === "+1 cardinality") { //|| tech.tech[i].name === "leveraged investment"
-                    if (tech.tech[i].isExperimentalMode) {
-                        text += `<div id="tech-${i}" class="experiment-grid-module" onclick="build.choosePowerUp(this,${i},'tech')"><div class="grid-title">${tech.tech[i].name}</div> ${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
-                    } else if (tech.tech[i].isJunk) {
+            if (!tech.tech[i].isJunk || localSettings.isJunkExperiment) {
+                if (tech.tech[i].allowed() && (!tech.tech[i].isNonRefundable || localSettings.isJunkExperiment)) { // || tech.tech[i].name === "+1 cardinality") { //|| tech.tech[i].name === "leveraged investment"
+                    if (tech.tech[i].isJunk) {
                         text += `<div id="tech-${i}" class="experiment-grid-module" onclick="build.choosePowerUp(this,${i},'tech')"><div class="grid-title"><div class="circle-grid junk"></div> &nbsp; ${tech.tech[i].link}</div> ${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
                     } else {
                         text += `<div id="tech-${i}" class="experiment-grid-module" onclick="build.choosePowerUp(this,${i},'tech')"><div class="grid-title"><div class="circle-grid tech"></div> &nbsp; ${tech.tech[i].link}</div> ${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
                     }
                 } else {
                     text += `<div id="tech-${i}" class="experiment-grid-module experiment-grid-disabled"><div class="grid-title"> ${tech.tech[i].name}</div> ${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
+                    // text += `<div id="tech-${i}" class="experiment-grid-module experiment-grid-disabled"><div class="grid-title"> ${tech.tech[i].name}</div> ${tech.tech[i].descriptionFunction ? tech.tech[i].descriptionFunction() :tech.tech[i].description}</div>`
                 }
             }
         }
@@ -577,12 +656,19 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
         count = 0;
         for (let i = 0; i < tech.tech.length; i++) {
             for (let j = 0; j < tech.tech[i].count; j++) {
-                if (!tech.tech[i].isLore && !tech.tech[i].isJunk && !tech.tech[i].isNonRefundable && !tech.tech[i].isExperimentHide) {
+                if (!tech.tech[i].isLore && !tech.tech[i].isJunk && !tech.tech[i].isNonRefundable) {
                     url += `&tech${count}=${encodeURIComponent(tech.tech[i].name.trim())}`
                     count++
                 }
             }
         }
+        url += `&molMode=${encodeURIComponent(simulation.molecularMode)}`
+        // if (property === "molMode") {
+        //     simulation.molecularMode = Number(set[property])
+        //     m.fieldUpgrades[i].description = m.fieldUpgrades[i].setDescription()
+        //     document.getElementById(`field-${i}`).innerHTML = `<div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${build.nameLink(m.fieldUpgrades[i].name)}</div> ${m.fieldUpgrades[i].description}`
+        // }
+
         url += `&field=${encodeURIComponent(m.fieldUpgrades[m.fieldMode].name.trim())}`
         url += `&difficulty=${simulation.difficultyMode}`
         if (isCustom) {
@@ -639,13 +725,7 @@ ${simulation.isCheating ? "<br><br><em>lore disabled</em>": ""}
         build.hasExperimentalMode = false
         if (!simulation.isCheating) {
             for (let i = 0, len = tech.tech.length; i < len; i++) {
-                if (tech.tech[i].count > 0) {
-                    if (tech.tech[i].isExperimentalMode) {
-                        build.hasExperimentalMode = true
-                    } else if (!tech.tech[i].isLore) {
-                        simulation.isCheating = true;
-                    }
-                }
+                if (tech.tech[i].count > 0 && !tech.tech[i].isLore) simulation.isCheating = true;
             }
             if (b.inventory.length !== 0 || m.fieldMode !== 0) simulation.isCheating = true;
         }
@@ -793,6 +873,7 @@ const input = {
                 event.code === input.key.left ||
                 event.code === input.key.right ||
                 event.code === input.key.pause ||
+                // event.code === "Escape" ||
                 event.code === input.key.nextGun ||
                 event.code === input.key.previousGun ||
                 event.code === input.key.testing
@@ -882,6 +963,7 @@ window.addEventListener("keyup", function(event) {
 });
 
 window.addEventListener("keydown", function(event) {
+    // console.log(event.code)
     switch (event.code) {
         case input.key.right:
         case "ArrowRight":
@@ -904,7 +986,7 @@ window.addEventListener("keydown", function(event) {
             input.fire = true
             break
         case input.key.field:
-            event.preventDefault();
+            // event.preventDefault();
             input.field = true
             break
         case input.key.nextGun:
@@ -913,6 +995,7 @@ window.addEventListener("keydown", function(event) {
         case input.key.previousGun:
             simulation.previousGun();
             break
+            // case "Escape":
         case input.key.pause:
             if (!simulation.isChoosing && input.isPauseKeyReady && m.alive) {
                 input.isPauseKeyReady = false
@@ -925,16 +1008,25 @@ window.addEventListener("keydown", function(event) {
                     // level.levelAnnounce();
                     document.body.style.cursor = "none";
                     requestAnimationFrame(cycle);
-                } else {
+                } else if (!tech.isNoDraftPause) {
                     simulation.paused = true;
                     build.pauseGrid()
                     document.body.style.cursor = "auto";
 
                     if (tech.isPauseSwitchField || simulation.testing) {
                         document.getElementById("pause-field").addEventListener("click", () => {
-                            const energy = m.energy
-                            m.setField((m.fieldMode === m.fieldUpgrades.length - 1) ? 1 : m.fieldMode + 1) //cycle to next field
-                            m.energy = energy
+                            const energy = m.energy //save current energy
+                            if (m.fieldMode === 4 && simulation.molecularMode < 3) {
+                                simulation.molecularMode++
+                                m.fieldUpgrades[4].description = m.fieldUpgrades[4].setDescription()
+                            } else {
+                                m.setField((m.fieldMode === m.fieldUpgrades.length - 1) ? 0 : m.fieldMode + 1) //cycle to next field
+                                if (m.fieldMode === 4) {
+                                    simulation.molecularMode = 0
+                                    m.fieldUpgrades[4].description = m.fieldUpgrades[4].setDescription()
+                                }
+                            }
+                            m.energy = energy //return to current energy
                             document.getElementById("pause-field").innerHTML = `<div class="grid-title"><div class="circle-grid field"></div> &nbsp; ${m.fieldUpgrades[m.fieldMode].name}</div> ${m.fieldUpgrades[m.fieldMode].description}`
                         });
                     }
@@ -943,6 +1035,10 @@ window.addEventListener("keydown", function(event) {
             break
         case input.key.testing:
             if (m.alive && localSettings.loreCount > 0) {
+                if (simulation.difficultyMode > 4) {
+                    simulation.makeTextLog("<em>testing mode disabled for this difficulty</em>");
+                    break
+                }
                 if (simulation.testing) {
                     simulation.testing = false;
                     simulation.loop = simulation.normalLoop
@@ -973,7 +1069,7 @@ window.addEventListener("keydown", function(event) {
                             </tr>                            
                             <tr>
                                 <td class='key-input-pause'>H</td>
-                                <td class='key-used'>harm immunity</td>
+                                <td class='key-used'>+100% defense</td>
                             </tr>
                             <tr>
                                 <td class='key-input-pause'>B</td>
@@ -1134,18 +1230,18 @@ document.body.addEventListener("mousemove", (e) => {
 document.body.addEventListener("mouseup", (e) => {
     // input.fire = false;
     // console.log(e)
-    if (e.which === 3) {
-        input.field = false;
-    } else {
+    if (e.button === 0) {
         input.fire = false;
+    } else if (e.button === 2) {
+        input.field = false;
     }
 });
 
 document.body.addEventListener("mousedown", (e) => {
-    if (e.which === 3) {
-        input.field = true;
-    } else {
+    if (e.button === 0) {
         input.fire = true;
+    } else if (e.button === 2) {
+        input.field = true;
     }
 });
 
@@ -1219,7 +1315,6 @@ if (localstorageCheck()) {
     localSettings = { isAllowed: false }
 }
 
-
 if (localSettings.isAllowed && !localSettings.isEmpty) {
     console.log('restoring previous settings')
 
@@ -1250,10 +1345,25 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
         simulation.fpsCapDefault = Number(localSettings.fpsCapDefault)
     }
     document.getElementById("fps-select").value = localSettings.fpsCapDefault
+
+    if (!localSettings.banList) localSettings.banList = ""
+    if (localSettings.banList.length === 0 || localSettings.banList === "undefined") {
+        localSettings.banList = ""
+        localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
+    }
+    document.getElementById("banned").value = localSettings.banList
+
+    if (!localSettings.isLoreDoesNotNeedReset) {
+        localSettings.isLoreDoesNotNeedReset = true
+        localSettings.loreCount = 0; //this sets what conversation is heard
+        if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
+    }
+
 } else {
     console.log('setting default localSettings')
     const isAllowed = localSettings.isAllowed //don't overwrite isAllowed value
     localSettings = {
+        banList: "",
         isAllowed: isAllowed,
         personalSeeds: [],
         isJunkExperiment: false,
@@ -1264,8 +1374,9 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
         isTrainingNotAttempted: true,
         levelsClearedLastGame: 0,
         loreCount: 0,
+        isLoreDoesNotNeedReset: false,
         isHuman: false,
-        key: undefined
+        key: undefined,
     };
     input.setDefault()
     if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
@@ -1273,6 +1384,7 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
     simulation.isCommunityMaps = localSettings.isCommunityMaps
     document.getElementById("difficulty-select").value = localSettings.difficultyMode
     document.getElementById("fps-select").value = localSettings.fpsCapDefault
+    document.getElementById("banned").value = localSettings.banList
 }
 document.getElementById("control-testing").style.visibility = (localSettings.loreCount === 0) ? "hidden" : "visible"
 // document.getElementById("experiment-button").style.visibility = (localSettings.loreCount === 0) ? "hidden" : "visible"
@@ -1293,6 +1405,11 @@ document.getElementById("fps-select").addEventListener("input", () => {
     if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
 });
 
+document.getElementById("banned").addEventListener("input", () => {
+    localSettings.banList = document.getElementById("banned").value
+    if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
+});
+
 document.getElementById("community-maps").addEventListener("input", () => {
     simulation.isCommunityMaps = document.getElementById("community-maps").checked
     localSettings.isCommunityMaps = simulation.isCommunityMaps
@@ -1305,6 +1422,7 @@ document.getElementById("difficulty-select").addEventListener("input", () => {
     lore.setTechGoal()
     localSettings.difficultyMode = simulation.difficultyMode
     localSettings.levelsClearedLastGame = 0 //after changing difficulty, reset run history
+    localSettings.entanglement = undefined //after changing difficulty, reset stored tech
     if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
 });
 

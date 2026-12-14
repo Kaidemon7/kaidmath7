@@ -56,12 +56,20 @@ const m = {
         light: 100,
     },
     setFillColors() {
-        this.fillColor = `hsl(${m.color.hue},${m.color.sat}%,${m.color.light}%)`
-        this.fillColorDark = `hsl(${m.color.hue},${m.color.sat}%,${m.color.light - 25}%)`
+        m.fillColor = `hsl(${m.color.hue},${m.color.sat}%,${m.color.light}%)`
+        m.fillColorDark = `hsl(${m.color.hue},${m.color.sat}%,${m.color.light - 25}%)`
         let grd = ctx.createLinearGradient(-30, 0, 30, 0);
         grd.addColorStop(0, m.fillColorDark);
         grd.addColorStop(1, m.fillColor);
-        this.bodyGradient = grd
+        m.bodyGradient = grd
+    },
+    setFillColorsAlpha(alpha = 0.5) {
+        m.fillColor = `hsla(${m.color.hue},${m.color.sat}%,${m.color.light}%,${alpha})`
+        m.fillColorDark = `hsla(${m.color.hue},${m.color.sat}%,${m.color.light - 25}%,${alpha})`
+        let grd = ctx.createLinearGradient(-30, 0, 30, 0);
+        grd.addColorStop(0, m.fillColorDark);
+        grd.addColorStop(1, m.fillColor);
+        m.bodyGradient = grd
     },
     height: 42,
     yOffWhen: {
@@ -77,8 +85,8 @@ const m = {
     setMovement() {
         // m.Fx = 0.08 / mass * tech.squirrelFx 
         // m.FxAir = 0.4 / mass / mass 
-        m.Fx = tech.baseFx * tech.squirrelFx * (tech.isFastTime ? 1.5 : 1) / player.mass //base player mass is 5
-        m.jumpForce = tech.baseJumpForce * tech.squirrelJump * (tech.isFastTime ? 1.13 : 1) / player.mass / player.mass //base player mass is 5
+        m.Fx = tech.baseFx * m.fieldFx * tech.squirrelFx * (tech.isFastTime ? 1.5 : 1) / player.mass //base player mass is 5
+        m.jumpForce = tech.baseJumpForce * m.fieldJump * tech.squirrelJump * (tech.isFastTime ? 1.13 : 1) / player.mass / player.mass //base player mass is 5
     },
     FxAir: 0.016, // 0.4/5/5  run Force in Air
     yOff: 70,
@@ -133,25 +141,26 @@ const m = {
     legLength2: 45,
     transX: 0,
     transY: 0,
-    history: [], //tracks the last second of player position
+    history: new Array(600), //[], //tracks the last second of player position
     rewindCount: 0, //used with CPT
     resetHistory() {
+        const set = {
+            position: {
+                x: player.position.x,
+                y: player.position.y,
+            },
+            velocity: {
+                x: player.velocity.x,
+                y: player.velocity.y
+            },
+            yOff: m.yOff,
+            angle: m.angle,
+            health: m.health,
+            energy: m.energy,
+            activeGun: b.activeGun
+        }
         for (let i = 0; i < 600; i++) { //reset history
-            m.history[i] = {
-                position: {
-                    x: player.position.x,
-                    y: player.position.y,
-                },
-                velocity: {
-                    x: player.velocity.x,
-                    y: player.velocity.y
-                },
-                yOff: m.yOff,
-                angle: m.angle,
-                health: m.health,
-                energy: m.energy,
-                activeGun: b.activeGun
-            }
+            m.history[i] = set
         }
     },
     move() {
@@ -308,6 +317,7 @@ const m = {
     },
     alive: false,
     switchWorlds() {
+        powerUps.boost.endCycle = 0
         const totalGuns = b.inventory.length
         //track ammo/ ammoPack count
         let ammoCount = 0
@@ -335,7 +345,7 @@ const m = {
                     !tech.tech[i].isFromAppliedScience &&
                     tech.tech[i].name !== "many-worlds" &&
                     tech.tech[i].name !== "Ψ(t) collapse" &&
-                    tech.tech[i].name !== "non-unitary operator" &&
+                    tech.tech[i].name !== "Hilbert space" &&
                     tech.tech[i].name !== "-quantum leap-"
                 ) {
                     totalTech += tech.tech[i].count
@@ -352,6 +362,7 @@ const m = {
         tech.cancelCount = 0;
         tech.extraMaxHealth = 0;
         tech.totalCount = 0;
+        tech.countJunkTech();
         const randomBotCount = b.totalBots()
         b.zeroBotCount()
         //remove all bullets, respawn bots
@@ -362,11 +373,8 @@ const m = {
         m.health = m.health * (1 + 0.5 * (Math.random() - 0.5))
         if (m.health > 1) m.health = 1;
         m.displayHealth();
-
         //randomize field
         m.setField(Math.ceil(Math.random() * (m.fieldUpgrades.length - 1)))
-
-
         //removes guns and ammo  
         b.inventory = [];
         b.activeGun = null;
@@ -450,7 +458,8 @@ const m = {
                 simulation.makeTextLog("simulation.amplitude <span class='color-symbol'>=</span> null");
                 tech.isImmortal = false //disable future immortality
             }, 6 * swapPeriod);
-        } else if (m.alive) { //normal death code here
+        } else if (m.alive) { //normal death code here            
+            m.storeTech()
             m.alive = false;
             simulation.paused = true;
             m.health = 0;
@@ -463,6 +472,27 @@ const m = {
                 Engine.clear(engine);
                 simulation.splashReturn();
             }, 5000);
+        }
+    },
+    storeTech() { //store a copy of your tech,  it will show up at your location next run
+        if (localSettings.isAllowed && !simulation.isCheating) {
+            const gunList = [] //store gun names
+            for (i = 0, len = b.inventory.length; i < len; i++) gunList.push(b.inventory[i])
+            const techList = [] //store tech names
+            for (let i = 0; i < tech.tech.length; i++) {
+                if (tech.tech[i].count > 0 && !tech.tech[i].isNonRefundable) techList.push(i)
+            }
+            if (techList.length) {
+                localSettings.entanglement = {
+                    fieldIndex: m.fieldMode,
+                    gunIndexes: gunList,
+                    techIndexes: techList,
+                    position: { x: m.pos.x, y: m.pos.y },
+                    levelName: level.levels[level.onLevel],
+                    isHorizontalFlipped: simulation.isHorizontalFlipped
+                }
+                if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
+            }
         }
     },
     health: 0,
@@ -500,7 +530,7 @@ const m = {
     },
     baseHealth: 1,
     setMaxHealth() {
-        m.maxHealth = m.baseHealth + tech.extraMaxHealth + tech.isFallingDamage + 2 * tech.isFlipFlop * tech.isFlipFlopOn * tech.isFlipFlopHealth
+        m.maxHealth = m.baseHealth + tech.extraMaxHealth + tech.isFallingDamage + 4 * tech.isFlipFlop * tech.isFlipFlopOn * tech.isFlipFlopHealth //+ (m.fieldMode === 0 || m.fieldMode === 5) * 0.5 * m.coupling
         document.getElementById("health-bg").style.width = `${Math.floor(300 * m.maxHealth)}px`
         simulation.makeTextLog(`<span class='color-var'>m</span>.<span class='color-h'>maxHealth</span> <span class='color-symbol'>=</span> ${m.maxHealth.toFixed(2)}`)
         if (m.health > m.maxHealth) m.health = m.maxHealth;
@@ -512,49 +542,53 @@ const m = {
     harmReduction() {
         let dmg = 1
         dmg *= m.fieldHarmReduction
+        // if (!tech.isFlipFlopOn && tech.isFlipFlopHealth) dmg *= 0.5
         if (tech.isZeno) dmg *= 0.15
         if (tech.isFieldHarmReduction) dmg *= 0.5
-        if (tech.isHarmMACHO) dmg *= 0.33
+        if (tech.isHarmMACHO) dmg *= 0.4
         if (tech.isImmortal) dmg *= 0.66
-        if (tech.isHarmReduceNoKill && m.lastKillCycle + 300 < m.cycle) dmg *= 0.33
+        if (tech.isSlowFPS) dmg *= 0.8
+        if (tech.energyRegen === 0) dmg *= 0.34
         if (tech.healthDrain) dmg *= 1 + 3.33 * tech.healthDrain //tech.healthDrain = 0.03 at one stack //cause more damage
+        if (m.fieldMode === 0 || m.fieldMode === 3) dmg *= 0.73 ** m.coupling
+        if (tech.isLowHealthDefense) dmg *= 1 - Math.max(0, 1 - m.health) * 0.8
+        if (tech.isHarmReduceNoKill && m.lastKillCycle + 300 < m.cycle) dmg *= 0.33
         if (tech.squirrelFx !== 1) dmg *= 1 + (tech.squirrelFx - 1) / 5 //cause more damage
         if (tech.isAddBlockMass && m.isHolding) dmg *= 0.15
         if (tech.isSpeedHarm) dmg *= 1 - Math.min(player.speed * 0.0165, 0.66)
-        if (tech.isSlowFPS) dmg *= 0.8
-        if (tech.isHarmReduce && input.field && m.fieldCDcycle < m.cycle) dmg *= 0.4
+        if (tech.isHarmReduce && input.field && m.fieldCDcycle < m.cycle) dmg *= 0.25
         if (tech.isNeutronium && input.field && m.fieldCDcycle < m.cycle) dmg *= 0.1
-        if (tech.isBotArmor) dmg *= 0.93 ** b.totalBots()
+        if (tech.isBotArmor) dmg *= 0.94 ** b.totalBots()
         if (tech.isHarmArmor && m.lastHarmCycle + 600 > m.cycle) dmg *= 0.33;
         if (tech.isNoFireDefense && m.cycle > m.fireCDcycle + 120) dmg *= 0.3
-        if (tech.energyRegen === 0) dmg *= 0.34
         if (tech.isTurret && m.crouch) dmg *= 0.34;
-        if (tech.isEntanglement && b.inventory[0] === b.activeGun) {
-            for (let i = 0, len = b.inventory.length; i < len; i++) dmg *= 0.87 // 1 - 0.15
-        }
+        if (tech.isFirstDer && b.inventory[0] === b.activeGun) dmg *= 0.85 ** b.inventory.length
         return dmg
     },
     rewind(steps) { // m.rewind(Math.floor(Math.min(599, 137 * m.energy)))
         if (tech.isRewindGrenade) {
             const immunityDuration = 65
-            const immunityCycle = m.cycle + immunityDuration + 10
+            const immunityCycle = m.cycle + immunityDuration + 10 + tech.isPetalsExplode * 30 + tech.isCircleExplode * 21
             if (m.immuneCycle < immunityCycle) m.immuneCycle = immunityCycle; //player is immune to damage until after grenades might explode...
 
             for (let i = 1, len = Math.floor(4 + steps / 40); i < len; i++) {
                 b.grenade(Vector.add(m.pos, { x: 10 * (Math.random() - 0.5), y: 10 * (Math.random() - 0.5) }), -i * Math.PI / len) //fire different angles for each grenade
                 const who = bullet[bullet.length - 1]
-                if (tech.isVacuumBomb) {
-                    Matter.Body.setVelocity(who, {
-                        x: who.velocity.x * 0.5,
-                        y: who.velocity.y * 0.5
-                    });
-                } else if (tech.isRPG) {
-                    who.endCycle = simulation.cycle + 10
-                } else if (tech.isNeutronBomb) {
+
+                if (tech.isNeutronBomb) {
                     Matter.Body.setVelocity(who, {
                         x: who.velocity.x * 0.3,
                         y: who.velocity.y * 0.3
                     });
+                } else if (tech.isVacuumBomb) {
+                    Matter.Body.setVelocity(who, {
+                        x: who.velocity.x * 0.5,
+                        y: who.velocity.y * 0.5
+                    });
+                    who.endCycle = simulation.cycle + immunityDuration
+
+                } else if (tech.isRPG) {
+                    who.endCycle = simulation.cycle + 10
                 } else {
                     Matter.Body.setVelocity(who, {
                         x: who.velocity.x * 0.5,
@@ -582,21 +616,18 @@ const m = {
         // simulation.updateGunHUD();
         // simulation.boldActiveGunHUD();
 
-        // move bots to player
+        // move bots to player's new position
         for (let i = 0; i < bullet.length; i++) {
             if (bullet[i].botType) {
                 Matter.Body.setPosition(bullet[i], Vector.add(player.position, {
                     x: 250 * (Math.random() - 0.5),
                     y: 250 * (Math.random() - 0.5)
                 }));
-                Matter.Body.setVelocity(bullet[i], {
-                    x: 0,
-                    y: 0
-                });
+                Matter.Body.setVelocity(bullet[i], { x: 0, y: 0 });
             }
         }
-        m.energy = Math.max(m.energy - steps / 150, 0.01)
-        if (m.immuneCycle < m.cycle + tech.collisionImmuneCycles) m.immuneCycle = m.cycle + tech.collisionImmuneCycles; //player is immune to damage for 30 cycles
+        m.energy = Math.max(m.energy - steps / 200, 0.01)
+        if (m.immuneCycle < m.cycle + m.collisionImmuneCycles) m.immuneCycle = m.cycle + m.collisionImmuneCycles; //player is immune to damage for 30 cycles
 
         let isDrawPlayer = true
         const shortPause = function() {
@@ -632,7 +663,7 @@ const m = {
         simulation.fpsInterval = 1000 / simulation.fpsCap;
         m.defaultFPSCycle = m.cycle
         if (tech.isRewindBot) {
-            const len = steps * 0.07 * tech.isRewindBot
+            const len = steps * 0.05 * tech.isRewindBot
             const botStep = Math.floor(steps / len)
             for (let i = 0; i < len; i++) {
                 const where = m.history[Math.abs(m.cycle - i * botStep) % 600].position //spread out spawn locations along past history
@@ -640,12 +671,13 @@ const m = {
                     x: where.x + 20 * (Math.random() - 0.5),
                     y: where.y + 20 * (Math.random() - 0.5)
                 }, false, false)
-                bullet[bullet.length - 1].endCycle = simulation.cycle + 480 + Math.floor(120 * Math.random()) //8-10 seconds
+                bullet[bullet.length - 1].endCycle = simulation.cycle + 440 + Math.floor(120 * Math.random()) //8-10 seconds
             }
         }
     },
+    collisionImmuneCycles: 30,
     damage(dmg) {
-        if (tech.isRewindAvoidDeath && m.energy > 0.6) {
+        if (tech.isRewindAvoidDeath && (m.energy + 0.05) > Math.min(1, m.maxEnergy) && dmg > 0.01) {
             const steps = Math.floor(Math.min(299, 150 * m.energy))
             simulation.makeTextLog(`<span class='color-var'>m</span>.rewind(${steps})`)
             m.rewind(steps)
@@ -658,9 +690,9 @@ const m = {
                 if (Math.random() < 0.5) b.drone({ x: m.pos.x + 30 * Math.cos(m.angle) + 100 * (Math.random() - 0.5), y: m.pos.y + 30 * Math.sin(m.angle) + 100 * (Math.random() - 0.5) }) //spawn drone
             }
         }
-
         if (tech.isEnergyHealth) {
-            m.energy -= dmg
+            dmg *= Math.pow(m.harmReduction(), 0.1) //defense has less effect
+            m.energy -= 0.9 * dmg / Math.sqrt(simulation.healScale) //scale damage with heal reduction difficulty
             if (m.energy < 0 || isNaN(m.energy)) { //taking deadly damage
                 if (tech.isDeathAvoid && powerUps.research.count && !tech.isDeathAvoidedThisLevel) {
                     tech.isDeathAvoidedThisLevel = true
@@ -719,8 +751,11 @@ const m = {
             document.getElementById("dmg").style.transition = "opacity 0s";
             document.getElementById("dmg").style.opacity = 0.1 + Math.min(0.6, dmg * 4);
         }
-
-        if (dmg > 0.06 / m.holdingMassScale) m.drop(); //drop block if holding
+        if (dmg > 0.03) {
+            m.lastHit = dmg;
+            if (dmg > 0.06 / m.holdingMassScale) m.drop(); //drop block if holding  // m.holdingMassScale = 0.5 for most fields
+            if (m.isCloak) m.fireCDcycle = m.cycle //forced exit cloak
+        }
         const normalFPS = function() {
             if (m.defaultFPSCycle < m.cycle) { //back to default values
                 simulation.fpsCap = simulation.fpsCapDefault
@@ -838,7 +873,7 @@ const m = {
         ctx.rotate(m.angle);
         ctx.beginPath();
         ctx.arc(0, 0, 30, 0, 2 * Math.PI);
-        ctx.fillStyle = this.bodyGradient
+        ctx.fillStyle = m.bodyGradient
         ctx.fill();
         ctx.arc(15, 0, 4, 0, 2 * Math.PI);
         ctx.strokeStyle = "#333";
@@ -852,12 +887,13 @@ const m = {
         ctx.restore();
 
         m.yOff = m.yOff * 0.85 + m.yOffGoal * 0.15; //smoothly move leg height towards height goal
+        powerUps.boost.draw()
     },
     drawDefault() {
         ctx.fillStyle = m.fillColor;
         m.walk_cycle += m.flipLegs * m.Vx;
         ctx.save();
-        ctx.globalAlpha = (m.immuneCycle < m.cycle) ? 1 : 0.5
+        ctx.globalAlpha = (m.immuneCycle < m.cycle) ? 1 : 0.5 //|| (m.cycle % 40 > 20)
         ctx.translate(m.pos.x, m.pos.y);
         m.calcLeg(Math.PI, -3);
         m.drawLeg("#4a4a4a");
@@ -866,7 +902,7 @@ const m = {
         ctx.rotate(m.angle);
         ctx.beginPath();
         ctx.arc(0, 0, 30, 0, 2 * Math.PI);
-        ctx.fillStyle = this.bodyGradient
+        ctx.fillStyle = m.bodyGradient
         ctx.fill();
         ctx.arc(15, 0, 4, 0, 2 * Math.PI);
         ctx.strokeStyle = "#333";
@@ -874,6 +910,7 @@ const m = {
         ctx.stroke();
         ctx.restore();
         m.yOff = m.yOff * 0.85 + m.yOffGoal * 0.15; //smoothly move leg height towards height goal
+        powerUps.boost.draw()
     },
     // *********************************************
     // **************** fields *********************
@@ -891,7 +928,10 @@ const m = {
     maxEnergy: 1, //can be increased by a tech
     holdingTarget: null,
     timeSkipLastCycle: 0,
+    coupling: 0,
     // these values are set on reset by setHoldDefaults()
+    fieldFx: 1,
+    fieldJump: 1,
     blockingRecoil: 4,
     grabPowerUpRange2: 0,
     isFieldActive: false,
@@ -899,6 +939,9 @@ const m = {
     fieldShieldingScale: 1,
     // fieldDamage: 1,
     isSneakAttack: false,
+    lastHit: 0, //stores value of last damage player took above a threshold, in m.damage
+    sneakAttackCycle: 0,
+    enterCloakCycle: 0,
     duplicateChance: 0,
     energy: 0,
     fieldRegen: 0.001,
@@ -921,7 +964,7 @@ const m = {
     fieldArc: 0,
     fieldThreshold: 0,
     calculateFieldThreshold() {
-        m.fieldThreshold = Math.cos(m.fieldArc * Math.PI)
+        m.fieldThreshold = Math.cos((m.fieldArc) * Math.PI)
     },
     setHoldDefaults() {
         if (tech.isFreeWormHole && m.fieldUpgrades[m.fieldMode].name !== "wormhole") {
@@ -933,15 +976,14 @@ const m = {
             if (removed) powerUps.directSpawn(m.pos.x, m.pos.y, "tech");
         }
         if (m.energy < m.maxEnergy) m.energy = m.maxEnergy;
-        // m.fieldRegen = 0.001
         m.fieldMeterColor = "#0cf"
         m.eyeFillColor = m.fieldMeterColor
         m.fieldShieldingScale = 1;
         m.fieldBlockCD = 10;
         m.fieldHarmReduction = 1;
+        m.lastHit = 0
         m.isSneakAttack = false
         m.duplicateChance = 0
-        powerUps.setDupChance();
         m.grabPowerUpRange2 = 156000;
         m.blockingRecoil = 4;
         m.fieldRange = 155;
@@ -950,13 +992,19 @@ const m = {
         m.isCloak = false;
         player.collisionFilter.mask = cat.body | cat.map | cat.mob | cat.mobBullet | cat.mobShield
         m.airSpeedLimit = 125
+        m.fieldFx = 1
+        m.fieldJump = 1
+        m.setFieldRegen();
+        m.setMovement();
         m.drop();
         m.holdingMassScale = 0.5;
         m.fieldArc = 0.2; //run calculateFieldThreshold after setting fieldArc, used for powerUp grab and mobPush with lookingAt(mob)
         m.calculateFieldThreshold(); //run calculateFieldThreshold after setting fieldArc, used for powerUp grab and mobPush with lookingAt(mob)
         m.isBodiesAsleep = true;
         m.wakeCheck();
-        // m.setMaxEnergy();
+        m.setMaxEnergy();
+        m.setMaxHealth();
+        m.couplingChange()
         m.hole = {
             isOn: false,
             isReady: false,
@@ -971,11 +1019,13 @@ const m = {
         }
     },
     setMaxEnergy() {
-        m.maxEnergy = (tech.isMaxEnergyTech ? 0.5 : 1) + tech.bonusEnergy + tech.healMaxEnergyBonus + tech.harmonicEnergy + 2 * tech.isGroundState + 3 * tech.isRelay * tech.isFlipFlopOn * tech.isRelayEnergy
+        // (m.fieldMode === 0 || m.fieldMode === 1) * 0.4 * m.coupling +
+        m.maxEnergy = (tech.isMaxEnergyTech ? 0.5 : 1) + tech.bonusEnergy + tech.healMaxEnergyBonus + tech.harmonicEnergy + 2 * tech.isGroundState + 3 * tech.isRelay * tech.isFlipFlopOn * tech.isRelayEnergy + 0.6 * (m.fieldUpgrades[m.fieldMode].name === "standing wave")
+        // if (tech.isEnergyHealth) m.maxEnergy *= Math.sqrt(m.harmReduction())
         simulation.makeTextLog(`<span class='color-var'>m</span>.<span class='color-f'>maxEnergy</span> <span class='color-symbol'>=</span> ${(m.maxEnergy.toFixed(2))}`)
     },
     fieldMeterColor: "#0cf",
-    drawFieldMeter(bgColor = "rgba(0, 0, 0, 0.4)", range = 60) {
+    drawRegenEnergy(bgColor = "rgba(0, 0, 0, 0.4)", range = 60) {
         if (m.energy < m.maxEnergy) {
             m.regenEnergy();
             ctx.fillStyle = bgColor;
@@ -993,12 +1043,12 @@ const m = {
             ctx.fillRect(xOff, yOff, range * m.energy, 10);
         }
     },
-    drawFieldMeterCloaking: function() {
-        if (m.energy < m.maxEnergy) { // replaces m.drawFieldMeter() with custom code
+    drawRegenEnergyCloaking: function() {
+        if (m.energy < m.maxEnergy) { // replaces m.drawRegenEnergy() with custom code
             m.regenEnergy();
             const xOff = m.pos.x - m.radius * m.maxEnergy
             const yOff = m.pos.y - 50
-            ctx.fillStyle = "rgba(0, 0, 0, 0.3)" //
+            ctx.fillStyle = "rgba(0, 0, 0, 0.2)" //
             ctx.fillRect(xOff, yOff, 60 * m.maxEnergy, 10);
             ctx.fillStyle = "#fff" //m.cycle > m.lastKillCycle + 300 ? "#000" : "#fff" //"#fff";
             ctx.fillRect(xOff, yOff, 60 * m.energy, 10);
@@ -1009,7 +1059,23 @@ const m = {
             ctx.stroke();
         }
     },
-    regenEnergy: function() { //used in drawFieldMeter  // rewritten by some tech
+    setFieldRegen() {
+        if (m.fieldMode === 6) {
+            m.fieldRegen = 0.003 //18 energy per second
+        } else if (m.fieldMode === 4) {
+            m.fieldRegen = 0.002 //12 energy per second
+        } else {
+            m.fieldRegen = 0.001 //6 energy per second
+        }
+        if (m.fieldMode === 0 || m.fieldMode === 4) m.fieldRegen += 0.00133 * m.coupling //return `generate <strong>${(6*couple).toFixed(0)}</strong> <strong class='color-f'>energy</strong> per second`
+
+        if (tech.isTimeCrystals) {
+            m.fieldRegen *= 3
+        } else if (tech.isGroundState) {
+            m.fieldRegen *= 0.6
+        }
+    },
+    regenEnergy: function() { //used in drawRegenEnergy  // rewritten by some tech
         if (m.immuneCycle < m.cycle) m.energy += m.fieldRegen;
         if (m.energy < 0) m.energy = 0
     },
@@ -1026,7 +1092,6 @@ const m = {
             y: Math.sin(m.angle)
         };
         //the dot product of diff and dir will return how much over lap between the vectors
-        // console.log(Vector.dot(dir, diff))
         if (Vector.dot(dir, diff) > m.fieldThreshold) {
             return true;
         }
@@ -1045,11 +1110,6 @@ const m = {
             m.holdingTarget = null;
         }
     },
-    // setMovement() {
-    //     console.log('hi')
-    //     m.Fx = tech.baseFx * tech.squirrelFx * (tech.isFastTime ? 1.5 : 1);
-    //     m.jumpForce = tech.baseJumpForce * tech.squirrelJump * (tech.isFastTime ? 1.13 : 1)
-    // },
     definePlayerMass(mass = m.defaultMass) {
         Matter.Body.setMass(player, mass);
         //reduce air and ground move forces
@@ -1110,9 +1170,9 @@ const m = {
                 if (m.energy > 0.001) {
                     if (m.fireCDcycle < m.cycle) m.fireCDcycle = m.cycle
                     if (tech.isCapacitor && m.throwCharge < 4) m.throwCharge = 4
-                    m.throwCharge += 0.5 / m.holdingTarget.mass
+                    m.throwCharge += 0.5 / m.holdingTarget.mass / b.fireCDscale
 
-                    if (m.throwCharge < 6) m.energy -= 0.001; // m.throwCharge caps at 5 
+                    if (m.throwCharge < 6) m.energy -= 0.001 / b.fireCDscale; // m.throwCharge caps at 5 
 
                     //trajectory path prediction
                     if (tech.isTokamak) {
@@ -1311,8 +1371,8 @@ const m = {
                 ) {
                     powerUps.onPickUp(powerUp[i]);
                     Matter.Body.setVelocity(player, { //player knock back, after grabbing power up
-                        x: player.velocity.x + powerUp[i].velocity.x / player.mass * 5,
-                        y: player.velocity.y + powerUp[i].velocity.y / player.mass * 5
+                        x: player.velocity.x + powerUp[i].velocity.x / player.mass * 4 * powerUp[i].mass,
+                        y: player.velocity.y + powerUp[i].velocity.y / player.mass * 4 * powerUp[i].mass
                     });
                     powerUp[i].effect();
                     Matter.Composite.remove(engine.world, powerUp[i]);
@@ -1327,16 +1387,48 @@ const m = {
             m.energy -= fieldBlockCost
             if (m.energy < 0) m.energy = 0;
             m.fieldCDcycle = m.cycle + m.fieldBlockCD;
-            if (tech.blockingIce && !who.isInvulnerable) {
-                for (let i = 0; i < fieldBlockCost * 60 * tech.blockingIce; i++) b.iceIX(3, 2 * Math.PI * Math.random(), m.pos)
+            if (!who.isInvulnerable && (m.coupling && m.fieldMode < 3) && bullet.length < 250) { //for standing wave mostly
+                for (let i = 0; i < m.coupling; i++) {
+                    if (m.coupling - i > Math.random()) {
+                        const sub = Vector.mult(Vector.normalise(Vector.sub(who.position, m.pos)), (m.fieldRange * m.harmonicRadius) * (0.4 + 0.3 * Math.random())) //m.harmonicRadius should be 1 unless you are standing wave expansion
+                        const rad = Vector.rotate(sub, 1 * (Math.random() - 0.5))
+                        const angle = Math.atan2(sub.y, sub.x)
+                        b.iceIX(6 + 6 * Math.random(), angle + 3 * (Math.random() - 0.5), Vector.add(m.pos, rad))
+                    }
+                }
+
+                // let count = 0
+                // for(let j=0; j<100;j++){
+                //     const len = m.coupling + 0.5 * (Math.random() - 0.5)
+                //     for (let i = 0; i < len; i++) {
+                //         count++
+                //     }
+                // }
+                // console.log(count)
+
             }
             const unit = Vector.normalise(Vector.sub(player.position, who.position))
             if (tech.blockDmg) {
-                who.damage(tech.blockDmg * m.dmgScale, true)
+                Matter.Body.setVelocity(who, { x: 0.5 * who.velocity.x, y: 0.5 * who.velocity.y });
+
+                if (who.isShielded) {
+                    for (let i = 0, len = mob.length; i < len; i++) {
+                        if (mob[i].id === who.shieldID) mob[i].damage(tech.blockDmg * m.dmgScale * (tech.isBlockRadiation ? 6 : 2), true)
+                    }
+                } else if (tech.isBlockRadiation) {
+                    if (who.isMobBullet) {
+                        who.damage(tech.blockDmg * m.dmgScale * 3, true)
+                    } else {
+                        mobs.statusDoT(who, tech.blockDmg * m.dmgScale * 4 / 12, 360) //200% increase -> x (1+2) //over 7s -> 360/30 = 12 half seconds -> 3/12
+                    }
+                } else {
+                    who.damage(tech.blockDmg * m.dmgScale, true)
+                }
+
                 //draw electricity
                 const step = 40
                 ctx.beginPath();
-                for (let i = 0, len = 1.5 * tech.blockDmg; i < len; i++) {
+                for (let i = 0, len = 0.8 * tech.blockDmg; i < len; i++) {
                     let x = m.pos.x - 20 * unit.x;
                     let y = m.pos.y - 20 * unit.y;
                     ctx.moveTo(x, y);
@@ -1361,7 +1453,10 @@ const m = {
                 x: player.velocity.x - (15 * unit.x) / massRoot,
                 y: player.velocity.y - (15 * unit.y) / massRoot
             });
-            if (who.isOrbital) Matter.Body.setVelocity(who, { x: 0, y: 0 });
+            if (who.isUnstable) {
+                if (m.fieldCDcycle < m.cycle + 30) m.fieldCDcycle = m.cycle + 10
+                who.death();
+            }
 
             if (m.crouch) {
                 Matter.Body.setVelocity(player, {
@@ -1386,12 +1481,15 @@ const m = {
             ) {
                 mob[i].locatePlayer();
                 m.pushMass(mob[i]);
-                if (mob[i].isShielded) m.fieldCDcycle = m.cycle + 60
+                if (mob[i].isShielded) {
+                    m.fieldCDcycle = m.cycle + 60
+                } else if (tech.deflectEnergy && !mob[i].isInvulnerable) {
+                    m.energy += tech.deflectEnergy
+                }
             }
         }
     },
     lookForPickUp() { //find body to pickup
-        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen;
         const grabbing = {
             targetIndex: null,
             targetRange: 150,
@@ -1481,6 +1579,81 @@ const m = {
         }
     },
     hold() {},
+    couplingDescription(couple = m.coupling) {
+        switch (m.fieldMode) {
+            case 0: //field emitter
+                return `gain the <strong class='color-coupling'>coupling</strong> effects of <strong>all</strong> <strong class='color-f'>fields</strong>`
+            case 1: //standing wave
+                return `<span style = 'font-size:95%;'><strong>deflecting</strong> condenses +${couple.toFixed(1)} <strong class='color-s'>ice IX</strong></span>`
+            case 2: //perfect diamagnetism
+                return `<span style = 'font-size:95%;'><strong>deflecting</strong> condenses +${couple.toFixed(1)} <strong class='color-s'>ice IX</strong></span>`
+                // return `<span style = 'font-size:89%;'><strong>invulnerable</strong> <strong>+${2*couple}</strong> seconds post collision</span>`
+            case 3: //negative mass
+                return `<strong>+${((1-0.73 ** couple)*100).toFixed(1)}%</strong> <strong class='color-defense'>defense</strong>`
+            case 4: //assembler
+                return `generate <strong>${(8*couple).toFixed(0)}</strong> <strong class='color-f'>energy</strong> per second`
+            case 5: //plasma
+                return `<strong>+${(15*couple).toFixed(0)}%</strong> <strong class='color-d'>damage</strong>`
+            case 6: //time dilation
+                return `<strong>+${(30*couple).toFixed(0)}%</strong> longer <strong style='letter-spacing: 2px;'>stopped time</strong>` //<strong>movement</strong>, <strong>jumping</strong>, and 
+            case 7: //cloaking
+                return `<strong>+${(33*couple).toFixed(0)}%</strong> ambush <strong class='color-d'>damage</strong>`
+            case 8: //pilot wave
+                return `<strong>+${(40*couple).toFixed(0)}%</strong> <strong class='color-block'>block</strong> collision <strong class='color-d'>damage</strong>`
+            case 9: //wormhole
+                return `<span style = 'font-size:89%;'>after eating <strong class='color-block'>blocks</strong> <strong>+${(20*couple).toFixed(0)}</strong> <strong class='color-f'>energy</strong></span>`
+        }
+    },
+    couplingChange(change = 0) {
+        if (change > 0 && level.onLevel !== -1) simulation.makeTextLog(`m.coupling <span class='color-symbol'>+=</span> ${change}`, 60); //level.onLevel !== -1  means not on lore level
+        m.coupling += change
+        if (m.coupling < 0) {
+            //look for coupling power ups on this level and remove them to prevent exploiting tech ejections
+            for (let i = powerUp.length - 1; i > -1; i--) {
+                if (powerUp[i].name === "coupling") {
+                    Matter.Composite.remove(engine.world, powerUp[i]);
+                    powerUp.splice(i, 1);
+                    m.coupling += 0.1
+                    if (!(m.coupling < 0)) break
+                }
+            }
+
+            m.coupling = 0 //can't go negative
+        }
+        // m.setMaxEnergy();
+        // m.setMaxHealth();
+        m.setFieldRegen()
+        mobs.setMobSpawnHealth();
+        powerUps.setDupChance();
+
+        if ((m.fieldMode === 0 || m.fieldMode === 9) && !build.isExperimentSelection && !simulation.isTextLogOpen) simulation.circleFlare(0.4);
+        // m.collisionImmuneCycles = 30 + m.coupling * 120 //2 seconds
+        // switch (m.fieldMode) {
+        //     case 0: //field emitter
+        //         // m.fieldFireRate = 0.8 ** (m.coupling)
+        //         // b.setFireCD();
+        //         break
+        //         // case 1: //standing wave
+        //         //     break
+        //         // case 2: //perfect diamagnetism
+        //         //     break
+        //         // case 3: //negative mass
+        //         //     break
+        //         // case 4: //assembler
+        //         //     break
+        //         // case 5: //plasma
+        //         //     break
+        //     case 6: //time dilation
+        //         // m.fieldFireRate = 0.75 * 0.8 ** (m.coupling)
+        //         break
+        //         // case 7: //cloaking
+        //         //     break
+        //         // case 8: //pilot wave
+        //         //     break
+        //         // case 9: //wormhole
+        //         //     break
+        // }
+    },
     setField(index) {
         if (isNaN(index)) { //find index by name
             let found = false
@@ -1501,8 +1674,9 @@ const m = {
     },
     fieldUpgrades: [{
             name: "field emitter",
-            description: "regen <strong>6</strong> <strong class='color-f'>energy</strong> per second<br>use it to <strong>deflect</strong> mobs and <strong>throw</strong> <strong class='color-block'>blocks</strong><br><strong class='color-f'>energy</strong> regen disabled if immune to <strong class='color-harm'>harm</strong>",
-            // description: "use <strong class='color-f'>energy</strong> to <strong>deflect</strong> mobs,<br><strong>grab</strong> power ups, and <strong>throw</strong> <strong class='color-block'>blocks</strong><br>regen <strong>6</strong> <strong class='color-f'>energy</strong>/s, when not immune to <strong class='color-harm'>harm</strong>",
+            description: `use <strong class='color-f'>energy</strong> to <strong>deflect</strong> mobs
+            <br><strong>100</strong> max <strong class='color-f'>energy</strong>
+            <br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second`,
             effect: () => {
                 m.hold = function() {
                     if (m.isHolding) {
@@ -1510,6 +1684,7 @@ const m = {
                         m.holding();
                         m.throwBlock();
                     } else if ((input.field && m.fieldCDcycle < m.cycle)) { //not hold but field button is pressed
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                         if (m.energy > 0.05) {
@@ -1521,26 +1696,30 @@ const m = {
                     } else {
                         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                     }
-                    m.drawFieldMeter()
+                    m.drawRegenEnergy()
                 }
             }
         },
         {
             name: "standing wave",
-            description: "<strong>3</strong> oscillating <strong>shields</strong> are permanently active<br><strong>deflecting</strong> protects you in every <strong>direction</strong><br><strong>deflecting</strong> has <strong>50%</strong> less <strong>recoil</strong>", //drains <strong class='color-f'>energy</strong>
+            //<strong>deflecting</strong> protects you in every <strong>direction</strong>
+            description: `<strong>3</strong> oscillating <strong>shields</strong> are permanently active
+            <br><strong>+60</strong> max <strong class='color-f'>energy</strong>
+            <br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second`,
             drainCD: 0,
             effect: () => {
                 m.fieldBlockCD = 0;
                 m.blockingRecoil = 2 //4 is normal
                 m.fieldRange = 175
-                m.fieldShieldingScale = 1.3 * Math.pow(0.6, (tech.harmonics - 2))
+                m.fieldShieldingScale = (tech.isStandingWaveExpand ? 0.9 : 1.3) * Math.pow(0.6, (tech.harmonics - 2))
+                // m.fieldHarmReduction = 0.66; //33% reduction
 
                 m.harmonic3Phase = () => { //normal standard 3 different 2-d circles
-                    const fieldRange1 = (0.7 + 0.3 * Math.sin(m.cycle / 23)) * m.fieldRange * m.harmonicRadius
-                    const fieldRange2 = (0.63 + 0.37 * Math.sin(m.cycle / 37)) * m.fieldRange * m.harmonicRadius
-                    const fieldRange3 = (0.65 + 0.35 * Math.sin(m.cycle / 47)) * m.fieldRange * m.harmonicRadius
+                    const fieldRange1 = (0.75 + 0.3 * Math.sin(m.cycle / 23)) * m.fieldRange * m.harmonicRadius
+                    const fieldRange2 = (0.68 + 0.37 * Math.sin(m.cycle / 37)) * m.fieldRange * m.harmonicRadius
+                    const fieldRange3 = (0.7 + 0.35 * Math.sin(m.cycle / 47)) * m.fieldRange * m.harmonicRadius
                     const netfieldRange = Math.max(fieldRange1, fieldRange2, fieldRange3)
-                    ctx.fillStyle = "rgba(110,170,200," + Math.min(0.73, (0.04 + m.energy * (0.11 + 0.13 * Math.random()))) + ")";
+                    ctx.fillStyle = "rgba(110,170,200," + Math.min(0.6, (0.04 + m.energy * (0.1 + 0.11 * Math.random()))) + ")";
                     ctx.beginPath();
                     ctx.arc(m.pos.x, m.pos.y, fieldRange1, 0, 2 * Math.PI);
                     ctx.fill();
@@ -1558,9 +1737,9 @@ const m = {
                                 m.pushMass(mob[i], 0);
                             } else {
                                 m.pushMass(mob[i]);
-                                this.drainCD = m.cycle + 10
+                                this.drainCD = m.cycle + 15
                             }
-                            if (mob[i].isShielded || mob[i].shield) m.fieldCDcycle = m.cycle + 30
+                            if (mob[i].isShielded || mob[i].shield) m.fieldCDcycle = m.cycle + 20
                         }
                     }
                 }
@@ -1571,7 +1750,7 @@ const m = {
                     const radius = m.fieldRange * m.harmonicRadius
                     ctx.lineWidth = 1;
                     ctx.strokeStyle = "rgba(110,170,200,0.8)"
-                    ctx.fillStyle = "rgba(110,170,200," + Math.min(0.7, m.energy * (0.13 + 0.1 * Math.random()) * (3 / tech.harmonics)) + ")";
+                    ctx.fillStyle = "rgba(110,170,200," + Math.min(0.6, m.energy * (0.11 + 0.1 * Math.random()) * (3 / tech.harmonics)) + ")";
                     // ctx.fillStyle = "rgba(110,170,200," + Math.min(0.7, m.energy * (0.22 - 0.01 * tech.harmonics) * (0.5 + 0.5 * Math.random())) + ")";
                     for (let i = 0; i < tech.harmonics; i++) {
                         ctx.beginPath();
@@ -1587,9 +1766,8 @@ const m = {
                                 m.pushMass(mob[i], 0);
                             } else {
                                 m.pushMass(mob[i]);
-                                this.drainCD = m.cycle + 10
+                                this.drainCD = m.cycle + 15
                             }
-                            if (mob[i].isShielded || mob[i].shield) m.fieldCDcycle = m.cycle + 30
                         }
                     }
                 }
@@ -1604,6 +1782,7 @@ const m = {
                         m.holding();
                         m.throwBlock();
                     } else if ((input.field) && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                     } else if (m.holdingTarget && m.fieldCDcycle < m.cycle) { //holding, but field button is released
@@ -1621,18 +1800,22 @@ const m = {
                                 m.harmonicRadius = 0.994 * m.harmonicRadius + 0.006
                             }
                         }
-                        m.harmonicShield()
+                        if (!simulation.isTimeSkipping) m.harmonicShield()
                     }
-                    m.drawFieldMeter()
+                    m.drawRegenEnergy()
                 }
             }
         },
         {
             name: "perfect diamagnetism",
-            description: "<strong>attract</strong> power ups from <strong>far away</strong><br><strong>deflecting</strong> does not drain <strong class='color-f'>energy</strong><br>maintains <strong>functionality</strong> while <strong>inactive</strong>",
+            description: "<strong>deflecting</strong> does not drain <strong class='color-f'>energy</strong><br>maintains <strong>functionality</strong> while <strong>inactive</strong><br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second",
+            // <br><strong>attract</strong> power ups from <strong>far away</strong>
             // description: "<strong>attract</strong> power ups from <strong>far away</strong><br><strong>deflecting</strong> doesn't drain <strong class='color-f'>energy</strong><br>thrown <strong class='color-block'>blocks</strong> have",
             // description: "gain <strong class='color-f'>energy</strong> when <strong>blocking</strong><br>no <strong>recoil</strong> when <strong>blocking</strong>",
             effect: () => {
+                m.fieldMeterColor = "#48f" //"#0c5"
+                m.eyeFillColor = m.fieldMeterColor
+
                 m.fieldShieldingScale = 0;
                 m.fieldBlockCD = 3;
                 m.grabPowerUpRange2 = 10000000
@@ -1650,17 +1833,45 @@ const m = {
                                 mob[i].locatePlayer();
                                 const unit = Vector.normalise(Vector.sub(m.fieldPosition, mob[i].position))
                                 m.fieldCDcycle = m.cycle + m.fieldBlockCD + (mob[i].isShielded ? 15 : 0);
-                                if (tech.blockingIce) {
-                                    for (let i = 0; i < 2 * tech.blockingIce; i++) {
-                                        const angle = m.fieldAngle + 1.55 * (Math.random() - 0.5)
-                                        b.iceIX(10, angle, Vector.add(m.fieldPosition, { x: m.fieldRange * Math.cos(angle), y: m.fieldRange * Math.sin(angle) }))
+                                if (!mob[i].isInvulnerable && bullet.length < 250) {
+                                    for (let i = 0; i < m.coupling; i++) {
+                                        if (m.coupling - i > Math.random()) {
+                                            const angle = m.fieldAngle + 4 * m.fieldArc * (Math.random() - 0.5)
+                                            const radius = m.fieldRange * (0.6 + 0.3 * Math.random())
+                                            b.iceIX(6 + 6 * Math.random(), angle, Vector.add(m.fieldPosition, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }))
+                                        }
                                     }
                                 }
                                 if (tech.blockDmg) { //electricity
-                                    mob[i].damage(tech.blockDmg * m.dmgScale)
+                                    Matter.Body.setVelocity(mob[i], { x: 0.5 * mob[i].velocity.x, y: 0.5 * mob[i].velocity.y });
+
+                                    if (mob[i].isShielded) {
+                                        for (let j = 0, len = mob.length; j < len; j++) {
+                                            if (mob[j].id === mob[i].shieldID) mob[j].damage(tech.blockDmg * m.dmgScale * (tech.isBlockRadiation ? 6 : 2), true)
+                                        }
+                                    } else if (tech.isBlockRadiation) {
+                                        if (mob[i].isMobBullet) {
+                                            mob[i].damage(tech.blockDmg * m.dmgScale * 3, true)
+                                        } else {
+                                            mobs.statusDoT(mob[i], tech.blockDmg * m.dmgScale * 4 / 12, 360) //200% increase -> x (1+2) //over 7s -> 360/30 = 12 half seconds -> 3/12
+                                        }
+                                    } else {
+                                        mob[i].damage(tech.blockDmg * m.dmgScale, true)
+                                    }
+                                    // if (mob[i].isShielded) {
+                                    //     for (let j = 0, len = mob.length; j < len; j++) {
+                                    //         if (mob[j].id === mob[i].shieldID) mob[j].damage(tech.blockDmg * m.dmgScale * (tech.isBlockRadiation ? 3 : 1), true)
+                                    //     }
+                                    // } else {
+                                    //     if (tech.isBlockRadiation && !mob[i].isMobBullet) {
+                                    //         mobs.statusDoT(mob[i], tech.blockDmg * m.dmgScale * 4 / 12, 360) //200% increase -> x (1+2) //over 7s -> 360/30 = 12 half seconds -> 3/12
+                                    //     } else {
+                                    //         mob[i].damage(tech.blockDmg * m.dmgScale)
+                                    //     }
+                                    // }
                                     const step = 40
                                     ctx.beginPath();
-                                    for (let i = 0, len = 1.5 * tech.blockDmg; i < len; i++) {
+                                    for (let i = 0, len = 0.8 * tech.blockDmg; i < len; i++) {
                                         let x = m.fieldPosition.x - 20 * unit.x;
                                         let y = m.fieldPosition.y - 20 * unit.y;
                                         ctx.moveTo(x, y);
@@ -1674,9 +1885,8 @@ const m = {
                                     ctx.strokeStyle = "#f0f";
                                     ctx.stroke();
                                 } else if (isFree) {
-                                    //when blocking draw this graphic
-                                    ctx.fillStyle = "rgba(110,170,200," + (0.2 + 0.4 * Math.random()) + ")";
-                                    ctx.lineWidth = 2;
+                                    ctx.lineWidth = 2; //when blocking draw this graphic
+                                    ctx.fillStyle = `rgba(110,150,220, ${0.2 + 0.4 * Math.random()})`
                                     ctx.strokeStyle = "#000";
                                     const len = mob[i].vertices.length - 1;
                                     const mag = mob[i].radius
@@ -1689,11 +1899,11 @@ const m = {
                                     ctx.fill();
                                     ctx.stroke();
                                 } else {
-                                    //when blocking draw this graphic
-                                    const eye = 15;
+
+                                    const eye = 15; //when blocking draw this graphic
                                     const len = mob[i].vertices.length - 1;
-                                    ctx.fillStyle = "rgba(110,170,200," + (0.2 + 0.4 * Math.random()) + ")";
                                     ctx.lineWidth = 1;
+                                    ctx.fillStyle = `rgba(110,150,220, ${0.2 + 0.4 * Math.random()})`
                                     ctx.strokeStyle = "#000";
                                     ctx.beginPath();
                                     ctx.moveTo(m.fieldPosition.x + eye * Math.cos(m.fieldAngle), m.fieldPosition.y + eye * Math.sin(m.fieldAngle));
@@ -1717,7 +1927,10 @@ const m = {
                                     x: player.velocity.x - (30 * unit.x) / massRoot,
                                     y: player.velocity.y - (30 * unit.y) / massRoot
                                 });
-                                if (mob[i].isOrbital) Matter.Body.setVelocity(mob[i], { x: 0, y: 0 });
+                                if (mob[i].isUnstable) {
+                                    if (m.fieldCDcycle < m.cycle + 10) m.fieldCDcycle = m.cycle + 6
+                                    mob[i].death();
+                                }
                                 if (!isFree) { //player knock backs
                                     if (mob[i].isDropPowerUp && player.speed < 12) {
                                         const massRootCap = Math.sqrt(Math.min(10, Math.max(0.2, mob[i].mass)));
@@ -1741,17 +1954,27 @@ const m = {
                         m.holding();
                         m.throwBlock();
                     } else if (input.field) { //not hold but field button is pressed
+                        //float while field is on
+                        if (player.velocity.y > 1) {
+                            player.force.y -= (tech.isBigField ? 0.87 : 0.7) * player.mass * simulation.g;
+                            Matter.Body.setVelocity(player, { x: player.velocity.x, y: 0.98 * player.velocity.y }); //set velocity to cap, but keep the direction
+                        }
+
+
+
+
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                         m.fieldPosition = { x: m.pos.x, y: m.pos.y }
                         m.fieldAngle = m.angle
                         //draw field attached to player
                         if (m.holdingTarget) {
-                            ctx.fillStyle = "rgba(110,170,200," + (0.06 + 0.03 * Math.random()) + ")";
-                            ctx.strokeStyle = "rgba(110, 200, 235, " + (0.35 + 0.05 * Math.random()) + ")"
+                            ctx.fillStyle = `rgba(110,150,220, ${0.06 + 0.03 * Math.random()})`
+                            ctx.strokeStyle = `rgba(110,150,220, ${0.35 + 0.05 * Math.random()})`
                         } else {
-                            ctx.fillStyle = "rgba(110,170,200," + (0.27 + 0.2 * Math.random() - 0.1 * wave) + ")";
-                            ctx.strokeStyle = "rgba(110, 200, 235, " + (0.4 + 0.5 * Math.random()) + ")"
+                            ctx.fillStyle = `rgba(110,150,220, ${0.27 + 0.2 * Math.random() - 0.1 * wave})`
+                            ctx.strokeStyle = `rgba(110,150,220, ${0.4 + 0.5 * Math.random()})`
                         }
                         ctx.beginPath();
                         ctx.arc(m.pos.x, m.pos.y, m.fieldRange, m.angle - Math.PI * m.fieldArc, m.angle + Math.PI * m.fieldArc, false);
@@ -1775,8 +1998,8 @@ const m = {
                         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                         if (!input.field) { //&& tech.isFieldFree
                             //draw field free of player
-                            ctx.fillStyle = "rgba(110,170,200," + (0.27 + 0.2 * Math.random() - 0.1 * wave) + ")";
-                            ctx.strokeStyle = "rgba(110, 200, 235, " + (0.4 + 0.5 * Math.random()) + ")"
+                            ctx.fillStyle = `rgba(110,150,220, ${0.27 + 0.2 * Math.random() - 0.1 * wave})`
+                            ctx.strokeStyle = `rgba(110,180,255, ${0.4 + 0.5 * Math.random()})`
                             ctx.beginPath();
                             ctx.arc(m.fieldPosition.x, m.fieldPosition.y, m.fieldRange, m.fieldAngle - Math.PI * m.fieldArc, m.fieldAngle + Math.PI * m.fieldArc, false);
                             ctx.lineWidth = 2.5 - 1.5 * wave;
@@ -1789,7 +2012,8 @@ const m = {
                             m.perfectPush(true);
                         }
                     }
-                    m.drawFieldMeter()
+                    // m.drawRegenEnergy()
+                    m.drawRegenEnergy("rgba(0,0,0,0.2)")
                     if (tech.isPerfectBrake) { //cap mob speed around player
                         const range = 200 + 140 * wave + 150 * m.energy
                         for (let i = 0; i < mob.length; i++) {
@@ -1811,7 +2035,8 @@ const m = {
         },
         {
             name: "negative mass",
-            description: "use <strong class='color-f'>energy</strong> to nullify &nbsp;<strong style='letter-spacing: 7px;'>gravity</strong><br>reduce <strong class='color-harm'>harm</strong> by <strong>55%</strong><br>hold <strong class='color-block'>blocks</strong> as if they have a lower <strong>mass</strong>",
+            //<br>hold <strong class='color-block'>blocks</strong> as if they have a lower <strong>mass</strong>
+            description: "use <strong class='color-f'>energy</strong> to nullify &nbsp;<strong style='letter-spacing: 7px;'>gravity</strong><br><strong>+55%</strong> <strong class='color-defense'>defense</strong><br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second",
             fieldDrawRadius: 0,
             effect: () => {
                 m.fieldFire = true;
@@ -1829,6 +2054,7 @@ const m = {
                         m.holding();
                         m.throwBlock();
                     } else if (input.field && m.fieldCDcycle < m.cycle) { //push away
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                         const DRAIN = 0.00035
@@ -1939,14 +2165,15 @@ const m = {
                             //         }
                             //     }
                             // }
-
                             //draw zero-G range
-                            ctx.beginPath();
-                            ctx.arc(m.pos.x, m.pos.y, this.fieldDrawRadius, 0, 2 * Math.PI);
-                            ctx.fillStyle = "#f5f5ff";
-                            ctx.globalCompositeOperation = "difference";
-                            ctx.fill();
-                            ctx.globalCompositeOperation = "source-over";
+                            if (!simulation.isTimeSkipping) {
+                                ctx.beginPath();
+                                ctx.arc(m.pos.x, m.pos.y, this.fieldDrawRadius, 0, 2 * Math.PI);
+                                ctx.fillStyle = "#f5f5ff";
+                                ctx.globalCompositeOperation = "difference";
+                                ctx.fill();
+                                ctx.globalCompositeOperation = "source-over";
+                            }
                         }
                     } else if (m.holdingTarget && m.fieldCDcycle < m.cycle) { //holding, but field button is released
                         m.pickUp();
@@ -1955,21 +2182,32 @@ const m = {
                         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                         this.fieldDrawRadius = 0
                     }
-                    m.drawFieldMeter("rgba(0,0,0,0.2)")
+                    m.drawRegenEnergy("rgba(0,0,0,0.2)")
                 }
             }
         },
         {
             name: "molecular assembler",
-            description: "excess <strong class='color-f'>energy</strong> used to build <strong>drones</strong><br>use <strong class='color-f'>energy</strong> to <strong>deflect</strong> mobs<br><strong>double</strong> your default <strong class='color-f'>energy</strong> regeneration",
+            description: `excess <strong class='color-f'>energy</strong> used to build ${simulation.molecularMode === 0 ? "<strong class='color-p' style='letter-spacing: 2px;'>spores" : simulation.molecularMode === 1 ? "<strong>missiles" : simulation.molecularMode === 2 ? "<strong class='color-s'>ice IX" : "<strong>drones"}</strong><br>use <strong class='color-f'>energy</strong> to <strong>deflect</strong> mobs<br>generate <strong>12</strong> <strong class='color-f'>energy</strong> per second`,
+            //   simulation.molecularMode: Math.floor(4 * Math.random()), //0 spores, 1 missile, 2 ice IX, 3 drones
+            setDescription() {
+                return `excess <strong class='color-f'>energy</strong> used to build ${simulation.molecularMode === 0 ? "<strong class='color-p' style='letter-spacing: 2px;'>spores" : simulation.molecularMode === 1 ? "<strong>missiles" : simulation.molecularMode === 2 ? "<strong class='color-s'>ice IX" : "<strong>drones"}</strong><br>use <strong class='color-f'>energy</strong> to <strong>deflect</strong> mobs<br>generate <strong>12</strong> <strong class='color-f'>energy</strong> per second`
+            },
             effect: () => {
-                // m.fieldMeterColor = "#0c5"
-                // m.eyeFillColor = m.fieldMeterColor
+                m.fieldMeterColor = "#ff0"
+                m.eyeFillColor = m.fieldMeterColor
                 m.hold = function() {
                     if (m.energy > m.maxEnergy - 0.02 && m.fieldCDcycle < m.cycle && !input.field && bullet.length < 300 && (m.cycle % 2)) {
-                        if (tech.isSporeField) {
-                            if (tech.isSporeWorm) {
-                                const drain = 0.16 + (Math.max(bullet.length, 130) - 130) * 0.02
+                        if (simulation.molecularMode === 0) {
+                            if (tech.isSporeFlea) {
+                                const drain = 0.18 + (Math.max(bullet.length, 130) - 130) * 0.02
+                                if (m.energy > drain) {
+                                    m.energy -= drain
+                                    const speed = m.crouch ? 20 + 8 * Math.random() : 10 + 3 * Math.random()
+                                    b.flea({ x: m.pos.x + 35 * Math.cos(m.angle), y: m.pos.y + 35 * Math.sin(m.angle) }, { x: speed * Math.cos(m.angle), y: speed * Math.sin(m.angle) })
+                                }
+                            } else if (tech.isSporeWorm) {
+                                const drain = 0.18 + (Math.max(bullet.length, 130) - 130) * 0.02
                                 if (m.energy > drain) {
                                     m.energy -= drain
                                     b.worm({ x: m.pos.x + 35 * Math.cos(m.angle), y: m.pos.y + 35 * Math.sin(m.angle) })
@@ -1980,7 +2218,7 @@ const m = {
                                     });
                                 }
                             } else {
-                                const drain = 0.08 + (Math.max(bullet.length, 130) - 130) * 0.01
+                                const drain = 0.1 + (Math.max(bullet.length, 130) - 130) * 0.01
                                 for (let i = 0, len = Math.random() * 20; i < len; i++) {
                                     if (m.energy > drain) {
                                         m.energy -= drain
@@ -1990,25 +2228,36 @@ const m = {
                                     }
                                 }
                             }
-                        } else if (tech.isMissileField) {
-                            m.energy -= 0.3;
-                            b.missile({ x: m.pos.x, y: m.pos.y - 40 }, -Math.PI / 2 + 0.5 * (Math.random() - 0.5), 0, 1)
-                        } else if (tech.isIceField) {
-                            m.energy -= 0.04;
-                            b.iceIX(1)
-                        } else if (tech.isDroneRadioactive) {
-                            const drain = 0.8 + (Math.max(bullet.length, 50) - 50) * 0.01
-                            if (m.energy > drain) {
-                                m.energy -= drain
-                                b.droneRadioactive({ x: m.pos.x + 30 * Math.cos(m.angle) + 10 * (Math.random() - 0.5), y: m.pos.y + 30 * Math.sin(m.angle) + 10 * (Math.random() - 0.5) }, 25)
+                        } else if (simulation.molecularMode === 1) {
+                            m.energy -= 0.33;
+                            const direction = {
+                                x: Math.cos(m.angle),
+                                y: Math.sin(m.angle)
                             }
-                        } else {
-                            //every bullet above 100 adds 0.005 to the energy cost per drone
-                            //at 200 bullets the energy cost is 0.45 + 100*0.006 = 1.05
-                            const drain = (0.45 + (Math.max(bullet.length, 100) - 100) * 0.006) * tech.droneEnergyReduction
-                            if (m.energy > drain) {
-                                m.energy -= drain
-                                b.drone()
+                            const push = Vector.mult(Vector.perp(direction), 0.08)
+                            b.missile({ x: m.pos.x + 30 * direction.x, y: m.pos.y + 30 * direction.y }, m.angle, -15)
+                            bullet[bullet.length - 1].force.x += push.x * (Math.random() - 0.5)
+                            bullet[bullet.length - 1].force.y += 0.005 + push.y * (Math.random() - 0.5)
+
+                            // b.missile({ x: m.pos.x, y: m.pos.y - 40 }, -Math.PI / 2 + 0.5 * (Math.random() - 0.5), 0, 1)
+                        } else if (simulation.molecularMode === 2) {
+                            m.energy -= 0.045;
+                            b.iceIX(1)
+                        } else if (simulation.molecularMode === 3) {
+                            if (tech.isDroneRadioactive) {
+                                const drain = 0.8 + (Math.max(bullet.length, 50) - 50) * 0.01
+                                if (m.energy > drain) {
+                                    m.energy -= drain
+                                    b.droneRadioactive({ x: m.pos.x + 30 * Math.cos(m.angle) + 10 * (Math.random() - 0.5), y: m.pos.y + 30 * Math.sin(m.angle) + 10 * (Math.random() - 0.5) }, 25)
+                                }
+                            } else {
+                                //every bullet above 100 adds 0.005 to the energy cost per drone
+                                //at 200 bullets the energy cost is 0.45 + 100*0.006 = 1.05
+                                const drain = (0.45 + (Math.max(bullet.length, 100) - 100) * 0.006) * tech.droneEnergyReduction
+                                if (m.energy > drain) {
+                                    m.energy -= drain
+                                    b.drone()
+                                }
                             }
                         }
                     }
@@ -2018,6 +2267,7 @@ const m = {
                         m.holding();
                         m.throwBlock();
                     } else if ((input.field && m.fieldCDcycle < m.cycle)) { //not hold but field button is pressed
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                         if (m.energy > 0.05) {
@@ -2029,8 +2279,7 @@ const m = {
                     } else {
                         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                     }
-                    m.regenEnergy()
-                    m.drawFieldMeter()
+                    m.drawRegenEnergy()
                 }
             }
         },
@@ -2059,7 +2308,7 @@ const m = {
         //             } else {
         //                 m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
         //             }
-        //             m.drawFieldMeter("rgba(0, 0, 0, 0.2)")
+        //             m.drawRegenEnergy("rgba(0, 0, 0, 0.2)")
 
         //             if (tech.isExtruder) {
         //                 if (input.field) {
@@ -2091,14 +2340,17 @@ const m = {
         // },
         {
             name: "plasma torch",
-            description: "use <strong class='color-f'>energy</strong> to emit short range <strong class='color-plasma'>plasma</strong><br><strong class='color-d'>damages</strong> and <strong>pushes</strong> mobs away",
+            description: "use <strong class='color-f'>energy</strong> to emit short range <strong class='color-plasma'>plasma</strong><br><strong class='color-d'>damages</strong> and <strong>pushes</strong> mobs away<br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second",
             set() {
                 b.isExtruderOn = false
+                // m.fieldCDcycleAlternate = 0
+
                 if (m.plasmaBall) {
                     m.plasmaBall.reset()
                     Matter.Composite.remove(engine.world, m.plasmaBall);
                 }
                 if (tech.isPlasmaBall) {
+                    const circleRadiusScale = 2
                     m.plasmaBall = Bodies.circle(m.pos.x + 10 * Math.cos(m.angle), m.pos.y + 10 * Math.sin(m.angle), 1, {
                         // collisionFilter: {
                         //     group: 0,
@@ -2111,16 +2363,16 @@ const m = {
                         isPopping: false,
                         isAttached: false,
                         isOn: false,
-                        drain: 0.0015,
+                        drain: 0.0017,
                         radiusLimit: 10,
-                        damage: 0.7,
+                        damage: 0.8,
                         setPositionToNose() {
                             const nose = { x: m.pos.x + 10 * Math.cos(m.angle), y: m.pos.y + 10 * Math.sin(m.angle) }
-                            Matter.Body.setPosition(this, Vector.add(nose, Vector.mult(Vector.normalise(Vector.sub(nose, m.pos)), this.circleRadius)));
+                            Matter.Body.setPosition(this, Vector.add(nose, Vector.mult(Vector.normalise(Vector.sub(nose, m.pos)), circleRadiusScale * this.circleRadius)));
                         },
                         fire() {
                             this.isAttached = false;
-                            const speed = 7 //scale with mass?
+                            const speed = 10 //scale with mass?
                             Matter.Body.setVelocity(this, {
                                 x: player.velocity.x * 0.4 + speed * Math.cos(m.angle),
                                 y: speed * Math.sin(m.angle)
@@ -2133,11 +2385,15 @@ const m = {
                             if (this.circleRadius < this.radiusLimit) this.reset()
                         },
                         reset() {
+                            // console.log(this.circleRadius)
                             const scale = 1 / m.plasmaBall.circleRadius
                             Matter.Body.scale(m.plasmaBall, scale, scale); //grow
+                            // console.log(this.circleRadius)
+                            // this.circleRadius = 0
                             this.alpha = 0.7
                             this.isOn = false
                             this.isPopping = false
+                            // this.isAttached = true;
                         },
                         do() {
                             if (this.isOn) {
@@ -2194,12 +2450,13 @@ const m = {
                                 //damage nearby mobs
                                 const dmg = this.damage * m.dmgScale
                                 const arcList = []
-                                const dischargeRange = 150 + 1600 * tech.plasmaDischarge + 1.3 * this.circleRadius
+                                const damageRadius = circleRadiusScale * this.circleRadius
+                                const dischargeRange = 150 + 1600 * tech.plasmaDischarge + 1.3 * damageRadius
                                 for (let i = 0, len = mob.length; i < len; i++) {
-                                    if (mob[i].alive && (!mob[i].isBadTarget || mob[i].isMobBullet)) {
+                                    if (mob[i].alive && (!mob[i].isBadTarget || mob[i].isMobBullet) && !mob[i].isInvulnerable) {
                                         const sub = Vector.magnitude(Vector.sub(this.position, mob[i].position))
-                                        if (sub < this.circleRadius + mob[i].radius) {
-                                            if (!this.isAttached && !mob[i].isMobBullet) this.isPopping = true
+                                        if (sub < damageRadius + mob[i].radius) {
+                                            // if (!this.isAttached && !mob[i].isMobBullet) this.isPopping = true
                                             mob[i].damage(dmg);
                                             if (mob[i].speed > 5) {
                                                 Matter.Body.setVelocity(mob[i], { //friction
@@ -2262,7 +2519,7 @@ const m = {
                                 }
 
                                 //graphics
-                                const radius = this.circleRadius * (0.99 + 0.02 * Math.random()) + 3 * Math.random()
+                                const radius = circleRadiusScale * this.circleRadius * (0.99 + 0.02 * Math.random()) + 3 * Math.random()
                                 const gradient = ctx.createRadialGradient(this.position.x, this.position.y, 0, this.position.x, this.position.y, radius);
                                 const alpha = this.alpha + 0.1 * Math.random()
                                 gradient.addColorStop(0, `rgba(255,255,255,${alpha})`);
@@ -2305,16 +2562,14 @@ const m = {
                     });
 
                     Composite.add(engine.world, m.plasmaBall);
-
                     // m.plasmaBall.startingVertices = m.plasmaBall.vertices.slice();
-                    // console.log(m.plasmaBall.startingVertices, m.plasmaBall.vertices)
-
                     m.hold = function() {
                         if (m.isHolding) {
                             m.drawHold(m.holdingTarget);
                             m.holding();
                             m.throwBlock();
                         } else if (input.field && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
+                            if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                             m.grabPowerUp();
                             m.lookForPickUp();
 
@@ -2355,7 +2610,6 @@ const m = {
                                 }
                                 m.plasmaBall.setPositionToNose()
 
-
                                 //add friction for player when holding ball, more friction in vertical
                                 // const floatScale = Math.sqrt(m.plasmaBall.circleRadius)
                                 // const friction = 0.0002 * floatScale
@@ -2367,7 +2621,6 @@ const m = {
 
                                 // if (player.velocity.y > 7) player.force.y -= 0.95 * player.mass * simulation.g //less gravity when falling fast
                                 // player.force.y -= Math.min(0.95, 0.05 * floatScale) * player.mass * simulation.g; //undo some gravity on up or down
-                                // console.log(friction)
 
                                 //float
                                 const slowY = (player.velocity.y > 0) ? Math.max(0.8, 1 - 0.002 * player.velocity.y * player.velocity.y) : Math.max(0.98, 1 - 0.001 * Math.abs(player.velocity.y)) //down : up
@@ -2380,10 +2633,6 @@ const m = {
                                 } else {
                                     player.force.y -= 0.5 * player.mass * simulation.g;
                                 }
-
-
-
-
                             } else {
                                 m.fieldCDcycle = m.cycle + 90;
                                 m.plasmaBall.fire()
@@ -2401,13 +2650,9 @@ const m = {
                                 m.plasmaBall.fire()
                             }
                         }
-                        m.drawFieldMeter("rgba(0, 0, 0, 0.2)")
-
+                        m.drawRegenEnergy("rgba(0, 0, 0, 0.2)")
                         m.plasmaBall.do()
                     }
-
-
-
                 } else if (tech.isExtruder) {
                     m.hold = function() {
                         b.isExtruderOn = false
@@ -2416,6 +2661,7 @@ const m = {
                             m.holding();
                             m.throwBlock();
                         } else if (input.field && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
+                            if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                             m.grabPowerUp();
                             m.lookForPickUp();
                             b.extruder();
@@ -2424,7 +2670,7 @@ const m = {
                         } else {
                             m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                         }
-                        m.drawFieldMeter("rgba(0, 0, 0, 0.2)")
+                        m.drawRegenEnergy("rgba(0, 0, 0, 0.2)")
                         if (input.field) {
                             b.wasExtruderOn = true
                         } else {
@@ -2456,6 +2702,7 @@ const m = {
                             m.holding();
                             m.throwBlock();
                         } else if (input.field && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
+                            if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                             m.grabPowerUp();
                             m.lookForPickUp();
                             b.plasma();
@@ -2464,7 +2711,7 @@ const m = {
                         } else {
                             m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                         }
-                        m.drawFieldMeter("rgba(0, 0, 0, 0.2)")
+                        m.drawRegenEnergy("rgba(0, 0, 0, 0.2)")
                     }
                 }
             },
@@ -2476,24 +2723,75 @@ const m = {
         },
         {
             name: "time dilation",
-            // description: "use <strong class='color-f'>energy</strong> to <strong style='letter-spacing: 1px;'>stop time</strong><br>while time is stopped you can <strong>move</strong> and <strong>fire</strong><br>and <strong>collisions</strong> do <strong>50%</strong> less <strong class='color-harm'>harm</strong>",
-            description: "use <strong class='color-f'>energy</strong> to <strong style='letter-spacing: 1px;'>stop time</strong><br><strong>move</strong> and <strong>fire</strong> while time is stopped<br>but, <strong>collisions</strong> still do <strong class='color-harm'>harm</strong>",
+            description: "use <strong class='color-f'>energy</strong> to <strong style='letter-spacing: 2px;'>stop time</strong><br><strong>+25%</strong> movement and <strong><em>fire rate</em></strong><br>generate <strong>18</strong> <strong class='color-f'>energy</strong> per second",
             set() {
+                // m.fieldMeterColor = "#0fc"
+                // m.fieldMeterColor = "#ff0"
+                m.fieldMeterColor = "#3fe"
+                m.eyeFillColor = m.fieldMeterColor
+                m.fieldFx = 1.3
+                // m.fieldJump = 1.09
+                m.setMovement();
+
+                const timeStop = () => {
+                    m.immuneCycle = m.cycle + 10; //immune to harm while time is stopped,  this also disables regen
+                    //draw field everywhere
+                    ctx.globalCompositeOperation = "saturation"
+                    ctx.fillStyle = "#ccc";
+                    ctx.fillRect(-50000, -50000, 100000, 100000)
+                    ctx.globalCompositeOperation = "source-over"
+                    //stop time
+                    m.isBodiesAsleep = true;
+
+                    function sleep(who) {
+                        for (let i = 0, len = who.length; i < len; ++i) {
+                            if (!who[i].isSleeping) {
+                                who[i].storeVelocity = who[i].velocity
+                                who[i].storeAngularVelocity = who[i].angularVelocity
+                            }
+                            Matter.Sleeping.set(who[i], true)
+                        }
+                    }
+                    sleep(mob);
+                    sleep(body);
+                    sleep(bullet);
+                    simulation.cycle--; //pause all functions that depend on game cycle increasing
+                }
                 if (tech.isRewindField) {
                     this.rewindCount = 0
                     m.grabPowerUpRange2 = 300000
                     m.hold = function() {
+                        console.log(m.fieldCDcycle)
+                        m.grabPowerUp();
+                        // //grab power ups
+                        // for (let i = 0, len = powerUp.length; i < len; ++i) {
+                        //     if (
+                        //         Vector.magnitudeSquared(Vector.sub(m.pos, powerUp[i].position)) < 100000 &&
+                        //         !simulation.isChoosing &&
+                        //         (powerUp[i].name !== "heal" || m.health !== m.maxHealth || tech.isOverHeal)
+                        //     ) {
+                        //         powerUps.onPickUp(powerUp[i]);
+                        //         powerUp[i].effect();
+                        //         Matter.Composite.remove(engine.world, powerUp[i]);
+                        //         powerUp.splice(i, 1);
+                        //         break; //because the array order is messed up after splice
+                        //     }
+                        // }
                         if (m.isHolding) {
                             m.drawHold(m.holdingTarget);
                             m.holding();
                             m.throwBlock();
+                            m.wakeCheck();
                         } else if (input.field && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
+                            const drain = 0.002 / (1 + 0.3 * m.coupling)
+                            if (m.energy > drain) m.energy -= drain
+
                             m.grabPowerUp();
                             if (this.rewindCount === 0) m.lookForPickUp();
 
                             if (!m.holdingTarget) {
                                 this.rewindCount += 6;
-                                const DRAIN = 0.001
+                                const DRAIN = 0.003
                                 let history = m.history[(m.cycle - this.rewindCount) % 600]
                                 if (this.rewindCount > 599 || m.energy < DRAIN) {
                                     this.rewindCount = 0;
@@ -2522,20 +2820,6 @@ const m = {
                                     } else {
                                         m.undoCrouch()
                                     }
-                                    //grab power ups
-                                    for (let i = 0, len = powerUp.length; i < len; ++i) {
-                                        if (
-                                            Vector.magnitudeSquared(Vector.sub(m.pos, powerUp[i].position)) < 100000 &&
-                                            !simulation.isChoosing &&
-                                            (powerUp[i].name !== "heal" || m.health !== m.maxHealth || tech.isOverHeal)
-                                        ) {
-                                            powerUps.onPickUp(powerUp[i]);
-                                            powerUp[i].effect();
-                                            Matter.Composite.remove(engine.world, powerUp[i]);
-                                            powerUp.splice(i, 1);
-                                            break; //because the array order is messed up after splice
-                                        }
-                                    }
                                     if (!(this.rewindCount % 30)) {
                                         if (tech.isRewindBot) {
                                             for (let i = 0; i < tech.isRewindBot; i++) {
@@ -2543,115 +2827,32 @@ const m = {
                                                 bullet[bullet.length - 1].endCycle = simulation.cycle + 480 + Math.floor(120 * Math.random()) //8-9 seconds
                                             }
                                         }
-
                                         if (tech.isRewindGrenade) {
                                             b.grenade(m.pos, this.rewindCount) //Math.PI / 2
                                             const who = bullet[bullet.length - 1]
-                                            // Matter.Body.setVelocity(who, {
-                                            //     x: 0,
-                                            //     y: 0
-                                            // });
                                             who.endCycle = simulation.cycle + 60
-                                            // if (tech.isVacuumBomb) {
-                                            //     Matter.Body.setVelocity(who, {
-                                            //         x: who.velocity.x * 0.5,
-                                            //         y: who.velocity.y * 0.5
-                                            //     });
-                                            // } else if (tech.isRPG) {
-                                            //     who.endCycle = simulation.cycle + 10
-                                            // } else if (tech.isNeutronBomb) {
-                                            //     Matter.Body.setVelocity(who, {
-                                            //         x: who.velocity.x * 0.3,
-                                            //         y: who.velocity.y * 0.3
-                                            //     });
-                                            // } else {
-                                            //     Matter.Body.setVelocity(who, {
-                                            //         x: who.velocity.x * 0.5,
-                                            //         y: who.velocity.y * 0.5
-                                            //     });
-                                            //     who.endCycle = simulation.cycle + 30
-                                            // }
                                         }
-
-
                                     }
                                 }
                             }
+                            m.wakeCheck();
                         } else if (m.holdingTarget && m.fieldCDcycle < m.cycle) { //holding, but field button is released
                             m.pickUp();
+                            this.rewindCount = 0;
+                            m.wakeCheck();
+                        } else if (tech.isTimeStop && player.speed < 1 && m.onGround && !input.fire) {
+                            timeStop();
                             this.rewindCount = 0;
                         } else {
                             m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                             this.rewindCount = 0;
+                            m.wakeCheck();
                         }
-                        m.drawFieldMeter()
-
-
-
-
-                        // // console.log(this.rewindCount)
-                        // if (input.field && m.fieldCDcycle < m.cycle) { //button has been held down
-                        //     if (m.isHolding) {
-                        //         m.drawHold(m.holdingTarget);
-                        //         m.holding();
-                        //         m.throwBlock();
-                        //     } else {
-                        //         m.grabPowerUp();
-                        //         m.lookForPickUp();
-                        //         if (!m.holdingTarget) {
-                        //             this.rewindCount += 8;
-                        //             const DRAIN = 0.001
-                        //             let history = m.history[(m.cycle - this.rewindCount) % 600]
-                        //             if (this.rewindCount > 599 || m.energy < DRAIN) {
-                        //                 this.rewindCount = 0;
-                        //                 m.resetHistory();
-                        //             } else {
-                        //                 // m.grabPowerUp(); //a second grab power up to make the power ups easier to grab, and they more fast which matches the time theme
-                        //                 m.energy -= DRAIN
-                        //                 if (m.immuneCycle < m.cycle + 30) m.immuneCycle = m.cycle + 30; //player is immune to damage for 30 cycles
-                        //                 Matter.Body.setPosition(player, history.position);
-                        //                 Matter.Body.setVelocity(player, { x: history.velocity.x, y: history.velocity.y });
-                        //                 if (m.health < history.health) {
-                        //                     m.health = history.health
-                        //                     m.displayHealth();
-                        //                 }
-                        //                 m.yOff = history.yOff
-                        //                 if (m.yOff < 48) {
-                        //                     m.doCrouch()
-                        //                 } else {
-                        //                     m.undoCrouch()
-                        //                 }
-                        //                 //grab power ups
-                        //                 for (let i = 0, len = powerUp.length; i < len; ++i) {
-                        //                     if (
-                        //                         Vector.magnitudeSquared(Vector.sub(m.pos, powerUp[i].position)) < 100000 &&
-                        //                         !simulation.isChoosing &&
-                        //                         (powerUp[i].name !== "heal" || m.health !== m.maxHealth || tech.isOverHeal)
-                        //                     ) {
-                        //                         powerUps.onPickUp(powerUp[i]);
-                        //                         powerUp[i].effect();
-                        //                         Matter.Composite.remove(engine.world, powerUp[i]);
-                        //                         powerUp.splice(i, 1);
-                        //                         break; //because the array order is messed up after splice
-                        //                     }
-                        //                 }
-                        //             }
-                        //         }
-                        //     }
-                        // } else { //button is held the first time
-                        //     this.rewindCount = 0;
-                        //     if (m.holdingTarget && m.fieldCDcycle < m.cycle) {
-                        //         m.pickUp();
-                        //     } else {
-                        //         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
-                        //     }
-                        // }
-
+                        m.drawRegenEnergy() // this calls  m.regenEnergy(); also
                     }
                 } else {
                     m.fieldFire = true;
                     m.isBodiesAsleep = false;
-                    m.drain = 0.0005
                     m.hold = function() {
                         if (m.isHolding) {
                             m.wakeCheck();
@@ -2659,138 +2860,87 @@ const m = {
                             m.holding();
                             m.throwBlock();
                         } else if (input.field && m.fieldCDcycle < m.cycle) {
+                            const drain = 0.0026 / (1 + 0.3 * m.coupling)
+                            if (m.energy > drain) m.energy -= drain
                             m.grabPowerUp();
-                            m.lookForPickUp();
-
-                            m.drain += 0.0000025 //also increases inside tech.isTimeSkip
-                            if (m.energy > m.drain) {
-                                m.energy -= m.drain;
-                                if (m.energy < m.drain) {
-                                    m.fieldCDcycle = m.cycle + 120;
-                                    m.energy = 0;
-                                    m.wakeCheck();
-                                }
-                                //draw field everywhere
-                                ctx.globalCompositeOperation = "saturation"
-                                ctx.fillStyle = "#ccc";
-                                ctx.fillRect(-100000, -100000, 200000, 200000)
-                                ctx.globalCompositeOperation = "source-over"
-                                //stop time
-                                m.isBodiesAsleep = true;
-
-                                function sleep(who) {
-                                    for (let i = 0, len = who.length; i < len; ++i) {
-                                        if (!who[i].isSleeping) {
-                                            who[i].storeVelocity = who[i].velocity
-                                            who[i].storeAngularVelocity = who[i].angularVelocity
-                                        }
-                                        Matter.Sleeping.set(who[i], true)
-                                    }
-                                }
-                                sleep(mob);
-                                sleep(body);
-                                sleep(bullet);
-
-                                simulation.cycle--; //pause all functions that depend on game cycle increasing
-                                if (tech.isTimeSkip) {
-                                    m.immuneCycle = 0;
-                                    m.drain += 0.0000025
-                                    m.regenEnergy(); //immunity disables normal regen, so turn off immunity for just this function
-                                    m.immuneCycle = m.cycle + 10;
-                                    simulation.isTimeSkipping = true;
-                                    m.cycle++;
-                                    simulation.gravity();
-                                    if (tech.isFireMoveLock && input.fire) {
-                                        player.force.x = 0
-                                        player.force.y = 0
-                                    }
-                                    Engine.update(engine, simulation.delta);
-                                    m.move();
-                                    simulation.checks();
-                                    m.walk_cycle += m.flipLegs * m.Vx;
-                                    b.fire();
-                                    b.bulletDo();
-                                    simulation.isTimeSkipping = false;
-                                }
+                            m.lookForPickUp(); //this drains energy 0.001
+                            if (m.energy > drain) {
+                                timeStop();
                             } else { //holding, but field button is released
+                                m.fieldCDcycle = m.cycle + 120;
+                                m.energy = 0;
+                                m.wakeCheck();
                                 m.wakeCheck();
                             }
+                        } else if (tech.isTimeStop && player.speed < 1 && m.onGround && m.fireCDcycle < m.cycle && !input.fire) {
+                            timeStop();
+                            //makes things move at 1/5 time rate, but has an annoying flicker for mob graphics, and other minor bugs
+                            // if (!(m.cycle % 4)) {
+                            //     // requestAnimationFrame(() => {
+                            //     m.wakeCheck();
+                            //     // simulation.timePlayerSkip(1)
+                            //     // }); //wrapping in animation frame prevents errors, probably          
+                            //     ctx.globalCompositeOperation = "saturation"
+                            //     ctx.fillStyle = "#ccc";
+                            //     ctx.fillRect(-100000, -100000, 200000, 200000)
+                            //     ctx.globalCompositeOperation = "source-over"
+                            // } else {
+                            //     timeStop();
+                            // }
                         } else if (m.holdingTarget && m.fieldCDcycle < m.cycle) { //holding, but field button is released
                             m.wakeCheck();
                             m.pickUp();
                         } else {
-                            if (m.drain > 0.0005) m.drain -= 0.000005 //return drain to base level
                             m.wakeCheck();
                             m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                         }
-                        // console.log(m.drain.toFixed(6))
-                        m.drawFieldMeter()
+                        m.drawRegenEnergy()
                     }
                 }
             },
             effect() {
-                // m.fieldMeterColor = "#000"
+                if (tech.isTimeStop) {
+                    m.fieldHarmReduction = 0.66; //33% reduction
+                } else {
+                    m.fieldHarmReduction = 1;
+                }
                 this.set();
             }
         },
         {
-            name: "metamaterial cloaking", //"weak photonic coupling" "electromagnetically induced transparency" "optical non-coupling" "slow light field" "electro-optic transparency"
-            description: "when not firing activate a <strong class='color-cloaked'>cloaking</strong> effect<br><strong>+333%</strong> <strong class='color-d'>damage</strong> if a mob hasn't recently <strong>died</strong><br><strong>collisions</strong> do <strong>50%</strong> less <strong class='color-harm'>harm</strong> when <strong class='color-cloaked'>cloaked</strong>",
+            name: "metamaterial cloaking",
+            description: "when not firing activate <strong class='color-cloaked'>cloaking</strong><br><span style = 'font-size:92%;'>after <strong class='color-cloaked'>decloaking</strong> <strong>+333%</strong> <strong class='color-d'>damage</strong> for up to <strong>2</strong> s</span><br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second",
             effect: () => {
                 m.fieldFire = true;
                 m.fieldMeterColor = "#333";
                 m.eyeFillColor = m.fieldMeterColor
-                // m.eyeFillColor = '#333'
                 m.fieldPhase = 0;
                 m.isCloak = false
-                // m.fieldDamage = 2.46 // 1 + 146/100
                 m.fieldDrawRadius = 0
                 m.isSneakAttack = true;
-                const drawRadius = 800
+                m.sneakAttackCycle = 0;
+                m.enterCloakCycle = 0;
                 m.drawCloak = function() {
                     m.fieldPhase += 0.007
                     const wiggle = 0.15 * Math.sin(m.fieldPhase * 0.5)
                     ctx.beginPath();
                     ctx.ellipse(m.pos.x, m.pos.y, m.fieldDrawRadius * (1 - wiggle), m.fieldDrawRadius * (1 + wiggle), m.fieldPhase, 0, 2 * Math.PI);
-                    // if (m.fireCDcycle > m.cycle && (input.field)) {}
                     ctx.fillStyle = "#fff"
                     ctx.lineWidth = 2;
                     ctx.strokeStyle = "#000"
                     ctx.stroke()
-                    // ctx.fillStyle = "#fff" //`rgba(0,0,0,${0.5+0.5*m.energy})`;
                     ctx.globalCompositeOperation = "destination-in";
                     ctx.fill();
                     ctx.globalCompositeOperation = "source-over";
                     ctx.clip();
                 }
-                // m.drawCloak = function() { //controlled by player look direction
-                //     m.fieldPhase = m.angle
-                //     const wiggle = 0.15 * Math.sin(m.angle)
-                //     const off = {
-                //         x: Math.cos(m.angle),
-                //         y: Math.sin(m.angle)
-                //     }
-                //     const look = Vector.add(m.pos, Vector.mult(off, 500))
-                //     ctx.beginPath();
-                //     ctx.ellipse(look.x, look.y, m.fieldDrawRadius * (1 - wiggle), m.fieldDrawRadius * (1 + wiggle), m.fieldPhase, 0, 2 * Math.PI);
-                //     // if (m.fireCDcycle > m.cycle && (input.field)) {}
-                //     ctx.fillStyle = "#fff"
-                //     ctx.lineWidth = 2;
-                //     ctx.strokeStyle = "#000"
-                //     ctx.stroke()
-                //     // ctx.fillStyle = "#fff" //`rgba(0,0,0,${0.5+0.5*m.energy})`;
-                //     ctx.globalCompositeOperation = "destination-in";
-                //     ctx.fill();
-                //     ctx.globalCompositeOperation = "source-over";
-                //     ctx.clip();
-                // }
                 m.hold = function() {
-                    // console.log(m.holdingTarget)
                     if (m.isHolding) {
                         m.drawHold(m.holdingTarget);
                         m.holding();
                         m.throwBlock();
                     } else if (input.field && m.fieldCDcycle < m.cycle) { //not hold and field button is pressed
+                        if (m.energy > m.fieldRegen) m.energy -= m.fieldRegen
                         m.grabPowerUp();
                         m.lookForPickUp();
                     } else if (m.holdingTarget && m.fieldCDcycle < m.cycle) { //holding target exists, and field button is not pressed
@@ -2798,12 +2948,39 @@ const m = {
                     } else {
                         m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
                     }
-
                     //not shooting (or using field) enable cloak
                     if (m.energy < 0.05 && m.fireCDcycle < m.cycle && !input.fire) m.fireCDcycle = m.cycle
                     if (m.fireCDcycle + 30 < m.cycle && !input.fire) { //automatically cloak if not firing
-                        if (!m.isCloak) {
+                        const drain = 0.1
+                        if (!m.isCloak && m.energy > drain + 0.05) {
+                            m.energy -= drain
                             m.isCloak = true //enter cloak
+
+
+                            // m.color = {
+                            //     hue: 0,
+                            //     sat: 0,
+                            //     light: 100
+                            // }
+                            // m.setFillColorsAlpha(0)
+
+
+                            m.enterCloakCycle = m.cycle
+                            if (tech.isCloakHealLastHit && m.lastHit > 0) {
+                                const heal = Math.min(0.75 * m.lastHit, m.energy)
+                                if (m.energy > heal) {
+                                    m.energy -= heal
+                                    m.addHealth(heal); //heal from last hit
+                                    m.lastHit = 0
+                                    simulation.drawList.push({ //add dmg to draw queue
+                                        x: m.pos.x,
+                                        y: m.pos.y,
+                                        radius: Math.sqrt(heal) * 200,
+                                        color: "rgba(0,255,200,0.6)",
+                                        time: 16
+                                    });
+                                }
+                            }
                             if (tech.isIntangible) {
                                 for (let i = 0; i < bullet.length; i++) {
                                     if (bullet[i].botType && bullet[i].botType !== "orbit") bullet[i].collisionFilter.mask = cat.map | cat.bullet | cat.mobBullet | cat.mobShield
@@ -2811,6 +2988,7 @@ const m = {
                             }
                         }
                     } else if (m.isCloak) { //exit cloak
+                        m.sneakAttackCycle = m.cycle
                         m.isCloak = false
                         if (tech.isIntangible) {
                             for (let i = 0; i < bullet.length; i++) {
@@ -2820,13 +2998,12 @@ const m = {
                         if (tech.isCloakStun) { //stun nearby mobs after exiting cloak
                             let isMobsAround = false
                             const stunRange = m.fieldDrawRadius * 1.5
-                            const drain = 0.15
-                            const stunTime = 240
+                            const drain = 0.2
                             if (m.energy > drain) {
                                 for (let i = 0, len = mob.length; i < len; ++i) {
                                     if (Vector.magnitude(Vector.sub(mob[i].position, m.pos)) < stunRange && Matter.Query.ray(map, mob[i].position, m.pos).length === 0 && !mob[i].isBadTarget) {
                                         isMobsAround = true
-                                        mobs.statusStun(mob[i], stunTime)
+                                        mobs.statusStun(mob[i], 180)
                                     }
                                 }
                                 if (isMobsAround) {
@@ -2842,32 +3019,13 @@ const m = {
                             }
                         }
                     }
-
-                    // function drawField() {
-                    //     m.fieldPhase += 0.007
-                    //     const wiggle = 0.15 * Math.sin(m.fieldPhase * 0.5)
-                    //     ctx.beginPath();
-                    //     ctx.ellipse(m.pos.x, m.pos.y, m.fieldDrawRadius * (1 - wiggle), m.fieldDrawRadius * (1 + wiggle), m.fieldPhase, 0, 2 * Math.PI);
-                    //     // if (m.fireCDcycle > m.cycle && (input.field)) {}
-                    //     ctx.fillStyle = "#fff"
-                    //     ctx.lineWidth = 2;
-                    //     ctx.strokeStyle = "#000"
-                    //     ctx.stroke()
-                    //     // ctx.fillStyle = "#fff" //`rgba(0,0,0,${0.5+0.5*m.energy})`;
-                    //     ctx.globalCompositeOperation = "destination-in";
-                    //     ctx.fill();
-                    //     ctx.globalCompositeOperation = "source-over";
-                    //     ctx.clip();
-                    // }
-
-                    // const energy = Math.max(0.01, Math.min(m.energy, 1))
                     if (m.isCloak) {
-                        this.fieldRange = this.fieldRange * 0.9 + 0.1 * drawRadius
-                        m.fieldDrawRadius = this.fieldRange * 0.88 //* Math.min(1, 0.3 + 0.5 * Math.min(1, energy * energy));
+                        m.fieldRange = m.fieldRange * 0.9 + 80
+                        m.fieldDrawRadius = m.fieldRange * 0.88 //* Math.min(1, 0.3 + 0.5 * Math.min(1, energy * energy));
                         m.drawCloak()
-                    } else if (this.fieldRange < 4000) {
-                        this.fieldRange += 50
-                        m.fieldDrawRadius = this.fieldRange //* Math.min(1, 0.3 + 0.5 * Math.min(1, energy * energy));
+                    } else if (m.fieldRange < 4000) {
+                        m.fieldRange += 50
+                        m.fieldDrawRadius = m.fieldRange //* Math.min(1, 0.3 + 0.5 * Math.min(1, energy * energy));
                         m.drawCloak()
                     }
                     if (tech.isIntangible) {
@@ -2876,22 +3034,25 @@ const m = {
                             let inPlayer = Matter.Query.region(mob, player.bounds)
                             if (inPlayer.length > 0) {
                                 for (let i = 0; i < inPlayer.length; i++) {
-                                    if (m.energy > 0 && inPlayer[i].shield) m.energy -= 0.014;
+                                    if (m.energy > 0) {
+                                        if (!inPlayer[i].isUnblockable) m.energy -= 0.007;
+                                        if (inPlayer[i].shield) m.energy -= 0.025;
+                                    }
                                 }
                             }
                         } else {
                             player.collisionFilter.mask = cat.body | cat.map | cat.mob | cat.mobBullet | cat.mobShield //normal collisions
                         }
                     }
-
-                    this.drawFieldMeterCloaking()
+                    this.drawRegenEnergyCloaking()
                     //show sneak attack status 
-
-                    if (m.cycle > m.lastKillCycle + 240) {
-                        ctx.strokeStyle = "rgba(0,0,0,0.4)" //m.fieldMeterColor; //"rgba(255,255,0,0.2)" //ctx.strokeStyle = `rgba(0,0,255,${0.5+0.5*Math.random()})`
+                    // if (m.cycle > m.lastKillCycle + 240) {
+                    // if (m.sneakAttackCharge > 0) {
+                    if (m.sneakAttackCycle + Math.min(120, 0.7 * (m.cycle - m.enterCloakCycle)) > m.cycle) {
+                        ctx.strokeStyle = "rgba(0,0,0,0.5)" //m.fieldMeterColor; //"rgba(255,255,0,0.2)" //ctx.strokeStyle = `rgba(0,0,255,${0.5+0.5*Math.random()})`
                         ctx.beginPath();
                         ctx.arc(m.pos.x, m.pos.y, 28, 0, 2 * Math.PI);
-                        ctx.lineWidth = 2
+                        ctx.lineWidth = 3
                         ctx.stroke();
                     }
                 }
@@ -3033,8 +3194,14 @@ const m = {
         // },
         {
             name: "pilot wave",
-            description: "use <strong class='color-f'>energy</strong> to push <strong class='color-block'>blocks</strong> with your mouse<br><strong class='color-block'>blocks</strong> can't <strong>collide</strong> with <strong>intangible</strong> mobs<br>field <strong>radius</strong> decreases out of <strong>line of sight</strong>",
+            //<br><strong class='color-block'>blocks</strong> can't <strong>collide</strong> with <strong>intangible</strong> mobs
+            //field <strong>radius</strong> decreases out of <strong>line of sight</strong>
+            //<strong>unlock</strong> <strong class='color-m'>tech</strong> from other <strong class='color-f'>fields</strong>
+            description: "use <strong class='color-f'>energy</strong> to guide <strong class='color-block'>blocks</strong><br><strong class='color-m'>tech</strong>, <strong class='color-f'>fields</strong>, and <strong class='color-g'>guns</strong> have <strong>+1</strong> <strong>choice</strong><br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second",
             effect: () => {
+                m.fieldMeterColor = "#333"
+                m.eyeFillColor = m.fieldMeterColor
+
                 m.fieldPhase = 0;
                 m.fieldPosition = {
                     x: simulation.mouseInGame.x,
@@ -3222,16 +3389,20 @@ const m = {
                         m.fieldOn = false
                         m.fieldRadius = 0
                     }
-                    m.drawFieldMeter()
+                    m.drawRegenEnergy("rgba(0,0,0,0.2)")
                 }
             }
         },
         {
             name: "wormhole",
-            description: "use <strong class='color-f'>energy</strong> to <strong>tunnel</strong> through a <strong class='color-worm'>wormhole</strong><br><strong class='color-worm'>wormholes</strong> attract <strong class='color-block'>blocks</strong> and power ups<br><strong>5%</strong> chance to <strong class='color-dup'>duplicate</strong> spawned <strong>power ups</strong>", //<br>bullets may also traverse <strong class='color-worm'>wormholes</strong>
+            //<strong class='color-worm'>wormholes</strong> attract <strong class='color-block'>blocks</strong> and power ups<br>
+            description: "use <strong class='color-f'>energy</strong> to <strong>tunnel</strong> through a <strong class='color-worm'>wormhole</strong><br><strong>+3%</strong> chance to <strong class='color-dup'>duplicate</strong> spawned <strong>power ups</strong><br>generate <strong>6</strong> <strong class='color-f'>energy</strong> per second", //<br>bullets may also traverse <strong class='color-worm'>wormholes</strong>
             drain: 0,
             effect: function() {
-                m.duplicateChance = 0.05
+                m.fieldMeterColor = "#bbf" //"#0c5"
+                m.eyeFillColor = m.fieldMeterColor
+
+                m.duplicateChance = 0.03
                 m.fieldRange = 0
                 powerUps.setDupChance(); //needed after adjusting duplication chance
 
@@ -3339,7 +3510,7 @@ const m = {
                                                 Matter.Composite.remove(engine.world, body[i]);
                                                 body.splice(i, 1);
                                                 m.fieldRange *= 0.8
-                                                if (tech.isWormholeEnergy) m.energy += 0.53
+                                                if ((m.fieldMode === 0 || m.fieldMode === 9) && m.immuneCycle < m.cycle) m.energy += 0.2 * m.coupling
                                                 if (tech.isWormholeWorms) { //pandimensional spermia
                                                     b.worm(Vector.add(m.hole.pos2, Vector.rotate({ x: m.fieldRange * 0.4, y: 0 }, 2 * Math.PI * Math.random())))
                                                     Matter.Body.setVelocity(bullet[bullet.length - 1], Vector.mult(Vector.rotate(m.hole.unit, Math.PI / 2), -10));
@@ -3362,7 +3533,9 @@ const m = {
                                             body.splice(i, 1);
                                             m.fieldRange *= 0.8
                                             // if (tech.isWormholeEnergy && m.energy < m.maxEnergy * 2) m.energy = m.maxEnergy * 2
-                                            if (tech.isWormholeEnergy && m.immuneCycle < m.cycle) m.energy += 0.53
+                                            // if (tech.isWormholeEnergy && m.immuneCycle < m.cycle) m.energy += 0.5
+                                            if ((m.fieldMode === 0 || m.fieldMode === 9) && m.immuneCycle < m.cycle) m.energy += 0.2 * m.coupling
+                                            if (m.fieldMode === 0 || m.fieldMode === 9) m.energy += 0.2 * m.coupling
                                             if (tech.isWormholeWorms) { //pandimensional spermia
                                                 b.worm(Vector.add(m.hole.pos1, Vector.rotate({ x: m.fieldRange * 0.4, y: 0 }, 2 * Math.PI * Math.random())))
                                                 Matter.Body.setVelocity(bullet[bullet.length - 1], Vector.mult(Vector.rotate(m.hole.unit, Math.PI / 2), 5));
@@ -3375,7 +3548,7 @@ const m = {
                                 }
                             }
                         }
-                        if (tech.isWormBullets) {
+                        if (tech.isWormHoleBullets) {
                             //teleport bullets
                             for (let i = 0, len = bullet.length; i < len; ++i) { //teleport bullets from hole1 to hole2
                                 if (!bullet[i].botType && !bullet[i].isInHole) { //don't teleport bots
@@ -3415,7 +3588,7 @@ const m = {
                                 const drain = m.fieldRegen + 0.0004
                                 if (m.energy > drain) {
                                     m.energy -= drain
-                                    if (m.immuneCycle < m.cycle + 1) m.immuneCycle = m.cycle + 1; //player is immune to damage for 1/4 seconds // and can't regen
+                                    if (m.immuneCycle < m.cycle + 1) m.immuneCycle = m.cycle + 1; //player is immune to damage for 1 cycle
                                     m.isBodiesAsleep = true;
 
                                     function sleep(who) {
@@ -3517,7 +3690,7 @@ const m = {
                                     x: velocity.x,
                                     y: velocity.y - 4 //an extra vertical kick so the player hangs in place longer
                                 });
-                                if (m.immuneCycle < m.cycle + 15) m.immuneCycle = m.cycle + 15; //player is immune to damage for 1/4 seconds 
+                                if (m.immuneCycle < m.cycle + 5) m.immuneCycle = m.cycle + 5; //player is immune to damage for 1/4 seconds 
                                 // move bots to player
                                 for (let i = 0; i < bullet.length; i++) {
                                     if (bullet[i].botType) {
@@ -3556,7 +3729,6 @@ const m = {
                     // if (input.field && m.fieldCDcycle < m.cycle) { //not hold but field button is pressed
                     //     const justPastMouse = Vector.add(Vector.mult(Vector.normalise(Vector.sub(simulation.mouseInGame, m.pos)), 50), simulation.mouseInGame)
                     //     const scale = 60
-                    //     // console.log(Matter.Query.region(map, bounds))
                     //     const sub = Vector.sub(simulation.mouseInGame, m.pos)
                     //     const mag = Vector.magnitude(sub)
                     //     const drain = tech.isFreeWormHole ? 0 : 0.06 + 0.006 * Math.sqrt(mag)
@@ -3646,11 +3818,7 @@ const m = {
                     // } else {
                     //     m.hole.isReady = true;
                     // }
-
-
-
-
-                    m.drawFieldMeter()
+                    m.drawRegenEnergy()
                 }
             },
 
@@ -3736,7 +3904,7 @@ const m = {
             //             m.holdingTarget = null; //clears holding target (this is so you only pick up right after the field button is released and a hold target exists)
             //         }
             //     }
-            //     m.drawFieldMeter()
+            //     m.drawRegenEnergy()
             // },
         },
     ],
@@ -3778,7 +3946,6 @@ const m = {
             ]
             // 
             Matter.Body.setVertices(player, Matter.Vertices.create(points, player))
-            // console.log(circle)        
             player.parts.pop()
             player.parts.pop()
             player.parts.pop()
@@ -3793,9 +3960,7 @@ const m = {
 
             // const circle = Bodies.polygon(player.position.x, player.position.x, 30, 30)
             // player.parts[0] = circle
-            // console.log(player.parts[0])
             // Matter.Body.setVertices(player.parts[0], Matter.Vertices.create(points, player.parts[0]))
-            // console.log(player.parts[0].vertices)
             m.spin = 0
             // m.groundControl = () => {}         //disable entering ground
             m.onGround = false
@@ -3846,7 +4011,6 @@ const m = {
                 m.Vy = player.velocity.y;
 
                 //tracks the last 10s of player information
-                // console.log(m.history)
                 m.history.splice(m.cycle % 600, 1, {
                     position: {
                         x: player.position.x,
@@ -3924,7 +4088,7 @@ const m = {
                 //body
                 ctx.beginPath();
                 ctx.arc(0, 0, 30, 0, 2 * Math.PI);
-                ctx.fillStyle = this.bodyGradient
+                ctx.fillStyle = m.bodyGradient
                 ctx.fill();
                 ctx.arc(15, 0, 4, 0, 2 * Math.PI);
                 ctx.strokeStyle = "#333";
@@ -3967,7 +4131,7 @@ const m = {
                                     if (tech.isPiezo) m.energy += 20.48;
                                     if (tech.isStimulatedEmission) powerUps.ejectTech()
                                     if (mob[k].onHit) mob[k].onHit();
-                                    if (m.immuneCycle < m.cycle + tech.collisionImmuneCycles) m.immuneCycle = m.cycle + tech.collisionImmuneCycles; //player is immune to damage for 30 cycles
+                                    if (m.immuneCycle < m.cycle + m.collisionImmuneCycles) m.immuneCycle = m.cycle + m.collisionImmuneCycles; //player is immune to damage for 30 cycles
                                     //extra kick between player and mob              //this section would be better with forces but they don't work...
                                     let angle = Math.atan2(player.position.y - mob[k].position.y, player.position.x - mob[k].position.x);
                                     Matter.Body.setVelocity(player, {

@@ -89,18 +89,75 @@ const simulation = {
                 m.airControl()
             }
             m.move();
+            level.custom();
             simulation.checks();
             mobs.loop();
-            // m.draw();
             m.walk_cycle += m.flipLegs * m.Vx;
-
             m.hold();
+            level.customTopLayer();
             b.fire();
             b.bulletRemove();
             b.bulletDo();
         }
         simulation.isTimeSkipping = false;
     },
+    timePlayerSkip(cycles = 60) {
+        simulation.isTimeSkipping = true;
+        for (let i = 0; i < cycles; i++) {
+            simulation.cycle++;
+            // m.walk_cycle += (m.flipLegs * m.Vx) * 0.5; //makes the legs look like they are moving fast this is just gonna run for each method call since it needs some tweaking
+            simulation.gravity();
+            Engine.update(engine, simulation.delta);
+            // level.custom();
+            // level.customTopLayer();
+            if (!m.isBodiesAsleep) {
+                simulation.checks();
+                mobs.loop();
+            }
+            if (m.fieldMode !== 7) m.hold();
+            b.bulletRemove();
+            if (!m.isBodiesAsleep) b.bulletDo();
+        }
+        simulation.isTimeSkipping = false;
+    },
+    // timeMobSkip() {
+    //     simulation.gravity();
+    //     Engine.update(engine, simulation.delta);
+    //     simulation.wipe();
+    //     simulation.textLog();
+    //     if (m.onGround) {
+    //         m.groundControl()
+    //     } else {
+    //         m.airControl()
+    //     }
+    //     m.move();
+    //     m.look();
+    //     simulation.camera();
+    //     level.custom();
+    //     powerUps.do();
+    //     mobs.draw();
+    //     simulation.draw.cons();
+    //     simulation.draw.body();
+    //     if (!m.isBodiesAsleep) {
+    //         simulation.checks();
+    //         // mobs.loop();
+    //     }
+    //     mobs.healthBar();
+    //     m.draw();
+    //     m.hold();
+    //     // v.draw(); //working on visibility work in progress
+    //     level.customTopLayer();
+    //     simulation.draw.drawMapPath();
+    //     b.fire();
+    //     b.bulletRemove();
+    //     b.bulletDraw();
+    //     if (!m.isBodiesAsleep) b.bulletDo();
+    //     simulation.drawCircle();
+    //     // simulation.clip();
+    //     ctx.restore();
+    //     simulation.drawCursor();
+    //     // simulation.pixelGraphics();
+    // },
     mouse: {
         x: canvas.width / 2,
         y: canvas.height / 2
@@ -123,7 +180,7 @@ const simulation = {
     cyclePaused: 0,
     fallHeight: 6000, //below this y position the player dies
     lastTimeStamp: 0, //tracks time stamps for measuring delta
-    delta: 1000 / 60, //speed of game engine //looks like it has to be 16 to match player input
+    delta: 1000 / 60, //speed of game engine //looks like it has to be 16.6666 to match player input
     buttonCD: 0,
     isHorizontalFlipped: false, //makes some maps flipped horizontally
     levelsCleared: 0,
@@ -134,6 +191,7 @@ const simulation = {
     accelScale: null, //set in levels.setDifficulty
     CDScale: null, //set in levels.setDifficulty
     isNoPowerUps: false,
+    molecularMode: Math.floor(4 * Math.random()), //0 spores, 1 missile, 2 ice IX, 3 drones //randomize molecular assembler field type
     // dropFPS(cap = 40, time = 15) {
     //   simulation.fpsCap = cap
     //   simulation.fpsInterval = 1000 / simulation.fpsCap;
@@ -301,16 +359,6 @@ const simulation = {
             // document.getElementById(b.activeGun).style.fontSize = "30px";
             if (document.getElementById(b.activeGun)) document.getElementById(b.activeGun).style.opacity = "1";
         }
-
-        if (tech.isEntanglement && document.getElementById("tech-entanglement")) {
-            if (b.inventory[0] === b.activeGun) {
-                let lessDamage = 1
-                for (let i = 0, len = b.inventory.length; i < len; i++) lessDamage *= 0.87 // 1 - 0.13
-                document.getElementById("tech-entanglement").innerHTML = " " + ((1 - lessDamage) * 100).toFixed(0) + "%"
-            } else {
-                document.getElementById("tech-entanglement").innerHTML = " 0%"
-            }
-        }
     },
     updateGunHUD() {
         for (let i = 0, len = b.inventory.length; i < len; ++i) {
@@ -391,9 +439,9 @@ const simulation = {
         }
     },
     switchGun() {
-        if (tech.isLongitudinal && b.guns[b.activeGun].name === "matter wave") {
+        if (tech.isLongitudinal && b.guns[b.activeGun].name === "wave") {
             for (i = 0, len = b.guns.length; i < len; i++) { //find which gun
-                if (b.guns[i].name === "matter wave") {
+                if (b.guns[i].name === "wave") {
                     b.guns[i].waves = []; //empty array of wave bullets
                     break;
                 }
@@ -483,6 +531,15 @@ const simulation = {
         simulation.mouseInGame.x = (simulation.mouse.x - canvas.width2) / simulation.zoom * simulation.edgeZoomOutSmooth + canvas.width2 - m.transX;
         simulation.mouseInGame.y = (simulation.mouse.y - canvas.height2) / simulation.zoom * simulation.edgeZoomOutSmooth + canvas.height2 - m.transY;
     },
+    cameraNoLook() {
+        ctx.save();
+        ctx.translate(canvas.width2, canvas.height2); //center
+        // ctx.scale(simulation.zoom / simulation.edgeZoomOutSmooth, simulation.zoom / simulation.edgeZoomOutSmooth); //zoom in once centered
+        ctx.translate(-canvas.width2 + m.transX, -canvas.height2 + m.transY); //translate
+        //calculate in game mouse position by undoing the zoom and translations
+        simulation.mouseInGame.x = (simulation.mouse.x - canvas.width2) / simulation.zoom * simulation.edgeZoomOutSmooth + canvas.width2 - m.transX;
+        simulation.mouseInGame.y = (simulation.mouse.y - canvas.height2) / simulation.zoom * simulation.edgeZoomOutSmooth + canvas.height2 - m.transY;
+    },
     restoreCamera() {
         ctx.restore();
     },
@@ -504,9 +561,39 @@ const simulation = {
             }
         }, len * swapPeriod);
     },
-    wipe() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    },
+    // warp(translation = 5, skew = 0.05, scale = 0.05) {
+    // if (simulation.cycle % 2) { //have to alternate frames or else successive rumbles over write the effects of the previous rumble
+    // requestAnimationFrame(() => { ctx.setTransform(1, 0, 0, 1, 0, 0); }) //reset
+    // requestAnimationFrame(() => {
+    //     if (!simulation.paused && m.alive) {
+    //         ctx.transform(1 - scale * (Math.random() - 0.5), skew * (Math.random() - 0.5), skew * (Math.random() - 0.5), 1 - scale * (Math.random() - 0.5), translation * (Math.random() - 0.5), translation * (Math.random() - 0.5)); //ctx.transform(Horizontal scaling. A value of 1 results in no scaling,  Vertical skewing,   Horizontal skewing,   Vertical scaling. A value of 1 results in no scaling,   Horizontal translation (moving),   Vertical translation (moving)) //https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform
+    //     }
+    // })
+
+    //reset
+    // ctx.transform(1, 0, 0, 1, 0, 0); //ctx.transform(Horizontal scaling. A value of 1 results in no scaling,  Vertical skewing,   Horizontal skewing,   Vertical scaling. A value of 1 results in no scaling,   Horizontal translation (moving),   Vertical translation (moving)) //https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform
+
+    // }
+    // const loop = () => {
+    //     if (!simulation.paused && m.alive) {
+    //         ctx.save();
+    //         ctx.transform(1 - scale * (Math.random() - 0.5), skew * (Math.random() - 0.5), skew * (Math.random() - 0.5), 1 - scale * (Math.random() - 0.5), translation * (Math.random() - 0.5), translation * (Math.random() - 0.5)); //ctx.transform(Horizontal scaling. A value of 1 results in no scaling,  Vertical skewing,   Horizontal skewing,   Vertical scaling. A value of 1 results in no scaling,   Horizontal translation (moving),   Vertical translation (moving))
+    //         requestAnimationFrame(() => { ctx.restore(); })
+    //     }
+    // }
+    // requestAnimationFrame(loop);
+
+    // function loop() {
+    //     if (!simulation.paused && m.alive) {
+    //         ctx.save();
+    //         ctx.transform(1 - scale * (Math.random() - 0.5), skew * (Math.random() - 0.5), skew * (Math.random() - 0.5), 1 - scale * (Math.random() - 0.5), translation * (Math.random() - 0.5), translation * (Math.random() - 0.5)); //ctx.transform(Horizontal scaling. A value of 1 results in no scaling,  Vertical skewing,   Horizontal skewing,   Vertical scaling. A value of 1 results in no scaling,   Horizontal translation (moving),   Vertical translation (moving))
+    //         requestAnimationFrame(() => { ctx.restore(); })
+    //     }
+    //     requestAnimationFrame(loop);
+    // }
+    // requestAnimationFrame(loop);
+    // },
+    wipe() {}, //set in simulation.startGame
     gravity() {
         function addGravity(bodies, magnitude) {
             for (var i = 0; i < bodies.length; i++) {
@@ -521,7 +608,6 @@ const simulation = {
     },
     firstRun: true,
     splashReturn() {
-
         document.getElementById("previous-seed").innerHTML = `previous seed: <span style="font-size:80%;">${Math.initialSeed}</span><br>`
         document.getElementById("seed").value = Math.initialSeed = Math.seed //randomize initial seed
 
@@ -631,8 +717,23 @@ const simulation = {
         document.getElementById("splash").style.display = "none"; //hides the element that spawned the function
         document.getElementById("dmg").style.display = "inline";
         document.getElementById("health-bg").style.display = "inline";
+
+        document.getElementById("tech").style.display = "inline"
+        document.getElementById("guns").style.display = "inline"
+        document.getElementById("field").style.display = "inline"
+        document.getElementById("health").style.display = "inline"
+        document.getElementById("health-bg").style.display = "inline"
+        // document.body.style.overflow = "hidden"
+        document.getElementById("pause-grid-left").style.display = "none"
+        document.getElementById("pause-grid-right").style.display = "none"
+        document.getElementById("pause-grid-right").style.opacity = "1"
+        document.getElementById("pause-grid-left").style.opacity = "1"
         ctx.globalCompositeOperation = "source-over"
         ctx.shadowBlur = 0;
+        requestAnimationFrame(() => {
+            ctx.setTransform(1, 0, 0, 1, 0, 0); //reset warp effect
+            ctx.setLineDash([]) //reset stroke dash effect
+        })
         // ctx.shadowColor = '#000';
         if (!m.isShipMode) {
             m.draw = m.drawDefault //set the play draw to normal, undoing some junk tech
@@ -668,11 +769,17 @@ const simulation = {
         b.setFireMethod()
         b.setFireCD();
         // simulation.updateTechHUD();
+        for (let i = 0; i < b.guns.length; i++) b.guns[i].isRecentlyShown = false //reset recently shown back to zero
+        for (let i = 0; i < m.fieldUpgrades.length; i++) m.fieldUpgrades[i].isRecentlyShown = false //reset recently shown back to zero
+        for (let i = 0; i < tech.tech.length; i++) tech.tech[i].isRecentlyShown = false //reset recently shown back to zero
+
         powerUps.tech.choiceLog = [];
         powerUps.gun.choiceLog = [];
         powerUps.field.choiceLog = [];
         powerUps.totalPowerUps = 0;
         powerUps.research.count = 0;
+        powerUps.boost.endCycle = 0
+        powerUps.isFieldSpawned = false
         m.setFillColors();
         // m.maxHealth = 1
         // m.maxEnergy = 1
@@ -688,6 +795,7 @@ const simulation = {
         simulation.isAutoZoom = true;
         simulation.makeGunHUD();
         simulation.lastLogTime = 0;
+        mobs.mobDeaths = 0
 
         level.onLevel = 0;
         level.levelsCleared = 0;
@@ -709,12 +817,11 @@ const simulation = {
         simulation.makeTextLog(`engine.timing.timeScale <span class='color-symbol'>=</span> 1`);
         // simulation.makeTextLog(`input.key.field<span class='color-symbol'>:</span> ["<span class='color-text'>${input.key.field}</span>", "<span class='color-text'>MouseRight</span>"]`);
 
-        document.getElementById("health").style.display = "inline"
-        document.getElementById("health-bg").style.display = "inline"
+        // document.getElementById("health").style.display = "inline"
+        // document.getElementById("health-bg").style.display = "inline"
         m.alive = true;
         m.onGround = false
         m.lastOnGroundCycle = 0
-        m.setMaxHealth()
         m.health = 0;
         m.addHealth(0.25)
         m.drop();
@@ -722,7 +829,7 @@ const simulation = {
 
         //set to default field
         tech.healMaxEnergyBonus = 0
-        m.setMaxEnergy();
+        // m.setMaxEnergy();
         m.energy = 0
         m.immuneCycle = 0;
         // simulation.makeTextLog(`${simulation.SVGrightMouse}<strong style='font-size:30px;'> ${m.fieldUpgrades[m.fieldMode].name}</strong><br><span class='faded'></span><br>${m.fieldUpgrades[m.fieldMode].description}`, 600);
@@ -736,8 +843,8 @@ const simulation = {
         // <br>input.key.field <span class='color-symbol'>=</span> ["<span class='color-text'>${input.key.field}</span>", "<span class='color-text'>right mouse</span>"]
         // <br><span class='color-var'>m</span>.field.description <span class='color-symbol'>=</span> "<span class='color-text'>${m.fieldUpgrades[m.fieldMode].description}</span>"
         // `, 800);
-
-        m.setField(0)
+        m.coupling = 0
+        m.setField(0) //this calls m.couplingChange(), which sets max health and max energy
         // m.energy = 0;
         //exit testing
         if (simulation.testing) {
@@ -764,10 +871,11 @@ const simulation = {
     },
     clearNow: false,
     clearMap() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (m.alive) {
             if (tech.isLongitudinal) {
                 for (i = 0, len = b.guns.length; i < len; i++) { //find which gun
-                    if (b.guns[i].name === "matter wave") {
+                    if (b.guns[i].name === "wave") {
                         b.guns[i].waves = []; //empty array of wave bullets
                         break;
                     }
@@ -791,7 +899,7 @@ const simulation = {
             if (tech.isMutualism && !tech.isEnergyHealth) {
                 for (let i = 0; i < bullet.length; i++) {
                     if (bullet[i].isMutualismActive) {
-                        m.health += 0.005 + 0.005 * tech.isSporeWorm
+                        m.health += 0.005 + 0.005 * (bullet[i].isSpore || bullet[i].isFlea)
                         if (m.health > m.maxHealth) m.health = m.maxHealth;
                         m.displayHealth();
                     }
@@ -812,35 +920,46 @@ const simulation = {
             }
         }
         simulation.lastLogTime = 0; //clear previous messages
+        spawn.allowShields = true;
         powerUps.totalPowerUps = powerUp.length
         let holdTarget = (m.holdingTarget) ? m.holdingTarget : undefined //if player is holding something this remembers it before it gets deleted
         tech.deathSpawnsFromBoss = 0;
         simulation.fallHeight = 3000;
+        document.body.style.backgroundColor = "#eee" //"#d8dadf";
+        color.map = "#444";
+
         m.fireCDcycle = 0
         m.drop();
         m.hole.isOn = false;
-        level.zones = [];
         simulation.drawList = [];
 
         if (tech.isDronesTravel && m.alive) {
-            console.log('hi')
             //count drones
-            let count = 0
+            let droneCount = 0
+            let sporeCount = 0
+            let wormCount = 0
+            let fleaCount = 0
             let deliveryCount = 0
             for (let i = 0; i < bullet.length; ++i) {
                 if (bullet[i].isDrone) {
-                    count++
+                    droneCount++
                     if (bullet[i].isImproved) deliveryCount++
+                } else if (bullet[i].isSpore) {
+                    sporeCount++
+                } else if (bullet[i].wormSize) {
+                    wormCount++
+                } else if (bullet[i].isFlea) {
+                    fleaCount++
                 }
             }
-            // count *= 2
+
             //respawn drones in animation frame
             let respawnDrones = () => {
-                if (count > 0) {
+                if (droneCount > 0) {
                     requestAnimationFrame(respawnDrones);
-                    if (!simulation.paused && !simulation.isChoosing) {
-                        count--
+                    if (!simulation.paused && !simulation.isChoosing && m.alive) {
                         const where = { x: level.enter.x + 50, y: level.enter.y - 60 }
+                        droneCount--
                         if (tech.isDroneRadioactive) {
                             b.droneRadioactive({ x: where.x + 100 * (Math.random() - 0.5), y: where.y + 100 * (Math.random() - 0.5) }, 0)
                         } else {
@@ -859,6 +978,53 @@ const simulation = {
                 }
             }
             requestAnimationFrame(respawnDrones);
+
+            //respawn spores in animation frame
+            let respawnSpores = () => {
+                if (sporeCount > 0) {
+                    requestAnimationFrame(respawnSpores);
+                    if (!simulation.paused && !simulation.isChoosing) {
+                        sporeCount--
+                        const where = { x: level.enter.x + 50, y: level.enter.y - 60 }
+                        b.spore({ x: where.x + 100 * (Math.random() - 0.5), y: where.y + 120 * (Math.random() - 0.5) })
+                    }
+                }
+            }
+            requestAnimationFrame(respawnSpores);
+
+            //respawn worms in animation frame
+            let respawnWorms = () => {
+                if (wormCount > 0) {
+                    requestAnimationFrame(respawnWorms);
+                    if (!simulation.paused && !simulation.isChoosing) {
+                        wormCount--
+                        const where = { x: level.enter.x + 50, y: level.enter.y - 60 }
+                        b.worm({ x: where.x + 100 * (Math.random() - 0.5), y: where.y + 120 * (Math.random() - 0.5) })
+                    }
+                }
+            }
+            requestAnimationFrame(respawnWorms);
+
+            //respawn fleas in animation frame
+            let respawnFleas = () => {
+                if (fleaCount > 0) {
+                    requestAnimationFrame(respawnFleas);
+                    if (!simulation.paused && !simulation.isChoosing) {
+                        fleaCount--
+                        const where = { x: level.enter.x + 50, y: level.enter.y - 60 }
+                        const speed = 6 + 3 * Math.random()
+                        const angle = 2 * Math.PI * Math.random()
+                        b.flea({ x: where.x + 100 * (Math.random() - 0.5), y: where.y + 120 * (Math.random() - 0.5) }, { x: speed * Math.cos(angle), y: speed * Math.sin(angle) })
+                    }
+                }
+            }
+            requestAnimationFrame(respawnFleas);
+        }
+
+        if (tech.isQuantumEraser) {
+            for (let i = 0, len = mob.length; i < len; i++) {
+                if (mob[i].isDropPowerUp && mob[i].alive) tech.quantumEraserCount++
+            }
         }
 
         function removeAll(array) {
@@ -932,7 +1098,10 @@ const simulation = {
     checks() {
         if (!(m.cycle % 60)) { //once a second
             //energy overfill 
-            if (m.energy > m.maxEnergy) m.energy = m.maxEnergy + (m.energy - m.maxEnergy) * tech.overfillDrain //every second energy above max energy loses 25%
+            if (m.energy > m.maxEnergy) {
+                m.energy = m.maxEnergy + (m.energy - m.maxEnergy) * tech.overfillDrain //every second energy above max energy loses 25%
+                if (m.energy > 1000000) m.energy = 1000000
+            }
             if (tech.isFlipFlopEnergy && m.immuneCycle < m.cycle) {
                 if (tech.isFlipFlopOn) {
                     if (m.immuneCycle < m.cycle) m.energy += 0.2;
@@ -987,13 +1156,18 @@ const simulation = {
 
             if (m.lastKillCycle + 300 > m.cycle) { //effects active for 5 seconds after killing a mob
                 if (tech.isEnergyRecovery && m.immuneCycle < m.cycle) m.energy += m.maxEnergy * 0.05
-                if (tech.isHealthRecovery) m.addHealth(0.01 * m.maxHealth)
+                if (tech.isHealthRecovery) m.addHealth(0.005 * m.maxHealth)
             }
 
             if (!(m.cycle % 420)) { //once every 7 seconds
                 if (tech.isZeno) {
-                    m.health *= 0.93 //remove 7%
-                    m.displayHealth();
+                    if (tech.isEnergyHealth) {
+                        m.energy *= 0.95
+                    } else {
+                        m.health *= 0.95 //remove 5%
+                        m.displayHealth();
+                    }
+
                 }
                 if (tech.cyclicImmunity && m.immuneCycle < m.cycle + tech.cyclicImmunity) m.immuneCycle = m.cycle + tech.cyclicImmunity; //player is immune to damage for 60 cycles
 
@@ -1298,20 +1472,22 @@ const simulation = {
                 const y = round(simulation.constructMouseDownPosition.y)
                 const dx = Math.max(25, round(simulation.mouseInGame.x) - x)
                 const dy = Math.max(25, round(simulation.mouseInGame.y) - y)
-
-                if (e.which === 2) {
+                console.log(e.button)
+                if (e.button === 1) {
                     if (level.isProcedural) {
-                        simulation.outputMapString(`spawn.randomMob(x+${x}, y+${y}, 0);`);
+                        simulation.outputMapString(`spawn.randomMob(x+${x}, y+${y}, 0);\n`);
                     } else {
-                        simulation.outputMapString(`spawn.randomMob(${x}, ${y}, 0);`);
+                        simulation.outputMapString(`spawn.randomMob(${x}, ${y}, 0);\n`);
                     }
-
+                } else if (e.button === 4) {
+                    simulation.outputMapString(`${Math.floor(simulation.constructMouseDownPosition.x)}, ${Math.floor(simulation.constructMouseDownPosition.y)}`);
                 } else if (simulation.mouseInGame.x > simulation.constructMouseDownPosition.x && simulation.mouseInGame.y > simulation.constructMouseDownPosition.y) { //make sure that the width and height are positive
-                    if (e.which === 1) { //add map
+
+                    if (e.button === 0) { //add map
                         if (level.isProcedural) {
-                            simulation.outputMapString(`spawn.mapRect(x+${x}, y+${y}, ${dx}, ${dy});`);
+                            simulation.outputMapString(`spawn.mapRect(x+${x}, y+${y}, ${dx}, ${dy});\n`);
                         } else {
-                            simulation.outputMapString(`spawn.mapRect(${x}, ${y}, ${dx}, ${dy});`);
+                            simulation.outputMapString(`spawn.mapRect(${x}, ${y}, ${dx}, ${dy});\n`);
 
                         }
                         //see map in world
@@ -1323,11 +1499,11 @@ const simulation = {
                         Composite.add(engine.world, map[len]); //add to world
                         simulation.draw.setPaths() //update map graphics
 
-                    } else if (e.which === 3) { //add body
+                    } else if (e.button === 2) { //add body
                         if (level.isProcedural) {
-                            simulation.outputMapString(`spawn.bodyRect(x+${x}, y+${y}, ${dx}, ${dy});`);
+                            simulation.outputMapString(`spawn.bodyRect(x+${x}, y+${y}, ${dx}, ${dy});\n`);
                         } else {
-                            simulation.outputMapString(`spawn.bodyRect(${x}, ${y}, ${dx}, ${dy});`);
+                            simulation.outputMapString(`spawn.bodyRect(${x}, ${y}, ${dx}, ${dy});\n`);
                         }
 
                         //see map in world
@@ -1352,6 +1528,7 @@ const simulation = {
             }
         });
 
+        //undo last element added after you press z
         document.body.addEventListener("keydown", (e) => { // e.keyCode   z=90  m=77 b=66  shift = 16  c = 67
             if (simulation.testing && e.keyCode === 90 && simulation.constructMapString.length) {
                 if (simulation.constructMapString[simulation.constructMapString.length - 1][6] === 'm') { //remove map from current level

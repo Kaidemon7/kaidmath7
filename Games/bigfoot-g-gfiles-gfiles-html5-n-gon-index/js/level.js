@@ -7,53 +7,75 @@ const level = {
     defaultZoom: 1400,
     onLevel: -1,
     levelsCleared: 0,
+    // playableLevels: ["pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion"],
     //see level.populateLevels:   (intro, ... , reservoir, reactor, ... , gauntlet, final)    added later
     playableLevels: ["labs", "rooftops", "skyscrapers", "warehouse", "highrise", "office", "aerie", "satellite", "sewers", "testChamber", "pavilion"],
-    // playableLevels: ["pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion", "pavilion"],
-    communityLevels: ["stronghold", "basement", "crossfire", "vats", "run", "n-gon", "house", "perplex", "coliseum", "tunnel", "islands"],
+    communityLevels: ["stronghold", "basement", "crossfire", "vats", "run", "n-gon", "house", "perplex", "coliseum", "tunnel", "islands", "temple", "dripp", "biohazard"],
     trainingLevels: ["walk", "crouch", "jump", "hold", "throw", "throwAt", "deflect", "heal", "fire", "nailGun", "shotGun", "superBall", "matterWave", "missile", "stack", "mine", "grenades", "harpoon"],
     levels: [],
     start() {
         if (level.levelsCleared === 0) { //this code only runs on the first level
-            // simulation.isHorizontalFlipped = true
-            // m.setField("metamaterial cloaking")
-            // b.giveGuns("missiles")
-            // tech.giveTech("nematodes")
-            // tech.giveTech("launch system")
-            // tech.giveTech("cruise missile")
-            // tech.giveTech("ICBM")
-            // tech.giveTech("grappling hook")
-            // tech.giveTech("annelids")
-            // for (let i = 0; i < 2; i++) powerUps.directSpawn(0, 0, "tech");
-            // for (let i = 0; i < 9; i++) tech.giveTech("annelids")
-            // for (let i = 10; i < tech.tech.length; i++) { tech.tech[i].isBanished = true }
-            // powerUps.research.changeRerolls(100000)
-            // for (let i = 0; i < 5; i++) tech.giveTech("corona discharge")
-            // tech.tech[297].frequency = 100
-            // m.setField("plasma torch")
-            // tech.giveTech("plasma ball")
-            // tech.giveTech("extruder")
-
-            // m.immuneCycle = Infinity //you can't take damage
-            // level.difficultyIncrease(10) //30 is near max on hard  //60 is near max on why
             // simulation.enableConstructMode() //used to build maps in testing mode
-            // level.islands();
-            // level.testing(); //not in rotation, used for testing
+            // simulation.isHorizontalFlipped = true
+            // tech.giveTech("performance")
+            // level.difficultyIncrease(15 * 4) //30 is near max on hard  //60 is near max on why
+            // m.maxHealth = m.health = 100
+            // tech.isRerollDamage = true
+            // powerUps.research.changeRerolls(1000)
+            // m.immuneCycle = Infinity //you can't take damage
+            // tech.tech[297].frequency = 100
+            // m.couplingChange(5)
+            // m.setField("plasma torch") //molecular assembler  standing wave   time dilation   perfect diamagnetism   metamaterial cloaking   wormhole   negative mass    pilot wave   plasma torch
+            // simulation.molecularMode = 2
+            // m.damage(0.1);
+            // b.giveGuns("harpoon") //0 nail gun  1 shotgun  2 super balls 3 wave 4 missiles 5 grenades  6 spores  7 drones  8 foam  9 harpoon  10 mine  11 laser
+            // b.giveGuns("wave") //0 nail gun  1 shotgun  2 super balls 3 wave 4 missiles 5 grenades  6 spores  7 drones  8 foam  9 harpoon  10 mine  11 laser
+            // b.guns[0].ammo = 10000
+            // tech.giveTech("plasma ball")
+            // tech.giveTech("dye laser")
+            // for (let i = 0; i < 1; ++i) tech.giveTech("railgun")
+            // for (let i = 0; i < 3; ++i) tech.giveTech("Bitter electromagnet")
+            // for (let i = 0; i < 1; i++) tech.giveTech("capacitor bank")
+            // for (let i = 0; i < 9; i++) tech.giveTech("heuristics")
+            // for (let i = 0; i < 10; i++) powerUps.directSpawn(450, -50, "tech");
+            // for (let i = 0; i < 10; i++) powerUps.directSpawn(1750, -500, "boost");
+            // for (let i = 0; i < 10; i++) powerUps.directSpawn(1750, -500, "coupling");
+
+            // level.testing();
+            // spawn.shooter(1900, -500, 200)
+            // spawn.starter(1900, -500)
+            // spawn.timeBoss(2538, -950)
+            // for (let i = 0; i < 5; ++i) spawn.sniper(1000 + 5000 * Math.random(), -500 + 300 * Math.random())
+            // tech.addJunkTechToPool(0.5)
+            // tech.tech[322].frequency = 100
+            // spawn.tetherBoss(1900, -500, { x: 1900, y: -500 })
+            // for (let i = 0; i < 40; ++i) tech.giveTech()
+            // for (let i = 0; i < 13; ++i) powerUps.directSpawn(m.pos.x + 50 * Math.random(), m.pos.y + 50 * Math.random(), "research");
+
             if (simulation.isTraining) { level.walk(); } else { level.intro(); } //normal starting level ************************************************
-            // powerUps.research.changeRerolls(3000)
+            // for (let i = 0; i < 2; ++i) powerUps.directSpawn(m.pos.x + 50 * Math.random(), m.pos.y + 50 * Math.random(), "tech");
             // for (let i = 0; i < 30; i++) powerUps.spawn(player.position.x + Math.random() * 50, player.position.y - Math.random() * 50, "tech", false);
-            // for (let i = 0; i < 3; i++) tech.giveTech("undefined")
-            // lore.techCount = 3
+
+            //lore testing
+            // for (let i = 0; i < 5; i++) tech.giveTech("undefined")
+            // lore.techCount = 2
             // simulation.isCheating = false //true;
-            // localSettings.loreCount = 0; //this sets what conversation is heard
+            // level.levelsCleared = 10
+            // localSettings.loreCount = 5 //this sets what conversation is heard
             // if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
             // level.onLevel = -1 //this sets level.levels[level.onLevel] = undefined which is required to run the conversation
             // level.null()
+            // localSettings.isHuman = true
+            // tech.isNoDraftPause = false //disable pause
+            // mobs.mobDeaths = 200 //to prevent pacifist mode
+            // for (let i = 0; i < 13; i++) level.nextLevel(); //jump to final boss
 
             // lore.unlockTesting();
             // tech.giveTech("tinker"); //show junk tech in experiment mode
-            // tech.giveRandomJUNK()
-            // tech.giveRandomJUNK()
+            // simulation.isCheating = false
+            // m.storeTech()
+            // powerUps.spawn(m.pos.x, m.pos.y, "entanglement", false);
+
         } else {
             spawn.setSpawnList(); //picks a couple mobs types for a themed random mob spawns
             // spawn.pickList = ["focuser", "focuser"]
@@ -71,6 +93,20 @@ const level = {
         simulation.draw.setPaths();
         b.respawnBots();
         m.resetHistory();
+        spawn.quantumEraserCheck(); //remove mobs from tech: quantum eraser
+
+        //used for generalist and pigeonhole principle
+        tech.buffedGun++
+        if (tech.buffedGun > b.inventory.length - 1) tech.buffedGun = 0;
+        if (tech.isGunCycle) {
+            b.inventoryGun = tech.buffedGun;
+            simulation.switchGun();
+        }
+        if (tech.isGunChoice && Number.isInteger(tech.buffedGun) && b.inventory.length) {
+            var gun = b.guns[b.inventory[tech.buffedGun]].name
+            simulation.makeTextLog(`pigeonhole principle: <strong>+${(31 * Math.max(0, b.inventory.length)).toFixed(0)}%</strong> <strong class='color-d'>damage</strong> for <strong class="highlight">${gun}</strong>`, 600);
+        }
+
 
         if (tech.isForeverDrones) {
             if (tech.isDroneRadioactive) {
@@ -86,44 +122,57 @@ const level = {
             }
         }
         if (tech.isExtraMaxEnergy) {
-            tech.healMaxEnergyBonus += 0.05 * powerUps.totalPowerUps //Math.min(0.02 * powerUps.totalPowerUps, 0.51)
+            tech.healMaxEnergyBonus += 0.1 * powerUps.totalPowerUps //Math.min(0.02 * powerUps.totalPowerUps, 0.51)
             m.setMaxEnergy();
         }
-        if (tech.isGunCycle) {
-            b.inventoryGun++;
-            if (b.inventoryGun > b.inventory.length - 1) b.inventoryGun = 0;
-            simulation.switchGun();
-        }
-        if (tech.isSwitchReality && powerUps.research.count > 0) {
-            powerUps.research.changeRerolls(-1);
+        if (tech.isSwitchReality) {
             simulation.makeTextLog(`simulation.amplitude <span class='color-symbol'>=</span> ${Math.random()}`);
             m.switchWorlds()
             simulation.trails()
             powerUps.spawn(player.position.x + Math.random() * 50, player.position.y - Math.random() * 50, "tech", false);
         }
         if (tech.isHealLowHealth) {
-            const len = Math.ceil((m.maxHealth - m.health) / 0.26)
+            // if (tech.isEnergyHealth) {
+            //     var len = Math.ceil((m.maxEnergy - m.energy) / 0.33)
+            // } else {
+            //     var len = Math.ceil((m.maxHealth - m.health) / 0.33)
+            // }
+            if (tech.isEnergyHealth) {
+                var len = 3 * (1 - m.energy / m.maxEnergy) //as a percent
+            } else {
+                var len = 3 * (1 - m.health / m.maxHealth) //as a percent
+            }
             for (let i = 0; i < len; i++) powerUps.spawn(player.position.x + 90 * (Math.random() - 0.5), player.position.y + 90 * (Math.random() - 0.5), "heal", false);
         }
         if (tech.isMACHO) spawn.MACHO()
         for (let i = 0; i < tech.wimpCount; i++) {
             spawn.WIMP()
-            for (let j = 0, len = 5; j < len; j++) powerUps.spawn(level.exit.x + 100 * (Math.random() - 0.5), level.exit.y - 100 + 100 * (Math.random() - 0.5), "research", false)
+            mob[mob.length - 1].isDecoupling = true //so you can find it to remove
+            for (let j = 0, len = 4; j < len; j++) powerUps.spawn(level.exit.x + 100 * (Math.random() - 0.5), level.exit.y - 100 + 100 * (Math.random() - 0.5), "research", false)
         }
-        for (let i = 0; i < tech.wimpExperiment; i++) spawn.WIMP()
         // if (tech.isFlipFlopLevelReset && !tech.isFlipFlopOn) {
         if ((tech.isRelay || tech.isFlipFlop) && !tech.isFlipFlopOn) {
             tech.isFlipFlopOn = true
             if (tech.isFlipFlopHealth) m.setMaxHealth()
             if (tech.isRelayEnergy) m.setMaxEnergy()
+            if (tech.isFlipFlopCoupling) {
+                m.couplingChange(5)
+                for (let i = 0; i < mob.length; i++) {
+                    if (mob[i].isDecoupling) mob[i].alive = false //remove WIMP
+                }
+            }
             m.eyeFillColor = m.fieldMeterColor
             simulation.makeTextLog(`tech.isFlipFlopOn <span class='color-symbol'>=</span> true`);
         }
         if (tech.isSpawnExitTech) {
             for (let i = 0; i < 2; i++) powerUps.spawn(level.exit.x + 10 * (Math.random() - 0.5), level.exit.y - 100 + 10 * (Math.random() - 0.5), "tech", false) //exit
-            // for (let i = 0; i < 2; i++) powerUps.spawn(player.position.x + 90 * (Math.random() - 0.5), player.position.y + 90 * (Math.random() - 0.5), "tech", false); //start
         }
-        if (m.plasmaBall) m.plasmaBall.reset()
+        // if (m.plasmaBall) m.plasmaBall.reset()
+        if (m.plasmaBall) m.plasmaBall.fire()
+        if (localSettings.entanglement && localSettings.entanglement.levelName === level.levels[level.onLevel]) {
+            const flip = localSettings.entanglement.isHorizontalFlipped === simulation.isHorizontalFlipped ? 1 : -1
+            powerUps.directSpawn(flip * localSettings.entanglement.position.x, localSettings.entanglement.position.y, "entanglement", false);
+        }
     },
     trainingText(say) {
         simulation.lastLogTime = 0; //clear previous messages
@@ -141,29 +190,29 @@ const level = {
         simulation.accelScale = 1 //mob acceleration increases each level
         simulation.CDScale = 1 //mob CD time decreases each level
         simulation.dmgScale = Math.max(0.1, 0.34 * simulation.difficulty) //damage done by mobs scales with total levels
-        simulation.healScale = 1 / (1 + simulation.difficulty * 0.052) //a higher denominator makes for lower heals // m.health += heal * simulation.healScale;
+        simulation.healScale = 1 / (1 + simulation.difficulty * 0.05) //a higher denominator makes for lower heals // m.health += heal * simulation.healScale;
     },
     difficultyIncrease(num = 1) {
         for (let i = 0; i < num; i++) {
             simulation.difficulty++
-            m.dmgScale *= 0.925; //damage done by player decreases each level
+            m.dmgScale *= 0.922; //damage done by player decreases each level
             if (simulation.accelScale < 6) simulation.accelScale *= 1.025 //mob acceleration increases each level
             if (simulation.CDScale > 0.15) simulation.CDScale *= 0.965 //mob CD time decreases each level
         }
         simulation.dmgScale = Math.max(0.1, 0.34 * simulation.difficulty) //damage done by mobs scales with total levels
-        simulation.healScale = 1 / (1 + simulation.difficulty * 0.052) //a higher denominator makes for lower heals // m.health += heal * simulation.healScale;
+        simulation.healScale = 1 / (1 + simulation.difficulty * 0.05) //a higher denominator makes for lower heals // m.health += heal * simulation.healScale;
         // console.log(`CD = ${simulation.CDScale}`)
     },
     difficultyDecrease(num = 1) { //used in easy mode for simulation.reset()
         for (let i = 0; i < num; i++) {
             simulation.difficulty--
-            m.dmgScale /= 0.925; //damage done by player decreases each level
+            m.dmgScale /= 0.922; //damage done by player decreases each level
             if (simulation.accelScale > 1) simulation.accelScale /= 1.025 //mob acceleration increases each level
             if (simulation.CDScale < 1) simulation.CDScale /= 0.965 //mob CD time decreases each level
         }
         if (simulation.difficulty < 1) simulation.difficulty = 0;
         simulation.dmgScale = Math.max(0.1, 0.34 * simulation.difficulty) //damage done by mobs scales with total levels
-        simulation.healScale = 1 / (1 + simulation.difficulty * 0.052)
+        simulation.healScale = 1 / (1 + simulation.difficulty * 0.05)
     },
     difficultyText() {
         if (simulation.difficultyMode === 1) {
@@ -233,29 +282,44 @@ const level = {
         }
     },
     populateLevels() { //run a second time if URL is loaded
-        if (document.getElementById("seed").value) {
+        if (document.getElementById("banned").value) { //remove levels from ban list in settings
+            const banList = document.getElementById("banned").value.replace(/,/g, ' ').replace(/\s\s+/g, ' ').replace(/[^\w\s]/g, '') //replace commas with spaces, replace double spaces with single, remove strange symbols
+            const remove = banList.split(" ");
+            console.log('remove these', remove)
+            console.log('community levels before', level.communityLevels)
+            for (let i = 0; i < remove.length; i++) {
+                const index = level.communityLevels.indexOf(remove[i])
+                if (index !== -1) level.communityLevels.splice(index, 1);
+            }
+            console.log('community levels after', level.communityLevels)
+            console.log('Landgreen levels before', level.playableLevels)
+            for (let i = 0; i < remove.length; i++) {
+                if (level.playableLevels.length + level.communityLevels.length * simulation.isCommunityMaps < 10) break //can't remove too many levels
+                const index = level.playableLevels.indexOf(remove[i])
+                if (index !== -1) level.playableLevels.splice(index, 1);
+            }
+            console.log('Landgreen levels after', level.playableLevels)
+        }
+
+        if (document.getElementById("seed").value) { //check for player entered seed in settings
             Math.initialSeed = String(document.getElementById("seed").value)
             Math.seed = Math.abs(Math.hash(Math.initialSeed)) //update randomizer seed in case the player changed it
         }
 
         if (simulation.isTraining) {
             level.levels = level.trainingLevels.slice(0) //copy array, not by just by assignment
-        } else {
-            simulation.isHorizontalFlipped = (Math.seededRandom() < 0.5) ? true : false //if true, some maps are flipped horizontally
+        } else { //add remove and shuffle levels for the normal game (not training levels)
             level.levels = level.playableLevels.slice(0) //copy array, not by just by assignment
             if (simulation.isCommunityMaps) {
-                // level.levels.push(level.communityLevels)
                 level.levels = level.levels.concat(level.communityLevels)
-                level.levels = shuffle(level.levels); //shuffles order of maps
-                level.levels.splice(0, 9); //remove some random levels to make up for adding the community levels
                 simulation.isHorizontalFlipped = false;
             } else {
-                level.levels = shuffle(level.levels); //shuffles order of maps
+                simulation.isHorizontalFlipped = (Math.seededRandom() < 0.5) ? true : false //if true, some maps are flipped horizontally
             }
-            // level.levels.splice(Math.floor(level.levels.length * (0.4 + 0.6 * Math.random())), 0, "reservoir"); //add level to the back half of the randomized levels list
-            level.levels.splice(Math.floor(Math.seededRandom((level.levels.length) * 0.4, level.levels.length)), 0, "reservoir"); //add level to the back half of the randomized levels list
-            level.levels.splice(Math.floor(Math.seededRandom((level.levels.length) * 0.4, level.levels.length)), 0, "reactor"); //add level to the back half of the randomized levels list
-            level.levels.splice(0, 2); //remove 2 levels from the start of the array
+            level.levels = shuffle(level.levels); //shuffles order of maps with seeded random
+            level.levels.length = 9 //remove any extra levels past 9
+            level.levels.splice(Math.floor(Math.seededRandom(level.levels.length * 0.6, level.levels.length)), 0, "reservoir"); //add level to the back half of the randomized levels list
+            level.levels.splice(Math.floor(Math.seededRandom(level.levels.length * 0.6, level.levels.length)), 0, "reactor"); //add level to the back half of the randomized levels list
             if (!build.isExperimentSelection || (build.hasExperimentalMode && !simulation.isCheating)) { //experimental mode is endless, unless you only have an experiment Tech
                 level.levels.unshift("intro"); //add level to the start of the randomized levels list
                 level.levels.push("gauntlet"); //add level to the end of the randomized levels list
@@ -413,7 +477,7 @@ const level = {
         y += height / 2
         const who = body[body.length] = Bodies.rectangle(x, y, width, height, {
             collisionFilter: {
-                category: cat.map,
+                category: cat.body,
                 mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
             },
             isNoSetCollision: true,
@@ -439,6 +503,69 @@ const level = {
         });
         Composite.add(engine.world, constraint);
         return constraint
+    },
+    rotor(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0, rotationForce = 0.0005) {
+        x += width / 2
+        y += height / 2
+        const who = body[body.length] = Bodies.rectangle(x, y, width, height, {
+            collisionFilter: {
+                category: cat.body,
+                mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
+            },
+            isNoSetCollision: true,
+            isNotHoldable: true,
+            frictionAir: frictionAir,
+            friction: 1,
+            frictionStatic: 1,
+            restitution: 0,
+            rotationForce: rotationForce
+        });
+        Matter.Body.setAngle(who, angle)
+        Matter.Body.setAngularVelocity(who, angularVelocity);
+
+        Matter.Body.setDensity(who, density)
+        const constraint = Constraint.create({ //fix rotor in place, but allow rotation
+            pointA: {
+                x: who.position.x,
+                y: who.position.y
+            },
+            bodyB: who,
+            stiffness: 1,
+            damping: 1
+        });
+        Composite.add(engine.world, constraint);
+        who.center = { x: who.position.x, y: who.position.y }
+        who.rotate = function() {
+            if (!m.isBodiesAsleep) {
+                Matter.Body.applyForce(this, {
+                    x: this.position.x + 100,
+                    y: this.position.y + 100
+                }, {
+                    x: this.rotationForce * this.mass,
+                    y: 0
+                })
+            } else {
+                Matter.Body.setAngularVelocity(this, 0);
+            }
+        }
+        // if (rotate) {
+        //     rotor.rotate = function() {
+        //         if (!m.isBodiesAsleep) {
+        //             Matter.Body.applyForce(rotor, {
+        //                 x: rotor.position.x + 100,
+        //                 y: rotor.position.y + 100
+        //             }, {
+        //                 x: rotate * rotor.mass,
+        //                 y: 0
+        //             })
+        //         } else {
+        //             Matter.Body.setAngularVelocity(rotor, 0);
+        //         }
+        //     }
+        // }
+
+
+        return who
     },
     boost(x, y, height = 1000) { //height is how high the player will be flung above y
         who = map[map.length] = Matter.Bodies.fromVertices(x + 50, y + 35, Vertices.fromPath("120 40 -120 40 -50 -40 50 -40"), {
@@ -473,7 +600,7 @@ const level = {
                 query(bullet)
                 query(powerUp)
                 //player collision
-                if (Matter.Query.region([player], this.boostBounds).length > 0) {
+                if (Matter.Query.region([player], this.boostBounds).length > 0 && !input.down) {
                     m.buttonCD_jump = 0; // reset short jump counter to prevent short jumps on boosts
                     m.hardLandCD = 0 // disable hard landing
                     if (player.velocity.y > 26) {
@@ -508,7 +635,7 @@ const level = {
         force += simulation.g
         const who = body[body.length] = Bodies.rectangle(x, isAtTop ? maxHeight : y, width, height, {
             collisionFilter: {
-                category: cat.map,
+                category: cat.body, //cat.map,
                 mask: cat.map | cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
             },
             isNoSetCollision: true,
@@ -547,7 +674,18 @@ const level = {
                             this.frictionAir = friction.up
                         }
                     }
-
+                }
+                //edge limits
+                if (this.position.y < maxHeight) {
+                    Matter.Body.setPosition(this, {
+                        x: this.holdX,
+                        y: maxHeight
+                    });
+                } else if (this.position.y > y) {
+                    Matter.Body.setPosition(this, {
+                        x: this.holdX,
+                        y: y
+                    });
                 }
                 // hold horizontal position
                 Matter.Body.setPosition(this, {
@@ -651,77 +789,77 @@ const level = {
         Composite.add(engine.world, who.constraint);
         return who
     },
-    rotor(x, y, rotate = 0, radius = 800, width = 40, density = 0.0005) {
-        const rotor1 = Matter.Bodies.rectangle(x, y, width, radius, {
-            density: density,
-            isNotHoldable: true,
-            isNonStick: true,
-            collisionFilter: {
-                category: cat.map,
-                mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
-            },
-            isNoSetCollision: true,
-        });
-        const rotor2 = Matter.Bodies.rectangle(x, y, width, radius, {
-            angle: Math.PI / 2,
-            density: density,
-            isNotHoldable: true,
-            isNonStick: true,
-            collisionFilter: {
-                category: cat.map,
-                mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
-            },
-            isNoSetCollision: true,
-        });
-        rotor = Body.create({ //combine rotor1 and rotor2
-            parts: [rotor1, rotor2],
-            restitution: 0,
-            collisionFilter: {
-                category: cat.map,
-                mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
-            },
-            isNoSetCollision: true,
-        });
-        Matter.Body.setPosition(rotor, {
-            x: x,
-            y: y
-        });
-        Composite.add(engine.world, [rotor]);
-        body[body.length] = rotor1
-        body[body.length] = rotor2
+    // rotor(x, y, rotate = 0, radius = 800, width = 40, density = 0.0005) {
+    //     const rotor1 = Matter.Bodies.rectangle(x, y, width, radius, {
+    //         density: density,
+    //         isNotHoldable: true,
+    //         isNonStick: true,
+    //         collisionFilter: {
+    //             category: cat.map,
+    //             mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
+    //         },
+    //         isNoSetCollision: true,
+    //     });
+    //     const rotor2 = Matter.Bodies.rectangle(x, y, width, radius, {
+    //         angle: Math.PI / 2,
+    //         density: density,
+    //         isNotHoldable: true,
+    //         isNonStick: true,
+    //         collisionFilter: {
+    //             category: cat.map,
+    //             mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
+    //         },
+    //         isNoSetCollision: true,
+    //     });
+    //     rotor = Body.create({ //combine rotor1 and rotor2
+    //         parts: [rotor1, rotor2],
+    //         restitution: 0,
+    //         collisionFilter: {
+    //             category: cat.map,
+    //             mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
+    //         },
+    //         isNoSetCollision: true,
+    //     });
+    //     Matter.Body.setPosition(rotor, {
+    //         x: x,
+    //         y: y
+    //     });
+    //     Composite.add(engine.world, [rotor]);
+    //     body[body.length] = rotor1
+    //     body[body.length] = rotor2
 
-        // setTimeout(function() {
-        //     rotor.collisionFilter.category = cat.body;
-        //     rotor.collisionFilter.mask = cat.body | cat.player | cat.bullet | cat.mob | cat.mobBullet //| cat.map
-        // }, 1000);
+    //     // setTimeout(function() {
+    //     //     rotor.collisionFilter.category = cat.body;
+    //     //     rotor.collisionFilter.mask = cat.body | cat.player | cat.bullet | cat.mob | cat.mobBullet //| cat.map
+    //     // }, 1000);
 
-        const constraint = Constraint.create({ //fix rotor in place, but allow rotation
-            pointA: {
-                x: x,
-                y: y
-            },
-            bodyB: rotor
-        });
-        Composite.add(engine.world, constraint);
+    //     const constraint = Constraint.create({ //fix rotor in place, but allow rotation
+    //         pointA: {
+    //             x: x,
+    //             y: y
+    //         },
+    //         bodyB: rotor
+    //     });
+    //     Composite.add(engine.world, constraint);
 
-        if (rotate) {
-            rotor.rotate = function() {
-                if (!m.isBodiesAsleep) {
-                    Matter.Body.applyForce(rotor, {
-                        x: rotor.position.x + 100,
-                        y: rotor.position.y + 100
-                    }, {
-                        x: rotate * rotor.mass,
-                        y: 0
-                    })
-                } else {
-                    Matter.Body.setAngularVelocity(rotor, 0);
-                }
-            }
-        }
-        composite[composite.length] = rotor
-        return rotor
-    },
+    //     if (rotate) {
+    //         rotor.rotate = function() {
+    //             if (!m.isBodiesAsleep) {
+    //                 Matter.Body.applyForce(rotor, {
+    //                     x: rotor.position.x + 100,
+    //                     y: rotor.position.y + 100
+    //                 }, {
+    //                     x: rotate * rotor.mass,
+    //                     y: 0
+    //                 })
+    //             } else {
+    //                 Matter.Body.setAngularVelocity(rotor, 0);
+    //             }
+    //         }
+    //     }
+    //     composite[composite.length] = rotor
+    //     return rotor
+    // },
     toggle(x, y, isOn = false, isLockOn = false) {
         spawn.mapVertex(x + 65, y + 2, "70 10 -70 10 -40 -10 40 -10"); //toggle platform
         map[map.length - 1].restitution = 0;
@@ -847,7 +985,7 @@ const level = {
             // const block = body[body.length] = Bodies.rectangle(x, y, width, height, {
             collisionFilter: {
                 category: cat.map,
-                mask: cat.player | cat.body | cat.bullet | cat.powerUp // | cat.mob | cat.mobBullet
+                mask: cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
             },
             isNoSetCollision: true,
             inertia: Infinity, //prevents rotation
@@ -896,7 +1034,7 @@ const level = {
                                 this.returnCount = 15
                             } else {
                                 this.isThere = true
-                                this.collisionFilter.mask = cat.player | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet
+                                this.collisionFilter.mask = cat.player | cat.mob | cat.body | cat.bullet | cat.powerUp | cat.mobBullet
                                 this.fadeCount = this.fadeTime
                                 //delete any overlapping blocks
                                 const blocks = Matter.Query.collides(this, body)
@@ -912,6 +1050,20 @@ const level = {
                                         }
                                     }
                                 }
+                                //delete any overlapping mobs
+                                // const mobsHits = Matter.Query.collides(this, mob)
+                                // for (let i = 0; i < mobsHits.length; i++) {
+                                //     if (mobsHits[i].bodyB !== this && mobsHits[i].bodyB !== m.holdingTarget) { //dont' delete yourself   <----- bug here maybe...
+                                //         Matter.Composite.remove(engine.world, mobsHits[i].bodyB);
+                                //         mobsHits[i].bodyB.isRemoveMeNow = true
+                                //         for (let i = 1; i < mob.length; i++) { //find which index in body array it is and remove from array
+                                //             if (mob[i].isRemoveMeNow) {
+                                //                 mob.splice(i, 1);
+                                //                 break
+                                //             }
+                                //         }
+                                //     }
+                                // }
                             }
                         }
                     }
@@ -954,7 +1106,7 @@ const level = {
                 if (!m.isBodiesAsleep) {
                     if (this.isClosing) {
                         if (this.position.y < y) { //try to close
-                            if (
+                            if ( //if clear of stuff
                                 Matter.Query.collides(this, [player]).length === 0 &&
                                 Matter.Query.collides(this, body).length < 2 &&
                                 Matter.Query.collides(this, mob).length === 0
@@ -966,6 +1118,25 @@ const level = {
                                 Matter.Body.setPosition(this, position)
                             }
                         }
+                        // else {
+                        //     const blocks = Matter.Query.collides(this, body)
+                        //     console.log(blocks.length)
+                        //     for (let i = 0; i < blocks.length; i++) {
+                        //         // console.log(blocks[i])
+                        //         if (blocks[i].bodyA) {
+                        //             if (touching[i].bodyB !== m.holdingTarget) {
+                        //                 for (let j = 0, len = body.length; j < len; j++) {
+                        //                     if (body[j] === touching[i].bodyB) {
+                        //                         body.splice(j, 1);
+                        //                         len--
+                        //                         Matter.Composite.remove(engine.world, touching[i].bodyB);
+                        //                         break;
+                        //                     }
+                        //                 }
+                        //             }
+                        //         }
+                        //     }
+                        // }
                     } else {
                         if (this.position.y > y - distance) { //try to open 
                             const position = {
@@ -976,6 +1147,9 @@ const level = {
                         }
                     }
                 }
+            },
+            isClosed() {
+                return this.position.y > y - 1
             },
             draw() {
                 ctx.fillStyle = "#555"
@@ -1024,10 +1198,10 @@ const level = {
                 player.isInPortal = this.portalPair
                 //teleport
                 if (this.portalPair.angle % (Math.PI / 2)) { //if left, right up or down
-                    if (m.immuneCycle < m.cycle + tech.collisionImmuneCycles) m.immuneCycle = m.cycle + tech.collisionImmuneCycles; //player is immune to damage for 30 cycles
+                    if (m.immuneCycle < m.cycle + m.collisionImmuneCycles) m.immuneCycle = m.cycle + m.collisionImmuneCycles; //player is immune to damage for 30 cycles
                     Matter.Body.setPosition(player, this.portalPair.portal.position);
                 } else { //if at some odd angle
-                    if (m.immuneCycle < m.cycle + tech.collisionImmuneCycles) m.immuneCycle = m.cycle + tech.collisionImmuneCycles; //player is immune to damage for 30 cycles
+                    if (m.immuneCycle < m.cycle + m.collisionImmuneCycles) m.immuneCycle = m.cycle + m.collisionImmuneCycles; //player is immune to damage for 30 cycles
                     Matter.Body.setPosition(player, this.portalPair.position);
                 }
                 //rotate velocity
@@ -1193,7 +1367,7 @@ const level = {
         }
     },
     isHazardRise: false,
-    hazard(x, y, width, height, damage = 0.003) {
+    hazard(x, y, width, height, damage = 0.002) {
         return {
             min: {
                 x: x,
@@ -1215,7 +1389,7 @@ const level = {
                     //collision with player
                     if (this.height > 0 && Matter.Query.region([player], this).length && !(m.isCloak)) {
                         if (m.immuneCycle < m.cycle) {
-                            m.immuneCycle = m.cycle + tech.collisionImmuneCycles;
+                            m.immuneCycle = m.cycle + m.collisionImmuneCycles;
                             m.damage(damage)
                             simulation.drawList.push({ //add dmg to draw queue
                                 x: player.position.x,
@@ -1226,6 +1400,17 @@ const level = {
                             });
                         }
                     }
+                    //collision with mobs
+                    // if (!(simulation.cycle % 5) && !m.isBodiesAsleep) {
+                    //     query = Matter.Query.region(mob, this)
+                    //     for (let i = 0; i < query.length; i++) query[i].damage(5 * damage)
+                    // }
+
+                    // for (let i = 0, len = mob.length; i < len; i++) {
+                    //     if (  !mob[i].isBoss) {
+                    //         mob[i].damage(0.1 * damage)
+                    //     }
+                    // }
                 }
             },
             query() {
@@ -1236,10 +1421,10 @@ const level = {
 
                     if (this.height > 0 && Matter.Query.region([player], this).length) {
                         if (m.immuneCycle < m.cycle) {
-                            const DRAIN = 0.002 * (tech.isRadioactiveResistance ? 0.25 : 1) + m.fieldRegen
+                            const DRAIN = 0.004 * (tech.isRadioactiveResistance ? 0.25 : 1)
                             if (m.energy > DRAIN) {
                                 m.energy -= DRAIN
-                                m.damage(damage * (tech.isRadioactiveResistance ? 0.25 : 1) * 0.03) //still take 2% damage while you have energy
+                                // m.damage(damage * (tech.isRadioactiveResistance ? 0.25 : 1) * 0.03) //still take 2% damage while you have energy
                             } else {
                                 m.damage(damage * (tech.isRadioactiveResistance ? 0.25 : 1))
                             }
@@ -1354,7 +1539,7 @@ const level = {
     //******************************************************************************************************************
     //******************************************************************************************************************
     labs() {
-        level.isProcedural = true //used in generating text itn he level builder
+        level.isProcedural = true //used in generating text it the level builder
         level.defaultZoom = 1700
         simulation.zoomTransition(level.defaultZoom)
         document.body.style.backgroundColor = "#d9d9de" //"#d3d3db" //"#dcdcdf";
@@ -1371,15 +1556,15 @@ const level = {
                 spawn.bodyRect(x + 1460, y - 900, 30, 150); //entrance door
                 spawn.mapRect(x + 1600, y - 350, 500, 100); //toggle shelf
                 const toggle = level.toggle(x + 1650, y - 350, true) //(x,y,isOn,isLockOn = true/false)
-                let hazard
+                let hazard1
                 if (Math.random() > 0.5) {
                     spawn.mapRect(x + 550, y - 750, 1500, 50); //entrance shelf
-                    hazard = level.hazard(x + 850, y - 920, 600, 10, 0.4) //laser
+                    hazard1 = level.hazard(x + 850, y - 920, 600, 10, 0.4) //laser
                     spawn.mapRect(x + 860, y - 925, 10, 20); //laser nose
                     spawn.mapRect(x + 660, y - 975, 200, 120); //laser body
                 } else {
                     spawn.mapRect(x + 1350, y - 750, 700, 50); //entrance shelf
-                    hazard = level.hazard(x + 1040, y - 660, 1000, 10, 0.4) //laser
+                    hazard1 = level.hazard(x + 1040, y - 660, 1000, 10, 0.4) //laser
                     spawn.mapRect(x + 1050, y - 665, 10, 20); //laser nose
                     spawn.mapRect(x + 650, y - 705, 400, 100); //laser body
                 }
@@ -1403,14 +1588,17 @@ const level = {
                 doCustomTopLayer.push(
                     () => {
                         toggle.query();
-                        hazard.isOn = toggle.isOn
+                        hazard1.isOn = toggle.isOn
                         hazard2.isOn = toggle.isOn
                         hazard3.isOn = toggle.isOn
                         hazard4.isOn = toggle.isOn
-                        hazard.opticalQuery();
-                        hazard2.opticalQuery();
-                        hazard3.opticalQuery();
-                        hazard4.opticalQuery();
+                        if ((simulation.cycle % 120) > 60) {
+                            hazard1.opticalQuery();
+                            hazard2.opticalQuery();
+                        } else {
+                            hazard3.opticalQuery();
+                            hazard4.opticalQuery();
+                        }
                         // if (!isSpawnedMobs && !toggle.isOn) {
                         //     isSpawnedMobs = true
                         //     spawn.randomMob(x + 150, y + -1100, mobSpawnChance);
@@ -2099,90 +2287,216 @@ const level = {
             //     spawn.randomLevelBoss(x + 950, y + -2200);
 
             // },
-            (x = offset.x, y = offset.y) => {
-                const toggle = level.toggle(x + 950, y + 0, false, true) //    toggle(x, y, isOn = false, isLockOn = false) {
-                toggle.isAddedElements = false
-                spawn.mapVertex(x + 5, y + -1318, "0 0  0 -250  125 -250"); //left ledges
-                spawn.mapVertex(x + 1995, y + -1318, "0 0  0 -250  -125 -250"); // right ledges
+            // (x = offset.x, y = offset.y) => { //hopBoss1
+            //     const button = level.button(x + 935, y + 0)
+            //     button.isUp = true
+            //     // spawn.mapVertex(x + 5, y + -1318, "0 0  0 -250  125 -250"); //left ledges
+            //     // spawn.mapVertex(x + 1995, y + -1318, "0 0  0 -250  -125 -250"); // right ledges
+            //     doCustomTopLayer.push(
+            //         () => {
+            //             button.draw();
+            //             if (button.isUp) {
+            //                 button.query();
+            //                 if (!button.isUp) {
+            //                     // doCustomTopLayer.push(() => {
+            //                     //     ctx.fillStyle = "rgba(150,255,220,0.15)"
+            //                     //     ctx.fillRect(x + 250, y + -2725, 625, 725)
+            //                     // })
+            //                     const mapStartingLength = map.length //track this so you know how many you added when running addMapToLevelInProgress
+            //                     addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
+            //                         who.collisionFilter.category = cat.map;
+            //                         who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+            //                         Matter.Body.setStatic(who, true); //make static
+            //                         Composite.add(engine.world, who); //add to world
+            //                     }
+            //                     //map elements go here
+            //                     // spawn.mapRect(x + -50, y + -1875, 875, 200);
+            //                     // spawn.mapRect(x + 650, y + -2700, 125, 625);
+            //                     // spawn.mapRect(x + 1200, y + -2250, 250, 25);
+
+            //                     spawn.mapRect(x + -25, y + -1875, 1250, 200);
+            //                     // spawn.mapRect(x + 1075, y + -2700, 100, 650);
+            //                     spawn.mapRect(x + 1325, y + -1875, 475, 200);
+            //                     // spawn.mapRect(x + 1900, y + -1600, 125, 25);
+            //                     // spawn.mapRect(x + 900, y + -1875, 325, 25);
+            //                     // spawn.mapRect(x + 1375, y + -1875, 350, 25);
+
+            //                     // spawn.mapRect(x + 675, y + -2725, 50, 650);
+            //                     spawn.mapRect(x + 1900, y + -1675, 125, 25);
+            //                     spawn.mapRect(x + 1700, y + -1400, 325, 25);
+            //                     spawn.mapRect(x + -50, y + -1400, 325, 25);
+
+
+            //                     spawn.mapRect(x + -25, y + -700, 500, 25);
+            //                     spawn.mapRect(x + 675, y + -700, 600, 25);
+            //                     spawn.mapRect(x + 1475, y + -700, 500, 25);
+
+            //                     spawn.mapRect(x + 475, y + -1025, 200, 25);
+            //                     spawn.mapRect(x + 1275, y + -1025, 200, 25);
+            //                     spawn.mapRect(x + 475, y + -300, 200, 25);
+            //                     spawn.mapRect(x + 1275, y + -300, 200, 25);
+
+
+            //                     for (let i = 0, numberOfMapElementsAdded = map.length - mapStartingLength; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
+            //                     simulation.draw.setPaths() //update map graphics
+            //                     //mobs go here
+            //                     powerUps.directSpawn(x + 50, y - 1525, "ammo");
+            //                     powerUps.directSpawn(x + 1950, y - 1525, "ammo");
+            //                     spawn.hopMomBoss(x + 550, y + -2325)
+            //                     for (let i = 0; i < 20; ++i) spawn.hopBullet(x + 50 + 1900 * Math.random(), y + -2325)
+            //                     // spawn.hopper(x + 1500, y + -775);
+            //                     // spawn.hopper(x + 525, y + -775);
+            //                 }
+            //             }
+            //         }
+            //     )
+            // },
+            (x = offset.x, y = offset.y) => { //hopBoss2
+                const button = level.button(x + 935, y + 0)
+                button.isUp = true
+                // spawn.mapVertex(x + 5, y + -1318, "0 0  0 -250  125 -250"); //left ledges
+                // spawn.mapVertex(x + 1995, y + -1318, "0 0  0 -250  -125 -250"); // right ledges
                 doCustomTopLayer.push(
                     () => {
-                        toggle.query();
-                        if (toggle.isOn && !toggle.isAddedElements) { //this code runs once after the toggle is triggered
-                            toggle.isAddedElements = true //only do this once
-                            addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
-                                who.collisionFilter.category = cat.map;
-                                who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
-                                Matter.Body.setStatic(who, true); //make static
-                                Composite.add(engine.world, who); //add to world
+                        button.draw();
+                        if (button.isUp) {
+                            button.query();
+                            if (!button.isUp) {
+                                const mapStartingLength = map.length //track this so you know how many you added when running addMapToLevelInProgress
+                                addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
+                                    who.collisionFilter.category = cat.map;
+                                    who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+                                    Matter.Body.setStatic(who, true); //make static
+                                    Composite.add(engine.world, who); //add to world
+                                }
+                                //map elements go here
+                                spawn.mapRect(x + 150, y + -1400, 750, 50);
+                                spawn.mapRect(x + 1100, y + -1400, 750, 50);
+                                spawn.mapRect(x + 1825, y + -1050, 200, 50);
+                                spawn.mapRect(x + -25, y + -1050, 200, 50);
+                                spawn.mapRect(x + 1825, y + -325, 200, 50);
+                                spawn.mapRect(x + -25, y + -325, 200, 50);
+                                spawn.mapRect(x + 275, y + -700, 525, 50);
+                                spawn.mapRect(x + 1200, y + -700, 525, 50);
+                                spawn.mapRect(x + -25, y + -1400, 125, 1125); //side walls
+                                spawn.mapRect(x + 1900, y + -1400, 150, 1125);
+                                spawn.mapRect(x + 1900, y + -2700, 125, 1000);
+                                spawn.mapRect(x + -50, y + -2725, 150, 1025);
+                                spawn.mapRect(x + -25, y + -1750, 450, 50);
+                                spawn.mapRect(x + 1575, y + -1750, 450, 50);
+                                spawn.mapRect(x + 525, y + -1750, 950, 50);
+                                for (let i = 0, numberOfMapElementsAdded = map.length - mapStartingLength; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
+                                simulation.draw.setPaths() //update map graphics
+                                //mobs go here
+                                powerUps.directSpawn(x + 50, y - 1525, "ammo");
+                                powerUps.directSpawn(x + 1950, y - 1525, "ammo");
+                                spawn.hopMomBoss(x + 800, y + -2200)
+                                for (let i = 0; i < 10; ++i) spawn.hopBullet(x + 150 + 750 * Math.random(), y + -1600)
+                                for (let i = 0; i < 10; ++i) spawn.hopBullet(x + 1100 + 750 * Math.random(), y + -1600)
+                                spawn.hopper(x + 1500, y + -775);
+                                spawn.hopper(x + 525, y + -775);
                             }
-                            let r = 150
-                            let hexagon = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
-                            //450 horizontal spread //  -130-130-130 = 390 vertical
-                            if (Math.random() < 0.5) {
-                                spawn.mapVertex(x + 775, y + -260, hexagon);
-                                spawn.mapVertex(x + 1225, y + -260, hexagon);
-
-                                spawn.mapVertex(x + 550, y + -650, hexagon);
-                                spawn.mapVertex(x + 1000, y + -650, hexagon);
-                                spawn.mapVertex(x + 1450, y + -650, hexagon);
-
-                                spawn.mapVertex(x + 325, y + -1040, hexagon);
-                                spawn.mapVertex(x + 775, y + -1040, hexagon);
-                                spawn.mapVertex(x + 1225, y + -1040, hexagon);
-                                spawn.mapVertex(x + 1675, y + -1040, hexagon);
-
-                                spawn.mapVertex(x + 550, y + -1430, hexagon);
-                                spawn.mapVertex(x + 1000, y + -1430, hexagon);
-                                spawn.mapVertex(x + 1450, y + -1430, hexagon);
-
-                                const numberOfMapElementsAdded = 12
-                                for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
-                                spawn.randomMob(x + 225, y + -1775, mobSpawnChance);
-                                spawn.randomMob(x + 700, y + -1750, mobSpawnChance);
-                                spawn.randomMob(x + 1175, y + -1725, mobSpawnChance);
-                                spawn.randomMob(x + 1700, y + -1700, mobSpawnChance);
-                                spawn.randomMob(x + 1750, y + -250, mobSpawnChance);
-                                spawn.randomMob(x + 125, y + -250, mobSpawnChance);
-                            } else {
-                                spawn.mapVertex(x + 775, y + -260, hexagon);
-                                spawn.mapVertex(x + 1225, y + -260, hexagon);
-
-                                spawn.mapVertex(x + 550, y + -650, hexagon);
-                                spawn.mapVertex(x + 1000, y + -650, hexagon);
-                                spawn.mapVertex(x + 1450, y + -650, hexagon);
-
-                                spawn.mapVertex(x + 775, y + -1040, hexagon);
-                                spawn.mapVertex(x + 1225, y + -1040, hexagon);
-
-                                spawn.mapVertex(x + 550, y + -1430, hexagon);
-                                spawn.mapVertex(x + 1000, y + -1430, hexagon);
-                                spawn.mapVertex(x + 1450, y + -1430, hexagon);
-
-                                spawn.mapVertex(x + 775, y + -1820, hexagon);
-                                spawn.mapVertex(x + 1225, y + -1820, hexagon);
-                                const numberOfMapElementsAdded = 12
-                                for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
-
-                                spawn.randomMob(x + 225, y + -1025, mobSpawnChance);
-                                spawn.randomMob(x + 200, y + -675, mobSpawnChance);
-                                spawn.randomMob(x + 225, y + -200, mobSpawnChance);
-                                spawn.randomMob(x + 1750, y + -1075, mobSpawnChance);
-                                spawn.randomMob(x + 1700, y + -650, mobSpawnChance);
-                                spawn.randomMob(x + 1675, y + -175, mobSpawnChance);
-                            }
-                            simulation.draw.setPaths() //update map graphics
-                            spawn.randomGroup(x + 300, y + -2200);
-                            spawn.randomGroup(x + 1625, y + -2200);
-                            spawn.randomLevelBoss(x + 700, y + -2300);
-                            spawn.secondaryBossChance(x + 1250, y + -2300)
                         }
                     }
                 )
             },
             (x = offset.x, y = offset.y) => {
-                const toggle = level.toggle(x + 950, y + 0, false, true) //    toggle(x, y, isOn = false, isLockOn = false) {
-                toggle.isAddedElements = false
+                // const toggle = level.toggle(x + 950, y + 0, false, true) //    toggle(x, y, isOn = false, isLockOn = false) {
+                // toggle.isAddedElements = false
 
+                const button = level.button(x + 935, y + 0)
+                button.isUp = true
+
+
+                spawn.mapVertex(x + 5, y + -1318, "0 0  0 -250  125 -250"); //left ledges
+                spawn.mapVertex(x + 1995, y + -1318, "0 0  0 -250  -125 -250"); // right ledges
+                doCustomTopLayer.push(
+                    () => {
+                        button.draw();
+                        if (button.isUp) {
+                            button.query();
+                            if (!button.isUp) {
+                                // toggle.isAddedElements = true //only do this once
+                                addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
+                                    who.collisionFilter.category = cat.map;
+                                    who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+                                    Matter.Body.setStatic(who, true); //make static
+                                    Composite.add(engine.world, who); //add to world
+                                }
+                                let r = 150
+                                let hexagon = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
+                                //450 horizontal spread //  -130-130-130 = 390 vertical
+                                if (Math.random() < 0.5) {
+                                    spawn.mapVertex(x + 775, y + -260, hexagon);
+                                    spawn.mapVertex(x + 1225, y + -260, hexagon);
+
+                                    spawn.mapVertex(x + 550, y + -650, hexagon);
+                                    spawn.mapVertex(x + 1000, y + -650, hexagon);
+                                    spawn.mapVertex(x + 1450, y + -650, hexagon);
+
+                                    spawn.mapVertex(x + 325, y + -1040, hexagon);
+                                    spawn.mapVertex(x + 775, y + -1040, hexagon);
+                                    spawn.mapVertex(x + 1225, y + -1040, hexagon);
+                                    spawn.mapVertex(x + 1675, y + -1040, hexagon);
+
+                                    spawn.mapVertex(x + 550, y + -1430, hexagon);
+                                    spawn.mapVertex(x + 1000, y + -1430, hexagon);
+                                    spawn.mapVertex(x + 1450, y + -1430, hexagon);
+
+                                    const numberOfMapElementsAdded = 12
+                                    for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
+                                    spawn.randomMob(x + 225, y + -1775, mobSpawnChance);
+                                    spawn.randomMob(x + 700, y + -1750, mobSpawnChance);
+                                    spawn.randomMob(x + 1175, y + -1725, mobSpawnChance);
+                                    spawn.randomMob(x + 1700, y + -1700, mobSpawnChance);
+                                    spawn.randomMob(x + 1750, y + -250, mobSpawnChance);
+                                    spawn.randomMob(x + 125, y + -250, mobSpawnChance);
+                                } else {
+                                    spawn.mapVertex(x + 775, y + -260, hexagon);
+                                    spawn.mapVertex(x + 1225, y + -260, hexagon);
+
+                                    spawn.mapVertex(x + 550, y + -650, hexagon);
+                                    spawn.mapVertex(x + 1000, y + -650, hexagon);
+                                    spawn.mapVertex(x + 1450, y + -650, hexagon);
+
+                                    spawn.mapVertex(x + 775, y + -1040, hexagon);
+                                    spawn.mapVertex(x + 1225, y + -1040, hexagon);
+
+                                    spawn.mapVertex(x + 550, y + -1430, hexagon);
+                                    spawn.mapVertex(x + 1000, y + -1430, hexagon);
+                                    spawn.mapVertex(x + 1450, y + -1430, hexagon);
+
+                                    spawn.mapVertex(x + 775, y + -1820, hexagon);
+                                    spawn.mapVertex(x + 1225, y + -1820, hexagon);
+                                    const numberOfMapElementsAdded = 12
+                                    for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
+
+                                    spawn.randomMob(x + 225, y + -1025, mobSpawnChance);
+                                    spawn.randomMob(x + 200, y + -675, mobSpawnChance);
+                                    spawn.randomMob(x + 225, y + -200, mobSpawnChance);
+                                    spawn.randomMob(x + 1750, y + -1075, mobSpawnChance);
+                                    spawn.randomMob(x + 1700, y + -650, mobSpawnChance);
+                                    spawn.randomMob(x + 1675, y + -175, mobSpawnChance);
+                                }
+                                simulation.draw.setPaths() //update map graphics
+                                spawn.randomGroup(x + 300, y + -2200);
+                                spawn.randomGroup(x + 1625, y + -2200);
+                                spawn.randomLevelBoss(x + 700, y + -2300);
+                                spawn.secondaryBossChance(x + 1250, y + -2300)
+                            }
+                        }
+                        // toggle.query();
+                        // if (toggle.isOn && !toggle.isAddedElements) { //this code runs once after the toggle is triggered
+
+                        // }
+                    }
+                )
+            },
+            (x = offset.x, y = offset.y) => {
+                // const toggle = level.toggle(x + 950, y + 0, false, true) //    toggle(x, y, isOn = false, isLockOn = false) {
+                // toggle.isAddedElements = false
+                const button = level.button(x + 935, y + 0)
+                button.isUp = true
                 //left ledges
                 spawn.mapVertex(x + 5, y + -1868, "0 0  0 -250  125 -250");
                 spawn.mapVertex(x + 5, y + -1318, "0 0  0 -250  125 -250"); //door
@@ -2194,55 +2508,57 @@ const level = {
 
                 doCustomTopLayer.push(
                     () => {
-                        toggle.query();
-                        if (toggle.isOn && !toggle.isAddedElements) { //this code runs once after the toggle is triggered
-                            toggle.isAddedElements = true //only do this once
-                            addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
-                                who.collisionFilter.category = cat.map;
-                                who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
-                                Matter.Body.setStatic(who, true); //make static
-                                Composite.add(engine.world, who); //add to world
+                        button.draw();
+                        if (button.isUp) {
+                            button.query();
+                            if (!button.isUp) {
+                                addMapToLevelInProgress = (who) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
+                                    who.collisionFilter.category = cat.map;
+                                    who.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+                                    Matter.Body.setStatic(who, true); //make static
+                                    Composite.add(engine.world, who); //add to world
+                                }
+                                //right side hexagons
+                                let r = 300
+                                let hexagon = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
+                                spawn.mapVertex(x + 1640, y + -365, hexagon);
+                                // r = 275
+                                // let hexagonHalf = `${r} 0   ${r*Math.cos(5.236)} ${r*Math.sin(5.236)}    ${r*Math.cos(4.189)} ${r*Math.sin(4.189)}     ${-r} 0 `
+                                // spawn.mapVertex(x + 2300, y + -75, hexagonHalf);
+                                r = 150
+                                const hexagon150 = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
+                                // spawn.mapVertex(x + 1750, y + -550, hexagon150);
+                                spawn.mapVertex(x + 1750, y + -1100, hexagon150);
+                                spawn.mapVertex(x + 1750, y + -1650, hexagon150);
+                                spawn.mapVertex(x + 1750, y + -2200, hexagon150);
+
+                                //left side
+                                r = 350
+                                let hexagonHalf = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0 `
+                                spawn.mapVertex(x + 425, y + -90, hexagonHalf);
+
+                                spawn.mapVertex(x + 850, y + -500, hexagon150);
+                                spawn.mapVertex(x + 550, y + -850, hexagon150);
+                                spawn.mapVertex(x + 250, y + -1200, hexagon150);
+                                spawn.mapVertex(x + 250, y + -1700, hexagon150);
+                                spawn.mapVertex(x + 725, y + -1950, hexagon150);
+                                spawn.mapVertex(x + 1200, y + -2200, hexagon150);
+                                const numberOfMapElementsAdded = 11
+                                for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
+
+                                spawn.randomMob(x + 1075, y + -1500, mobSpawnChance);
+                                spawn.randomMob(x + 325, y + -550, mobSpawnChance);
+                                spawn.randomMob(x + 800, y + -925, mobSpawnChance);
+                                spawn.randomMob(x + 1400, y + -1250, mobSpawnChance);
+                                spawn.randomMob(x + 1350, y + -1725, mobSpawnChance);
+                                spawn.randomMob(x + 575, y + -1375, mobSpawnChance);
+                                spawn.randomMob(x + 225, y + -2275, mobSpawnChance);
+                                spawn.randomMob(x + 875, y + -2450, mobSpawnChance);
+                                spawn.randomMob(x + 1550, y + -2525, mobSpawnChance);
+                                spawn.randomLevelBoss(x + 1075, y + -1500);
+                                spawn.secondaryBossChance(x + 1200, y + -1000)
+                                simulation.draw.setPaths() //update map graphics
                             }
-                            //right side hexagons
-                            let r = 300
-                            let hexagon = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
-                            spawn.mapVertex(x + 1640, y + -365, hexagon);
-                            // r = 275
-                            // let hexagonHalf = `${r} 0   ${r*Math.cos(5.236)} ${r*Math.sin(5.236)}    ${r*Math.cos(4.189)} ${r*Math.sin(4.189)}     ${-r} 0 `
-                            // spawn.mapVertex(x + 2300, y + -75, hexagonHalf);
-                            r = 150
-                            const hexagon150 = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
-                            // spawn.mapVertex(x + 1750, y + -550, hexagon150);
-                            spawn.mapVertex(x + 1750, y + -1100, hexagon150);
-                            spawn.mapVertex(x + 1750, y + -1650, hexagon150);
-                            spawn.mapVertex(x + 1750, y + -2200, hexagon150);
-
-                            //left side
-                            r = 350
-                            let hexagonHalf = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0 `
-                            spawn.mapVertex(x + 425, y + -90, hexagonHalf);
-
-                            spawn.mapVertex(x + 850, y + -500, hexagon150);
-                            spawn.mapVertex(x + 550, y + -850, hexagon150);
-                            spawn.mapVertex(x + 250, y + -1200, hexagon150);
-                            spawn.mapVertex(x + 250, y + -1700, hexagon150);
-                            spawn.mapVertex(x + 725, y + -1950, hexagon150);
-                            spawn.mapVertex(x + 1200, y + -2200, hexagon150);
-                            const numberOfMapElementsAdded = 11
-                            for (let i = 0; i < numberOfMapElementsAdded; i++) addMapToLevelInProgress(map[map.length - 1 - i])
-
-                            spawn.randomMob(x + 1075, y + -1500, mobSpawnChance);
-                            spawn.randomMob(x + 325, y + -550, mobSpawnChance);
-                            spawn.randomMob(x + 800, y + -925, mobSpawnChance);
-                            spawn.randomMob(x + 1400, y + -1250, mobSpawnChance);
-                            spawn.randomMob(x + 1350, y + -1725, mobSpawnChance);
-                            spawn.randomMob(x + 575, y + -1375, mobSpawnChance);
-                            spawn.randomMob(x + 225, y + -2275, mobSpawnChance);
-                            spawn.randomMob(x + 875, y + -2450, mobSpawnChance);
-                            spawn.randomMob(x + 1550, y + -2525, mobSpawnChance);
-                            spawn.randomLevelBoss(x + 1075, y + -1500);
-                            spawn.secondaryBossChance(x + 1200, y + -1000)
-                            simulation.draw.setPaths() //update map graphics
                         }
                     }
                 )
@@ -2281,7 +2597,7 @@ const level = {
         empty = emptyOptions[Math.floor(Math.random() * emptyOptions.length)];
         loot = lootOptions[Math.floor(Math.random() * lootOptions.length)];
         upDown = upDownOptions[Math.floor(Math.random() * upDownOptions.length)];
-        // upDown = upDownOptions[1] //controls what level spawns for map designing building //********************************* DO   !NOT!  RUN THIS LINE IN THE FINAL VERSION ***************************************
+        // upDown = upDownOptions[0] //controls what level spawns for map designing building //********************************* DO   !NOT!  RUN THIS LINE IN THE FINAL VERSION ***************************************
         //3x2:  4 short rooms (3000x1500),  1 double tall room (3000x3000)
         //rooms
         let rooms = ["exit", "loot", "enter", "empty"]
@@ -2392,7 +2708,9 @@ const level = {
         // level.onLevel--
         // console.log(level.onLevel, level.levels)
         //start a conversation based on the number of conversations seen
-        if (localSettings.loreCount < lore.conversation.length && !simulation.isCheating) {
+        if (localSettings.loreCount > lore.conversation.length - 1) localSettings.loreCount = lore.conversation.length - 1; //repeat final conversation if lore count is too high
+        if (!simulation.isCheating && localSettings.loreCount < lore.conversation.length) {
+            tech.isNoDraftPause = true //disable pause
             lore.testSpeechAPI() //see if speech is working
             lore.chapter = localSettings.loreCount //set the chapter to listen to to be the lore level (you can't use the lore level because it changes during conversations)
             lore.sentence = 0 //what part of the conversation to start on
@@ -2400,7 +2718,6 @@ const level = {
             localSettings.loreCount++ //hear the next conversation next time you win
             if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
         }
-
         // const hazardSlime = level.hazard(-1800, 150, 3600, 650, 0.004, "hsla(160, 100%, 35%,0.75)")
         level.isHazardRise = false //this is set to true to make the slime rise up
         const hazardSlime = level.hazard(-1800, -800, 3600, 1600, 0.004, "hsla(160, 100%, 35%,0.75)")
@@ -2488,6 +2805,7 @@ const level = {
         simulation.zoomTransition(level.defaultZoom)
         // document.body.style.backgroundColor = "#aaa";
         document.body.style.backgroundColor = "#ddd";
+        color.map = "#586363" //808f8f"
 
         spawn.mapRect(-3000, 800, 5000, 1200); //bottom
         spawn.mapRect(-2000, -2000, 5000, 1200); //ceiling
@@ -2499,17 +2817,25 @@ const level = {
         spawn.mapRect(475, -25, 25, 50); //edge shelf
     },
     testing() {
+        // const hazard = level.hazard(6000, -1000, 5, 1000, 0.4) //laser
         const button = level.button(1000, 0)
         spawn.bodyRect(1000, -50, 50, 50);
+
         level.custom = () => {
+            ctx.fillStyle = "#d4d4d4"
+            ctx.fillRect(2500, -475, 200, 300)
+
             ctx.fillStyle = "rgba(0,255,255,0.1)";
             ctx.fillRect(6400, -550, 300, 350);
             level.exit.drawAndCheck();
             level.enter.draw();
         };
         level.customTopLayer = () => {
+            // hazard.opticalQuery();
             button.query();
             button.draw();
+            ctx.fillStyle = "rgba(0,0,0,0.1)"
+            ctx.fillRect(-150, -650, 900, 250)
         };
         level.setPosToSpawn(0, -450); //normal spawn
         spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
@@ -2519,7 +2845,7 @@ const level = {
         // level.difficultyIncrease(14); //hard mode level 7
         level.defaultZoom = 1500
         simulation.zoomTransition(level.defaultZoom)
-        document.body.style.backgroundColor = color.background //"#ddd";
+        document.body.style.backgroundColor = "#ddd";
         spawn.mapRect(-950, 0, 8200, 800); //ground
         spawn.mapRect(-950, -1200, 800, 1400); //left wall
         spawn.mapRect(-950, -1800, 8200, 800); //roof
@@ -2549,19 +2875,30 @@ const level = {
         spawn.mapRect(5300, -275, 50, 175);
         spawn.mapRect(5050, -100, 50, 150);
         spawn.mapRect(4850, -275, 50, 175);
+        spawn.mapRect(-950, -3250, 850, 1750);
+        //roof
+        spawn.mapRect(-175, -2975, 300, 1425);
+        spawn.mapRect(75, -2650, 325, 1150);
+        spawn.mapRect(375, -2225, 250, 650);
+        spawn.mapRect(4075, -2125, 700, 800);
+        spawn.mapRect(4450, -2950, 675, 1550);
+        spawn.mapRect(4875, -3625, 725, 2225);
+        spawn.mapRect(5525, -4350, 1725, 2925);
+        spawn.mapRect(7200, -5125, 300, 3900);
+
 
         //???
-        level.difficultyIncrease(30) //30 is near max on hard  //60 is near max on why
+        // level.difficultyIncrease(30) //30 is near max on hard  //60 is near max on why
         m.addHealth(Infinity)
 
-        spawn.starter(1900, -500, 200) //big boy
+        // spawn.starter(1900, -500, 200) //big boy
         // for (let i = 0; i < 10; ++i) spawn.launcher(1900, -500)
         // spawn.slashBoss(1900, -500)
         // spawn.launcherBoss(3200, -500)
         // spawn.laserTargetingBoss(1700, -500)
         // spawn.powerUpBoss(1900, -500)
         // spawn.powerUpBossBaby(3200, -500)
-        // spawn.snakeBoss(1700, -500)
+        // spawn.dragonFlyBoss(1700, -500)
         // spawn.streamBoss(3200, -500)
         // spawn.pulsarBoss(1700, -500)
         // spawn.spawnerBossCulture(3200, -500)
@@ -2573,7 +2910,7 @@ const level = {
         // spawn.launcherBoss(3200, -500)
         // spawn.blockBoss(1700, -500)
         // spawn.blinkBoss(3200, -500)
-        // spawn.mantisBoss(1700, -500)
+        // spawn.spiderBoss(1700, -500)
         // spawn.tetherBoss(1700, -500) //go to actual level?
         // spawn.revolutionBoss(1900, -500)
         // spawn.bomberBoss(1400, -500)
@@ -2581,7 +2918,7 @@ const level = {
         // spawn.shieldingBoss(1700, -500)
 
         // for (let i = 0; i < 10; ++i) spawn.bodyRect(1600 + 5, -500, 30, 40);
-        // for (let i = 0; i < 5; i++) spawn.focuser(1900, -500)
+        // for (let i = 0; i < 4; i++) spawn.starter(1900, -500)
         // spawn.pulsar(1900, -500)
         // spawn.shield(mob[mob.length - 1], 1900, -500, 1);
         // mob[mob.length - 1].isShielded = true
@@ -2591,70 +2928,108 @@ const level = {
         // spawn.randomMob(1600, -500)
     },
     reactor() {
-        level.setPosToSpawn(-50, -800); //normal spawn
-        spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
-        level.exit.x = 3000;
-        level.exit.y = -35;
+        level.exit.x = 3500;
+        level.exit.y = -42;
         spawn.mapRect(level.exit.x, level.exit.y + 25, 100, 25);
         level.defaultZoom = 2000
         simulation.zoomTransition(level.defaultZoom)
-        document.body.style.backgroundColor = "#d0d5df" //"#d8dadf";
+        document.body.style.backgroundColor = "#c3d6df" //"#d8dadf";
+        color.map = "#303639";
         // powerUps.spawnStartingPowerUps(1475, -1175);
         // spawn.debris(750, -2200, 3700, 16); //16 debris per level
-        spawn.mapRect(-1525, -2825, 1250, 4925);
-        spawn.mapRect(-400, -2025, 625, 925);
-        spawn.mapRect(-400, -750, 625, 1200);
 
-        // spawn.mapVertex(200, 0, "-200 0  -100 -100  100 -100  200 0");
-        // spawn.bodyRect(225, -100, 100, 100, 0.5);
-        // spawn.bodyRect(225, -200, 75, 100, 0.5);
         spawn.bodyRect(250, -70, 100, 70, 1);
-        // spawn.bodyRect(-275, -850, 75, 100, 0.4);
-        // spawn.bodyRect(1525, -100, 100, 100, 0.3);
-        // spawn.bodyRect(2325, -50, 125, 50, 0.3);
-        // spawn.bodyRect(2375, -100, 50, 50, 0.3);
-        for (let i = 0; i < 3; ++i) powerUps.spawn(400 + 2000 * Math.random(), -25, "ammo");
-
-        spawn.mapRect(-425, 0, 4200, 2100);
-        spawn.mapRect(175, -1250, 50, 300);
-        spawn.mapRect(-475, -2825, 4250, 1025);
+        spawn.mapRect(-425, 0, 4500, 2100);
+        spawn.mapRect(-475, -2825, 4500, 1025);
         // spawn.mapRect(1200, -1300, 600, 800);
         const a = 400 //side length
         const c = 100 //corner offset
         spawn.mapVertex(1487, -900, `${-a} ${-a+c}  ${-a+c} ${-a}   ${a-c} ${-a}  ${a} ${-a+c}   ${a} ${a-c}  ${a-c} ${a}  ${-a+c} ${a}  ${-a} ${a-c}`); //square with edges cut off
-
+        //entrance
+        spawn.mapRect(-2025, -2825, 1250, 4925);
+        spawn.mapRect(-900, -2825, 1125, 1725);
+        spawn.mapRect(-900, -750, 1125, 2850);
+        spawn.mapRect(-325, -1250, 550, 300);
         //exit
-        spawn.mapRect(3300, -2825, 1125, 4925);
-        spawn.mapRect(2750, -2150, 1025, 1775);
-        spawn.mapRect(2750, -475, 50, 300);
+        spawn.mapRect(3800, -2825, 1225, 4925);
+        spawn.mapRect(2750, -2150, 1325, 1775);
+        spawn.mapRect(2750, -475, 550, 300);
+        spawn.mapRect(2750, -7, 1050, 150); //exit room floor
 
-        // spawn.bodyRect(1540, -1110, 300, 25, 0.9); 
-        // spawn.randomSmallMob(1300, -70);
-        // spawn.randomMob(2650, -975, 0.8);
-        // const doorIn = level.door(187, -450, 25, 250, 2) //x, y, width, height, distance, speed = 1
-        // doorIn.isClosing = false
-        // level.custom = () => {
-        //     level.exit.drawAndCheck();
-        //     // if (mob.length > 0) {
-        //     //     doorIn.isClosing = true
-        //     // } else {
-        //     // doorIn.isClosing = false
-        //     // }
-        //     doorIn.isClosing = !(mob.length > 0)
-        //     doorIn.openClose();
-
-        const doorIn = level.door(187, -950, 25, 200, 190, 2) //x, y, width, height, distance, speed = 1
-        const doorOut = level.door(2762, -175, 25, 200, 190, 2) //x, y, width, height, distance, speed = 1
-        doorOut.isClosing = true
+        const doorIn = level.door(-313, -950, 525, 200, 190, 2) //x, y, width, height, distance, speed = 1
+        const doorOut = level.door(2762, -175, 525, 200, 190, 2) //x, y, width, height, distance, speed = 1
+        // doorOut.isClosing = true
         let isDoorsLocked = false
         let isFightOver = false
         let isSpawnedBoss = false
 
-        level.custom = () => {
-            // player.force.y -= player.mass * simulation.g * 0.4; //float player
+        if (simulation.isHorizontalFlipped) { //flip the map horizontally
+            level.flipHorizontal(); //only flips map,body,mob,powerUp,cons,consBB, exit
+            level.setPosToSpawn(550, -800); //normal spawn
+            spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
 
-            if (isDoorsLocked) {
-                if (!isFightOver && !(simulation.cycle % 120)) { //once a second
+            const button = level.button(-1500, 0)
+            button.isUp = true
+
+            level.custom = () => {
+                if (isDoorsLocked) {
+                    if (player.position.x > 300) { //if player gets trapped inside starting room open up again
+                        isDoorsLocked = false
+                        doorIn.isClosing = false
+                    }
+                }
+                doorIn.openClose();
+                doorOut.openClose();
+                ctx.fillStyle = "#d5ebef"
+                ctx.fillRect(-3800, -375, 1050, 375)
+                level.enter.draw();
+                level.exit.drawAndCheck();
+                button.draw();
+                if (button.isUp) {
+                    button.query();
+                } else if (!isSpawnedBoss) {
+                    if (player.position.x < 0) {
+                        if (!doorOut.isClosed() || !doorIn.isClosed()) {
+                            doorIn.isClosing = true
+                            doorOut.isClosing = true
+                            //block caught in a door
+                            if (Matter.Query.collides(doorOut, body).length > 1 || Matter.Query.collides(doorIn, body).length > 1) {
+                                button.isUp = true
+                                doorIn.isClosing = false
+                                doorOut.isClosing = false
+                            }
+                        } else {
+                            isSpawnedBoss = true
+                            isDoorsLocked = true
+                            for (let i = 0; i < 9; ++i) powerUps.spawn(-1800 + 550 * Math.random(), -1700, "ammo")
+                            for (let i = 0; i < 3; ++i) powerUps.spawn(-1800 + 550 * Math.random(), -1700, "heal");
+                            const scale = Math.pow(simulation.difficulty, 0.7) //hard around 30, why around 54
+                            if (mobs.mobDeaths < level.levelsCleared && !simulation.isCheating) {
+                                for (let i = 0; i < 250; i++) spawn.starter(-2700 + 2400 * Math.random(), -1300 - 500 * Math.random())
+                            } else {
+                                if (Math.random() < 0.07 && simulation.difficulty > 35) {
+                                    for (let i = 0, len = scale * 0.25 / 6; i < len; ++i) spawn.timeBoss(-1327 - 200 * i, -1525, 60, false); //spawn 1-2 at difficulty 15 
+                                    for (let i = 0, len = scale * 0.1 / 6; i < len; ++i) spawn.bounceBoss(-1327 - 200 * i, -1525, 80, false);
+                                    for (let i = 0, len = scale * 0.15 / 6; i < len; ++i) spawn.sprayBoss(-1327 - 200 * i, -1525, 30, false)
+                                    for (let i = 0, len = scale * 0.26 / 6; i < len; ++i) spawn.mineBoss(-1327 - 200 * i, -1525, 50, false);
+                                } else {
+                                    if (Math.random() < 0.25) {
+                                        for (let i = 0, len = scale * 0.25; i < len; ++i) spawn.timeBoss(-1327 - 200 * i, -1525, 80, false); //spawn 1-2 at difficulty 15 
+                                    } else if (Math.random() < 0.33) {
+                                        for (let i = 0, len = scale * 0.1; i < len; ++i) spawn.bounceBoss(-1327 - 200 * i, -1525, 80, false); //spawn 1-2 at difficulty 15 
+                                    } else if (Math.random() < 0.5) {
+                                        for (let i = 0, len = scale * 0.15; i < len; ++i) spawn.sprayBoss(-1327 - 200 * i, -1525, 30, false) //spawn 2-3 at difficulty 15 
+                                    } else {
+                                        for (let i = 0, len = scale * 0.26; i < len; ++i) spawn.mineBoss(-1327 - 200 * i, -1525, 50, false); //spawn 3-4 at difficulty 15 
+                                    }
+                                }
+                            }
+                            spawn.secondaryBossChance(-2300, -800)
+                        }
+                    } else {
+                        doorIn.isClosing = false
+                    }
+                } else if (!isFightOver && !(simulation.cycle % 180)) {
                     let isFoundBoss = false
                     for (let i = 0; i < mob.length; i++) {
                         if (mob[i].isBoss) {
@@ -2666,59 +3041,111 @@ const level = {
                         isFightOver = true
                         doorIn.isClosing = false
                         doorOut.isClosing = false
-                        powerUps.spawnBossPowerUp(2900, -100)
+                        powerUps.spawnBossPowerUp(-3600, -100)
+                        powerUps.spawn(-3650, -200, "tech")
+                        // if (player.position.x < 2760 && player.position.x > 210) {}
                     }
                 }
+            };
 
-                // if (mob.length > 0) {
-                //     doorIn.isClosing = true
-                //     doorOut.isClosing = true
-                // } else if (!isFightOver) {
-                //     isFightOver = true
-                //     doorIn.isClosing = false
-                //     doorOut.isClosing = false
-                //     powerUps.spawnBossPowerUp(2900, -200)
-                // }
-                if (player.position.x < 0) { //if player gets trapped inside starting room open up again
-                    isDoorsLocked = false
-                    doorIn.isClosing = false
+            level.customTopLayer = () => {
+                doorIn.draw();
+                doorOut.draw();
+                ctx.fillStyle = "rgba(0,0,0,0.1)"
+                ctx.fillRect(-225, -1100, 1000, 350);
+            };
+        } else {
+            level.setPosToSpawn(-550, -800); //normal spawn
+            spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
+
+            const button = level.button(1400, 0)
+            button.isUp = true
+
+            level.custom = () => {
+                if (isDoorsLocked) {
+                    if (player.position.x < -300) { //if player gets trapped inside starting room open up again
+                        isDoorsLocked = false
+                        doorIn.isClosing = false
+                    }
                 }
-            } else if (player.position.x > 225) {
-                isDoorsLocked = true
-                doorIn.isClosing = true
-                doorOut.isClosing = true
-                if (!isSpawnedBoss) {
-                    isSpawnedBoss = true
-                    if (Math.random() < 0.33) {
-                        for (let i = 0, len = Math.min(simulation.difficulty / 15, 7); i < len; ++i) spawn.bounceBoss(1487 + 200 * i, -1525, 80, false);
-                    } else if (Math.random() < 0.5) {
-                        for (let i = 0, len = Math.min(simulation.difficulty / 8, 8); i < len; ++i) spawn.sprayBoss(2400 - 150 * i, -225, 30, false)
+                doorIn.openClose();
+                doorOut.openClose();
+                ctx.fillStyle = "#d5ebef"
+                ctx.fillRect(2750, -375, 1050, 375)
+                level.enter.draw();
+                level.exit.drawAndCheck();
+                button.draw();
+                if (button.isUp) {
+                    button.query();
+                } else if (!isSpawnedBoss) {
+                    if (player.position.x > 0) {
+                        if (!doorOut.isClosed() || !doorIn.isClosed()) {
+                            doorIn.isClosing = true
+                            doorOut.isClosing = true
+                            //block caught in a door
+                            if (Matter.Query.collides(doorOut, body).length > 1 || Matter.Query.collides(doorIn, body).length > 1) {
+                                button.isUp = true
+                                doorIn.isClosing = false
+                                doorOut.isClosing = false
+                            }
+                        } else {
+                            isSpawnedBoss = true
+                            isDoorsLocked = true
+                            for (let i = 0; i < 9; ++i) powerUps.spawn(1200 + 550 * Math.random(), -1700, "ammo")
+                            for (let i = 0; i < 3; ++i) powerUps.spawn(1200 + 550 * Math.random(), -1700, "heal");
+                            const scale = Math.pow(simulation.difficulty, 0.7) //hard around 30, why around 54
+                            if (mobs.mobDeaths < level.levelsCleared && !simulation.isCheating) {
+                                for (let i = 0; i < 250; i++) spawn.starter(300 + 2400 * Math.random(), -1300 - 500 * Math.random())
+                            } else {
+                                if (Math.random() < 0.07 && simulation.difficulty > 35) {
+                                    for (let i = 0, len = scale * 0.25 / 6; i < len; ++i) spawn.timeBoss(1487 + 200 * i, -1525, 60, false); //spawn 1-2 at difficulty 15 
+                                    for (let i = 0, len = scale * 0.1 / 6; i < len; ++i) spawn.bounceBoss(1487 + 200 * i, -1525, 80, false);
+                                    for (let i = 0, len = scale * 0.15 / 6; i < len; ++i) spawn.sprayBoss(1487 + 200 * i, -1525, 30, false)
+                                    for (let i = 0, len = scale * 0.26 / 6; i < len; ++i) spawn.mineBoss(1487 + 200 * i, -1525, 50, false);
+                                } else {
+                                    if (Math.random() < 0.25) {
+                                        for (let i = 0, len = scale * 0.25; i < len; ++i) spawn.timeBoss(1487 + 200 * i, -1525, 80, false); //spawn 1-2 at difficulty 15 
+                                    } else if (Math.random() < 0.33) {
+                                        for (let i = 0, len = scale * 0.1; i < len; ++i) spawn.bounceBoss(1487 + 200 * i, -1525, 80, false); //spawn 1-2 at difficulty 15 
+                                    } else if (Math.random() < 0.5) {
+                                        for (let i = 0, len = scale * 0.15; i < len; ++i) spawn.sprayBoss(1487 + 200 * i, -1525, 30, false) //spawn 2-3 at difficulty 15 
+                                    } else {
+                                        for (let i = 0, len = scale * 0.26; i < len; ++i) spawn.mineBoss(1487 + 200 * i, -1525, 50, false); //spawn 3-4 at difficulty 15 
+                                    }
+                                }
+                            }
+                            spawn.secondaryBossChance(2200, -800)
+                        }
                     } else {
-                        for (let i = 0, len = Math.min(simulation.difficulty / 5, 11); i < len; ++i) spawn.mineBoss(1950, -250, 50, false);
+                        doorIn.isClosing = false
                     }
-                    // for (let i = 0, len = 3 + simulation.difficulty / 20; i < len; ++i) spawn.mantisBoss(1487 + 300 * i, -1525, 35, false)
+                } else if (!isFightOver && !(simulation.cycle % 180)) {
+                    let isFoundBoss = false
+                    for (let i = 0; i < mob.length; i++) {
+                        if (mob[i].isBoss) {
+                            isFoundBoss = true
+                            break
+                        }
+                    }
+                    if (!isFoundBoss) {
+                        isFightOver = true
+                        doorIn.isClosing = false
+                        doorOut.isClosing = false
+                        powerUps.spawnBossPowerUp(3600, -100)
+                        powerUps.spawn(3650, -200, "tech")
+                        // if (player.position.x < 2760 && player.position.x > 210) {}
+                    }
                 }
-            }
+            };
 
-            doorIn.openClose();
-            doorOut.openClose();
-            ctx.fillStyle = "#d5ebef"
-            ctx.fillRect(2750, -375, 550, 375)
-            level.enter.draw();
-            level.exit.drawAndCheck();
-        };
-        level.customTopLayer = () => {
-            // if (isDoorsLocked) {
-            //     ctx.fillStyle = "#333"
-            //     ctx.fillRect(2800, -375, 500, 375);
-            // }
-            doorIn.draw();
-            doorOut.draw();
-            ctx.fillStyle = "rgba(0,0,0,0.05)"
-            ctx.fillRect(-275, -1100, 500, 350);
-            // ctx.fillStyle = "rgba(0,255,255,0.1)"
-            // ctx.fillRect(2750, -375, 550, 375)
-        };
+            level.customTopLayer = () => {
+                doorIn.draw();
+                doorOut.draw();
+                ctx.fillStyle = "rgba(0,0,0,0.1)"
+                ctx.fillRect(-775, -1100, 1000, 350);
+            };
+        }
+
         // if (simulation.difficulty > 1) spawn.randomLevelBoss(2200, -1300);
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
     },
@@ -2748,54 +3175,58 @@ const level = {
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
     },
     final() {
+        const slime = level.hazard(simulation.isHorizontalFlipped ? 150 - 860 : -150, -360, 880, 259) //x, y, width, height, damage = 0.002) {
+        slime.height -= slime.maxHeight - 150 //start slime at zero
+        slime.min.y += slime.maxHeight
+        slime.max.y = slime.min.y + slime.height
         level.custom = () => {
             level.exit.drawAndCheck();
-
             level.enter.draw();
         };
         level.customTopLayer = () => {
+            slime.query();
+            slime.levelRise(0.1)
+
             ctx.fillStyle = "rgba(0,255,255,0.1)"
-            ctx.fillRect(5400, -550, 300, 350)
+            ctx.fillRect(5385, -550, 300, 250)
         };
 
         level.setPosToSpawn(0, -250); //normal spawn
-        spawn.mapRect(5500, -330 + 20, 100, 20); //spawn this because the real exit is in the wrong spot
         spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
-        level.exit.x = 550000;
-        level.exit.y = -330;
+        spawn.mapRect(5500, -330 + 20, 100, 20); //spawn this because the real exit is in the wrong spot
+        level.exit.x = 0;
+        level.exit.y = -8000;
 
         level.defaultZoom = 2500
         simulation.zoomTransition(level.defaultZoom)
         document.body.style.backgroundColor = "#ddd";
 
-        powerUps.spawn(1675, -50, "ammo");
-        powerUps.spawn(3350, -75, "ammo");
-        powerUps.spawn(3925, -50, "ammo");
-        powerUps.spawn(4250, -75, "ammo");
-        powerUps.spawn(4550, -75, "ammo");
-        powerUps.spawn(5025, -50, "ammo");
-        powerUps.spawn(4725, -50, "ammo");
-        powerUps.spawn(4975, -350, "ammo");
-        powerUps.spawn(5125, -350, "ammo");
-        powerUps.spawn(5075, -425, "ammo");
-        powerUps.spawn(5050, -400, "ammo");
-        powerUps.spawn(5075, -425, "ammo");
+        for (let i = 0; i < 16; i++) powerUps.spawn(4600 + 40 * i, -30, "ammo");
 
         spawn.mapRect(-1950, 0, 8200, 1800); //ground
         spawn.mapRect(-1950, -1500, 1800, 1900); //left wall
         spawn.mapRect(-1950, -3300, 8200, 1800); //roof
         spawn.mapRect(-250, -200, 1000, 300); // shelf
         spawn.mapRect(-250, -1700, 1000, 1250); // shelf roof
-        spawn.blockDoor(710, -210);
+        // spawn.blockDoor(710, -210);
+        spawn.mapRect(705, -210, 25, 50);
+        spawn.mapRect(725, -220, 25, 50);
+        spawn.bodyRect(750, -125, 125, 125);
+        spawn.bodyRect(875, -50, 50, 50);
 
-        spawn.finalBoss(3000, -750)
 
         spawn.mapRect(5400, -1700, 400, 1150); //right wall
         spawn.mapRect(5400, -300, 400, 400); //right wall
         spawn.mapRect(5700, -3300, 1800, 5100); //right wall
         spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 100); //exit bump
-        spawn.mapRect(5425, -650, 375, 450); //blocking exit
+        spawn.mapRect(5403, -650, 400, 450); //blocking exit
         // spawn.secondaryBossChance(4800, -500) //no bonus bosses on final level
+
+        if (mobs.mobDeaths < level.levelsCleared && !simulation.isCheating) { //pacifist run
+            for (let i = 0; i < 250; i++) spawn.starter(1000 + 4000 * Math.random(), -1500 * Math.random())
+        } else {
+            spawn.finalBoss(3000, -750)
+        }
 
         if (simulation.isHorizontalFlipped) { //flip the map horizontally
             level.flipHorizontal(); //only flips map,body,mob,powerUp,cons,consBB, exit
@@ -2807,9 +3238,24 @@ const level = {
                 level.enter.draw();
             };
             level.customTopLayer = () => {
+                slime.query();
+                slime.levelRise(0.1)
                 ctx.fillStyle = "rgba(0,255,255,0.1)"
-                ctx.fillRect(-5400 - 300, -550, 300, 350)
+                ctx.fillRect(-5385 - 300, -550, 300, 250)
             };
+        }
+        if (mobs.mobDeaths < level.levelsCleared && localSettings.loreCount > 5 && !simulation.isCheating) {
+            //open door for pacifist run on final lore chapter
+            if (simulation.isHorizontalFlipped) {
+                level.exit.x = -5500 - 100;
+            } else {
+                level.exit.x = 5500;
+            }
+            level.exit.y = -330;
+            Matter.Composite.remove(engine.world, map[map.length - 1]);
+            map.splice(map.length - 1, 1);
+            simulation.draw.setPaths(); //redraw map draw path
+            level.levels.push("null")
         }
     },
     gauntlet() {
@@ -2844,26 +3290,45 @@ const level = {
         spawn.mapRect(-250, -1200, 1000, 250); // shelf roof
         powerUps.spawnStartingPowerUps(600, -800);
         spawn.blockDoor(710, -710);
-        spawn[spawn.pickList[0]](1500, -200, 150 + Math.random() * 30);
         spawn.mapRect(2500, -1200, 200, 750); //right wall
         spawn.blockDoor(2585, -210)
         spawn.mapRect(2500, -200, 200, 300); //right wall
 
-        spawn.nodeGroup(3500, -200, spawn.allowedGroupList[Math.floor(Math.random() * spawn.allowedGroupList.length)]);
         spawn.mapRect(4500, -1200, 200, 750); //right wall
         spawn.blockDoor(4585, -210)
         spawn.mapRect(4500, -200, 200, 300); //right wall
 
-        spawn.lineGroup(5000, -200, spawn.allowedGroupList[Math.floor(Math.random() * spawn.allowedGroupList.length)]);
         spawn.mapRect(6400, -1200, 400, 750); //right wall
         spawn.mapRect(6400, -200, 400, 300); //right wall
         spawn.mapRect(6700, -1800, 800, 2600); //right wall
         spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 100); //exit bump
-        for (let i = 0; i < 3; ++i) {
-            if (simulation.difficulty * Math.random() > 15 * i) spawn.randomGroup(2000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
-            if (simulation.difficulty * Math.random() > 10 * i) spawn.randomGroup(3500 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
-            if (simulation.difficulty * Math.random() > 7 * i) spawn.randomGroup(5000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
+
+
+        if (mobs.mobDeaths < level.levelsCleared && !simulation.isCheating) { //pacifist run
+            // spawn.setSpawnList();
+            spawn.pickList.splice(0, 1);
+            spawn.pickList.push('starter');
+            spawn.pickList.splice(0, 1);
+            spawn.pickList.push('starter');
+            spawn.starter(1500, -200, 150 + Math.random() * 30);
+            spawn.nodeGroup(3500, -200, 'starter');
+            spawn.lineGroup(5000, -200, 'starter');
+            for (let i = 0; i < 3; ++i) {
+                if (simulation.difficulty * Math.random() > 15 * i) spawn.nodeGroup(2000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), 'starter');
+                if (simulation.difficulty * Math.random() > 10 * i) spawn.lineGroup(3500 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), 'starter');
+                if (simulation.difficulty * Math.random() > 7 * i) spawn.nodeGroup(5000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), 'starter');
+            }
+        } else {
+            spawn[spawn.pickList[0]](1500, -200, 150 + Math.random() * 30);
+            spawn.nodeGroup(3500, -200, spawn.allowedGroupList[Math.floor(Math.random() * spawn.allowedGroupList.length)]);
+            spawn.lineGroup(5000, -200, spawn.allowedGroupList[Math.floor(Math.random() * spawn.allowedGroupList.length)]);
+            for (let i = 0; i < 3; ++i) {
+                if (simulation.difficulty * Math.random() > 15 * i) spawn.randomGroup(2000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
+                if (simulation.difficulty * Math.random() > 10 * i) spawn.randomGroup(3500 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
+                if (simulation.difficulty * Math.random() > 7 * i) spawn.randomGroup(5000 + 500 * (Math.random() - 0.5), -800 + 200 * (Math.random() - 0.5), Infinity);
+            }
         }
+
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
         spawn.secondaryBossChance(4125, -350)
 
@@ -2889,11 +3354,16 @@ const level = {
             //power ups don't spawn in experiment mode, so they don't get removed at the start of experiment mode
             function cycle() {
                 if (simulation.cycle > 10) {
-                    // powerUps.spawn(2500, -50, "research", false);
-                    powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070, "research", false);
-                    powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070 - 25, "heal", false);
-                    powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070 - 75, "heal", false);
-                    powerUps.spawnStartingPowerUps(2095 + 15 * (Math.random() - 0.5), -2070 - 125);
+                    if (localSettings.loreCount === 6) {
+                        powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2170, "field", false);
+                    } else {
+                        powerUps.spawnStartingPowerUps(2095 + 15 * (Math.random() - 0.5), -2070 - 125);
+                    }
+                    if (simulation.difficultyMode < 5) {
+                        powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070 - 25, "heal", false);
+                        powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070 - 75, "heal", false);
+                        powerUps.spawn(2095 + 15 * (Math.random() - 0.5), -2070, "research", false); //not on why difficulty
+                    }
                 } else {
                     requestAnimationFrame(cycle);
                 }
@@ -2924,7 +3394,9 @@ const level = {
             spawn.mapRect(2025, 0, 150, 50); //lid to floor hole
         } else {
             for (let i = 0; i < 60; i++) {
-                setTimeout(() => { spawn.sneaker(2100, -1500 - 50 * i); }, 2000 + 500 * i);
+                setTimeout(() => {
+                    if (level.levels[level.onLevel] === "intro") spawn.sneaker(2100, -1500 - 50 * i);
+                }, 2000 + 500 * i);
             }
         }
         const wires = new Path2D() //pre-draw the complex lighting path to save processing
@@ -3145,6 +3617,8 @@ const level = {
         level.defaultZoom = 2300
         simulation.zoomTransition(level.defaultZoom)
         document.body.style.backgroundColor = "#d8dadf";
+        color.map = "#3d4240"
+
         powerUps.spawnStartingPowerUps(-575, -2925)
         // spawn.debris(750, -2200, 3700, 16); //16 debris per level            //no debris?
 
@@ -3180,7 +3654,6 @@ const level = {
         } else {
             spawn.mapVertex(-687, -700, "-150 0  150 0  150 450  0 525  -150 450");
         }
-
         //right
         spawn.mapVertex(425 + 437, -50, "490 0  350 80  -350 80  -490 0  -350 -80  350 -80");
         spawn.mapRect(325, -100, 1070, 100);
@@ -3200,8 +3673,8 @@ const level = {
         }
 
         //2nd floor
-        spawn.mapVertex(855, -1936, "-612 50  0 100  612 50  612 -50 -612 -50");
-        spawn.mapVertex(-687, -1936, "-612 50  0 100  612 50  612 -50 -612 -50");
+        spawn.mapVertex(-687, -1936, "-625 50  0 100  625 50  625 -50 -625 -50");
+        spawn.mapVertex(855, -1936, "-625 50  0 100  625 50  625 -50 -625 -50");
 
         //2nd floor right building
         // spawn.mapRect(550, -3050, 600, 175);
@@ -3234,11 +3707,11 @@ const level = {
         spawn.randomMob(950, -1725, 0.1);
         spawn.randomMob(-725, -1775, 0.1);
         spawn.randomMob(-200, -2075, 0);
+        spawn.randomMob(-550, -3500, -0.2);
         spawn.randomMob(375, -2125, 0);
-        spawn.randomMob(1025, -3200, 0);
-        spawn.randomMob(-550, -3500, 0);
         spawn.randomMob(-700, -2450, -0.1);
         spawn.randomMob(-1175, -2775, -0.1);
+        spawn.randomMob(1025, -3200, -0.2);
         spawn.randomMob(-525, -3750, -0.2);
         spawn.randomMob(1350, -2075, -0.3);
         spawn.randomMob(1775, 1000, -0.4);
@@ -3260,7 +3733,7 @@ const level = {
         let waterFallX = 0
         let waterFallSmoothX = 0
         let isWaterfallFilling = false
-        const riseRate = 0.25 + Math.min(1, simulation.difficulty * 0.01)
+        const riseRate = 0.30 + Math.min(1, simulation.difficulty * 0.005)
         const spinnerArray = []
 
         // level.difficultyIncrease(30) //30 is near max on hard  //60 is near max on why
@@ -3346,13 +3819,47 @@ const level = {
             spawn.mapVertex(1116, -2500, "0 0  300 0  150 600  0 600");
             spawn.mapVertex(584, -2500, "0 0  300 0  300 600  150 600");
 
-            if (Math.random() < 0.33) {
+            if (Math.random() < 0.1) {
                 spinnerArray.push(level.spinner(65, -300, 40, 450, 0.003, Math.PI / 2))
-            } else {
+            } else if (Math.random() < 0.25) {
                 spinnerArray.push(level.spinner(65, -500, 40, 500, 0.003, 0, 0, -0.015)) //    spinner(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0) {
                 const r = 250
                 const hexagon = `${r} 0   ${r * Math.cos(5.236)} ${r * Math.sin(5.236)}    ${r * Math.cos(4.189)} ${r * Math.sin(4.189)}     ${-r} 0     ${r * Math.cos(2.0944)} ${r * Math.sin(2.0944)}      ${r * Math.cos(1.0472)} ${r * Math.sin(1.0472)}  `
                 Matter.Body.setVertices(spinnerArray[spinnerArray.length - 1].bodyB, Vertices.fromPath(hexagon))
+            } else {
+                const W = 410;
+                const H = 30;
+                spawn.bodyRect(-120, -75, W, H, 1, spawn.propsIsNotHoldable)
+                let b = body[body.length - 1];
+                cons[cons.length] = Constraint.create({
+                    pointA: {
+                        x: b.position.x - (W / 2) + 50 - 211,
+                        y: b.position.y - 1825
+                    },
+                    bodyB: b,
+                    pointB: {
+                        x: -(W / 2) + 50,
+                        y: 0
+                    },
+                    damping: 0.01,
+                    stiffness: 0.002,
+                    length: 1800
+                });
+                cons[cons.length] = Constraint.create({
+                    pointA: {
+                        x: b.position.x + (W / 2) - 50 + 211,
+                        y: b.position.y - 1825
+                    },
+                    bodyB: b,
+                    pointB: {
+                        x: (W / 2) - 50,
+                        y: 0
+                    },
+                    damping: 0.01,
+                    stiffness: 0.002,
+                    length: 1800
+                });
+                Composite.add(engine.world, [cons[cons.length - 1], cons[cons.length - 2]])
             }
 
             spinnerArray.push(level.spinner(50, -3325, 45, 600, 0.003, 0, 0, 0.01)) //    spinner(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0) {
@@ -3584,7 +4091,266 @@ const level = {
         spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 20);
         level.defaultZoom = 2200
         simulation.zoomTransition(level.defaultZoom)
-        document.body.style.backgroundColor = "#d5d5d5";
+        document.body.style.backgroundColor = "#d0d5d5";
+        color.map = "#444"
+        spawn.mapRect(0, -1955, 175, 30);
+        const removeIndex1 = map.length - 1 //so much work to catch blocks caught at the bottom of the vertical portals
+        spawn.mapRect(1225, -1955, 175, 30);
+        const removeIndex2 = map.length - 1 //so much work to catch blocks caught at the bottom of the vertical portals
+        let portal, portal2, portal3
+        const hazard = level.hazard((simulation.isHorizontalFlipped ? -350 - 700 : 350), -2025, 700, 10, 0.4) //laser
+        spawn.mapRect(340, -2032.5, 20, 25); //laser nose
+        const hazard2 = level.hazard((simulation.isHorizontalFlipped ? -1775 - 150 : 1775), -2550, 150, 10, 0.4) //laser
+        spawn.mapRect(1920, -2557.5, 20, 25); //laser nose
+        const button = level.button(2100, -2600)
+        const buttonDoor = level.button(600, -550)
+        const door = level.door(312, -750, 25, 190, 185)
+
+        level.custom = () => {
+            if (!(m.cycle % 60)) { //so much work to catch blocks caught at the bottom of the vertical portals
+                let touching = Matter.Query.collides(map[removeIndex1], body)
+                if (touching.length) {
+                    Matter.Composite.remove(engine.world, touching[0].bodyB);
+                    for (let i = 0, len = body.length; i < len; i++) {
+                        if (body[i].id === touching[0].bodyB.id) {
+                            body.splice(i, 1);
+                            break
+                        }
+                    }
+                }
+                touching = Matter.Query.collides(map[removeIndex2], body)
+                if (touching.length) {
+                    Matter.Composite.remove(engine.world, touching[0].bodyB);
+                    for (let i = 0, len = body.length; i < len; i++) {
+                        if (body[i].id === touching[0].bodyB.id) {
+                            body.splice(i, 1);
+                            break
+                        }
+                    }
+                }
+            }
+
+            buttonDoor.query();
+            buttonDoor.draw();
+            if (buttonDoor.isUp) {
+                door.isClosing = true
+            } else {
+                door.isClosing = false
+            }
+            door.openClose();
+
+            portal[2].query()
+            portal[3].query()
+            portal2[2].query()
+            portal2[3].query()
+            portal3[2].query()
+            portal3[3].query()
+
+            if (button.isUp) {
+                hazard.isOn = false;
+                hazard2.isOn = false;
+            } else {
+                hazard.isOn = true;
+                hazard2.isOn = true;
+            }
+            button.query();
+            button.draw();
+
+            ctx.fillStyle = "#d4f4f4"
+            ctx.fillRect(-300, -1000, 650, 500)
+            level.exit.drawAndCheck();
+
+            level.enter.draw();
+        };
+        level.customTopLayer = () => {
+            door.draw();
+            hazard.opticalQuery();
+            hazard2.opticalQuery();
+            portal[0].draw();
+            portal[1].draw();
+            portal[2].draw();
+            portal[3].draw();
+            portal2[0].draw();
+            portal2[1].draw();
+            portal2[2].draw();
+            portal2[3].draw();
+            portal3[0].draw();
+            portal3[1].draw();
+            portal3[2].draw();
+            portal3[3].draw();
+        };
+        powerUps.spawnStartingPowerUps(1875, -3075);
+
+        const powerUpPos = shuffle([{ //no debris on this level but 2 random spawn instead
+            x: -150,
+            y: -1775
+        }, {
+            x: 2400,
+            y: -2650
+        }, {
+            x: -175,
+            y: -1375
+        }, {
+            x: 1325,
+            y: -150
+        }]);
+        powerUps.chooseRandomPowerUp(powerUpPos[0].x, powerUpPos[0].y);
+        powerUps.chooseRandomPowerUp(powerUpPos[1].x, powerUpPos[1].y);
+        //outer wall
+        spawn.mapRect(2500, -3700, 1200, 3800); //right map wall
+        spawn.mapRect(-1400, -3800, 1100, 3900); //left map wall
+        spawn.mapRect(-1400, -4800, 5100, 1200); //map ceiling
+        spawn.mapRect(-1400, 0, 5100, 1200); //floor
+        //lower entrance /exit
+        spawn.mapRect(300, -375, 50, 225);
+        spawn.bodyRect(312, -150, 25, 140);
+        spawn.mapRect(300, -10, 50, 50);
+        spawn.mapVertex(1555, 0, "625 0   75 0   200 -100   500 -100"); //entrance ramp
+        //upper entrance / exit
+        spawn.mapRect(-400, -1050, 750, 50);
+        spawn.mapRect(300, -1050, 50, 300);
+        // spawn.bodyRect(312, -750, 25, 190);
+        spawn.mapRect(300, -560, 50, 50);
+        spawn.bodyRect(750, -725, 125, 125);
+        spawn.mapRect(1150, -1050, 250, 575);
+        spawn.mapRect(1725, -550, 50, 200); //walls around portal 3
+        spawn.mapRect(1925, -550, 500, 200);
+        spawn.mapRect(1750, -390, 200, 40);
+        spawn.mapRect(-400, -550, 1800, 200);
+        spawn.mapRect(-200, -1700, 150, 25); //platform above exit room
+        spawn.mapRect(-200, -1325, 350, 25);
+        //portal 3 angled
+        spawn.mapRect(2425, -450, 100, 100);
+        //portal 1 bottom
+        spawn.mapRect(2290, -12, 375, 100);
+        spawn.mapRect(2350, -24, 375, 100);
+        spawn.mapRect(2410, -36, 375, 100);
+        //portal 1 top
+        spawn.mapRect(2290, -3012, 375, 50);
+        spawn.mapRect(2350, -3024, 375, 50);
+        spawn.mapRect(2410, -3036, 375, 50);
+        spawn.mapRect(1400, -3000, 1300, 50); //floor
+        spawn.mapRect(1750, -3050, 250, 75);
+        spawn.mapRect(1400, -3625, 50, 200);
+        spawn.mapRect(350, -3625, 50, 225);
+        spawn.mapRect(350, -3260, 50, 60);
+        spawn.mapRect(200, -3250, 1240, 50);
+        spawn.mapRect(1400, -3260, 50, 310);
+        spawn.bodyRect(1412, -3425, 25, 165);
+        spawn.mapRect(-150, -2925, 150, 25);
+        //portal 2
+        spawn.mapRect(-300, -2600, 300, 675); //left platform
+        spawn.mapRect(1400, -2600, 375, 675); //right platform
+        spawn.mapRect(1925, -2600, 775, 675); //far right platform
+        spawn.bodyRect(2130, -2660, 50, 50); //button's block
+        spawn.mapRect(150, -2100, 200, 175);
+        spawn.mapRect(1050, -2100, 200, 175);
+        //mobs
+        spawn.randomMob(1075, -3500, -0.3);
+        spawn.randomMob(2175, -700, -0.2);
+        spawn.randomMob(-75, -850, -0.1);
+        spawn.randomMob(550, -3400, 0);
+        spawn.randomMob(0, -1175, 0.5);
+        spawn.randomMob(-75, -1150, 0.5);
+        spawn.randomMob(1075, -625, 0.5);
+        spawn.randomMob(800, -3400, -0.3);
+        spawn.randomMob(1225, -3375, -0.2);
+        spawn.randomMob(1200, -1125, -0.1);
+        spawn.randomMob(2050, -950, 0.5);
+        if (simulation.difficulty > 40) {
+            spawn.randomMob(2300, -2775, -0.5);
+            spawn.randomMob(600, -925, -0.5);
+            spawn.randomMob(1550, -2750, -0.5);
+            spawn.randomMob(1350, -1150, -0.5);
+            spawn.randomMob(-75, -1475, 0);
+            spawn.randomGroup(600, -2600, 0);
+        }
+        if (simulation.difficulty > 1) {
+            if (Math.random() < 0.5) {
+                spawn.randomLevelBoss(700, -1550);
+            } else {
+                spawn.randomLevelBoss(675, -2775); //["shooterBoss", "launcherBoss", "laserTargetingBoss", "streamBoss", "shieldingBoss", "pulsarBoss", "grenadierBoss"]
+            }
+        }
+        powerUps.addResearchToLevel() //needs to run after mobs are spawned
+        spawn.secondaryBossChance(1925, -1250)
+
+        if (simulation.isHorizontalFlipped) { //flip the map horizontally
+            level.flipHorizontal(); //only flips map,body,mob,powerUp,cons,consBB, exit
+            // level.setPosToSpawn(0, -50); //-x  // no need since 0
+            button.min.x = -button.min.x - 126 // flip the button horizontally
+            button.max.x = -button.max.x + 126 // flip the button horizontally
+            buttonDoor.min.x = -buttonDoor.min.x - 126 // flip the button horizontally
+            buttonDoor.max.x = -buttonDoor.max.x + 126 // flip the button horizontally
+
+            //this makes the hazard draw, but not collide for reasons I don't understand
+            //so don't use it, instead just call the hazard differently based on this flip flag
+            // hazard.min.x = -hazard.min.x - hazard.width //-x-width
+            // hazard.max.x = -hazard.max.x - hazard.width //-x-width
+            // hazard2.min.x = -hazard2.min.x - hazard2.width //-x-width
+            // hazard2.max.x = -hazard2.max.x - hazard2.width //-x-width
+            portal = level.portal({
+                x: -2475,
+                y: -140
+            }, 2 * Math.PI, { //right
+                x: -2475,
+                y: -3140
+            }, 2 * Math.PI) //right
+
+            portal2 = level.portal({
+                x: -75,
+                y: -2150
+            }, -Math.PI / 2, { //up
+                x: -1325,
+                y: -2150
+            }, -Math.PI / 2) //up
+
+            portal3 = level.portal({
+                x: -1850,
+                y: -585
+            }, -Math.PI / 2, { //up
+                x: -2425,
+                y: -600
+            }, -1 * Math.PI / 3) //up left
+
+            // level.custom = () => { };
+            // level.customTopLayer = () => {};
+
+        } else {
+            portal = level.portal({
+                x: 2475,
+                y: -140
+            }, Math.PI, { //left
+                x: 2475,
+                y: -3140
+            }, Math.PI) //left
+            portal2 = level.portal({
+                x: 75,
+                y: -2150
+            }, -Math.PI / 2, { //up
+                x: 1325,
+                y: -2150
+            }, -Math.PI / 2) //up
+            portal3 = level.portal({
+                x: 1850,
+                y: -585
+            }, -Math.PI / 2, { //up
+                x: 2425,
+                y: -600
+            }, -2 * Math.PI / 3) //up left
+        }
+
+    },
+    testChamber2() {
+        level.setPosToSpawn(0, -50); //lower start
+        level.exit.y = level.enter.y - 550;
+        spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
+        level.exit.x = level.enter.x;
+        spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 20);
+        level.defaultZoom = 2200
+        simulation.zoomTransition(level.defaultZoom)
+        document.body.style.backgroundColor = "#d0d5d5";
+        color.map = "#444"
         spawn.mapRect(0, -1955, 175, 30);
         const removeIndex1 = map.length - 1 //so much work to catch blocks caught at the bottom of the vertical portals
         spawn.mapRect(1225, -1955, 175, 30);
@@ -3846,30 +4612,32 @@ const level = {
             drip1.draw();
             drip2.draw();
             drip3.draw();
-
             button1.query();
             button1.draw();
-
-            rotor.rotate();
-
             ctx.fillStyle = "hsl(175, 15%, 76%)"
-            ctx.fillRect(9300, 2200, 600, 400)
+            ctx.fillRect(9100, 2200, 800, 400)
+            ctx.fillStyle = "rgba(0,0,0,0.03)" //shadows
+            ctx.fillRect(6250, 2025, 700, 650)
+            ctx.fillRect(8000, 2025, 600, 575)
             level.exit.drawAndCheck();
-
             level.enter.draw();
         };
         level.customTopLayer = () => {
+            rotor.rotate();
+
             ctx.fillStyle = "#233"
             ctx.beginPath();
-            ctx.arc(balance1.pointA.x, balance1.pointA.y, 9, 0, 2 * Math.PI);
-            ctx.moveTo(balance2.pointA.x, balance2.pointA.y)
-            ctx.arc(balance2.pointA.x, balance2.pointA.y, 9, 0, 2 * Math.PI);
-            ctx.moveTo(balance3.pointA.x, balance3.pointA.y)
-            ctx.arc(balance3.pointA.x, balance3.pointA.y, 9, 0, 2 * Math.PI);
-            ctx.moveTo(balance4.pointA.x, balance4.pointA.y)
-            ctx.arc(balance4.pointA.x, balance4.pointA.y, 9, 0, 2 * Math.PI);
-            ctx.moveTo(balance5.pointA.x, balance5.pointA.y)
-            ctx.arc(balance5.pointA.x, balance5.pointA.y, 9, 0, 2 * Math.PI);
+            ctx.arc(balance1.center.x, balance1.center.y, 9, 0, 2 * Math.PI);
+            ctx.moveTo(balance2.center.x, balance2.center.y)
+            ctx.arc(balance2.center.x, balance2.center.y, 9, 0, 2 * Math.PI);
+            ctx.moveTo(balance3.center.x, balance3.center.y)
+            ctx.arc(balance3.center.x, balance3.center.y, 9, 0, 2 * Math.PI);
+            ctx.moveTo(balance4.center.x, balance4.center.y)
+            ctx.arc(balance4.center.x, balance4.center.y, 9, 0, 2 * Math.PI);
+            ctx.moveTo(balance5.center.x, balance5.center.y)
+            ctx.arc(balance5.center.x, balance5.center.y, 9, 0, 2 * Math.PI);
+            ctx.moveTo(rotor.center.x, rotor.center.y)
+            ctx.arc(rotor.center.x, rotor.center.y, 9, 0, 2 * Math.PI);
             ctx.fill();
             hazard.query();
             hazard.level(button1.isUp)
@@ -3883,6 +4651,7 @@ const level = {
         level.defaultZoom = 1800
         simulation.zoomTransition(level.defaultZoom)
         document.body.style.backgroundColor = "hsl(138, 3%, 74%)";
+        color.map = "#3d4240"
         powerUps.spawnStartingPowerUps(3475, 1775);
         spawn.debris(4575, 2550, 1600, 9); //16 debris per level
         spawn.debris(7000, 2550, 2000, 7); //16 debris per level
@@ -3895,7 +4664,7 @@ const level = {
         spawn.bodyRect(1450, -300, 150, 50);
 
         const xPos = shuffle([600, 1250, 2000]);
-        spawn.mapRect(xPos[0], -200, 400, 100);
+        spawn.mapRect(xPos[0], -200, 300, 100);
         spawn.mapRect(xPos[1], -250, 300, 300);
         spawn.mapRect(xPos[2], -150, 300, 200);
 
@@ -3970,19 +4739,20 @@ const level = {
         spawn.randomMob(3600, 1725, 0.9);
         spawn.randomMob(4100, 1225, 0.9);
         spawn.randomMob(2825, 400, 0.9);
-        if (simulation.difficulty > 1) spawn.randomLevelBoss(6000, 2300, ["spiderBoss", "launcherBoss", "laserTargetingBoss", "streamBoss", "historyBoss", "orbitalBoss", "grenadierBoss"]);
+        if (simulation.difficulty > 1) spawn.randomLevelBoss(6000, 2300, ["dragonFlyBoss", "beetleBoss", "spiderBoss", "launcherBoss", "laserTargetingBoss", "blinkBoss", "streamBoss", "historyBoss", "orbitalBoss", "grenadierBoss", "blockBoss", "revolutionBoss", "slashBoss"]);
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
         spawn.secondaryBossChance(7725, 2275)
 
         if (simulation.isHorizontalFlipped) { //flip the map horizontally
             level.flipHorizontal(); //only flips map,body,mob,powerUp,cons,consBB, exit
-            rotor = level.rotor(-5100, 2475, 0.001) //rotates other direction because flipped
-            balance1 = level.spinner(-300 - 25, -395, 25, 390, 0.001) //entrance
-            balance2 = level.spinner(-2605 - 390, 500, 390, 25, 0.001) //falling
-            balance3 = level.spinner(-2608 - 584, 1900, 584, 25, 0.001) //falling
-            balance4 = level.spinner(-9300 - 25, 2205, 25, 380, 0.001) //exit
-            balance5 = level.spinner(-2605 - 390, 1100, 390, 25, 0.001) //falling
-
+            // rotor(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0, rotationForce = 0.0005) {
+            // rotor = level.rotor(-5100, 2475, 0.001) //rotates other direction because flipped
+            rotor = level.rotor(-5600, 2390, 850, 50, 0.001, 0, 0.01, 0, 0.001) //balance(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0, rotationForce = 0.0005) {
+            balance1 = level.rotor(-300 - 25, -395, 25, 390, 0.001) //entrance
+            balance2 = level.rotor(-2605 - 390, 500, 390, 25, 0.001) //falling
+            balance3 = level.rotor(-2608 - 584, 1900, 584, 25, 0.001) //falling
+            balance4 = level.rotor(-9300 - 25, 2205, 25, 380, 0.001) //exit
+            balance5 = level.rotor(-2605 - 390, 1100, 390, 25, 0.001) //falling
             // boost1.boostBounds.min.x = -boost1.boostBounds.min.x - 100
             // boost1.boostBounds.max.x = -boost1.boostBounds.max.x + 100
             // level.setPosToSpawn(300, -700); //-x  // no need since 0
@@ -4001,19 +4771,23 @@ const level = {
                 rotor.rotate();
 
                 ctx.fillStyle = "hsl(175, 15%, 76%)"
-                ctx.fillRect(-9300 - 600, 2200, 600, 400)
+                ctx.fillRect(-9900, 2200, 800, 400)
+                ctx.fillStyle = "rgba(0,0,0,0.03)" //shadows
+                ctx.fillRect(-6950, 2025, 700, 650)
+                ctx.fillRect(-8600, 2025, 600, 575)
                 level.exit.drawAndCheck();
 
                 level.enter.draw();
             };
             // level.customTopLayer = () => {};
         } else {
-            rotor = level.rotor(5100, 2475, -0.001)
-            balance1 = level.spinner(300, -395, 25, 390, 0.001) //entrance
-            balance2 = level.spinner(2605, 500, 390, 25, 0.001) //falling
-            balance3 = level.spinner(2608, 1900, 584, 25, 0.001) //falling
-            balance4 = level.spinner(9300, 2205, 25, 380, 0.001) //exit
-            balance5 = level.spinner(2605, 1100, 390, 25, 0.001) //falling
+            // rotor = level.rotor(5100, 2475, -0.001)
+            rotor = level.rotor(4700, 2390, 850, 50, 0.001, 0, 0.01, 0, -0.001) //balance(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0, rotationForce = 0.0005) {
+            balance1 = level.rotor(300, -395, 25, 390, 0.001) //entrance
+            balance2 = level.rotor(2605, 500, 390, 25, 0.001) //falling
+            balance3 = level.rotor(2608, 1900, 584, 25, 0.001) //falling
+            balance4 = level.rotor(9300, 2205, 25, 380, 0.001) //exit
+            balance5 = level.rotor(2605, 1100, 390, 25, 0.001) //falling
         }
 
     },
@@ -4523,7 +5297,7 @@ const level = {
         spawn.randomMob(3975, -3900, 0.5);
         spawn.randomMob(1725, 125, 0.5);
         if (simulation.difficulty > 1) {
-            if (Math.random() < 0.33) {
+            if (Math.random() < 0.5) {
                 spawn.randomLevelBoss(4250, -250);
                 spawn.debris(-250, 50, 1650, 2); //16 debris per level
                 spawn.debris(2475, 0, 750, 2); //16 debris per level
@@ -4609,19 +5383,15 @@ const level = {
     skyscrapers() {
         const boost1 = level.boost(475, 0, 1300)
         const boost2 = level.boost(4450, 0, 1300);
-
         level.custom = () => {
             boost1.query();
             boost2.query();
-
             ctx.fillStyle = "#d4f4f4"
             ctx.fillRect(1350, -2100, 400, 250)
             ctx.fillStyle = "#d4d4d7"
             ctx.fillRect(3350, -1300, 50, 1325)
             ctx.fillRect(1300, -1800, 750, 1800)
-
             level.exit.drawAndCheck();
-
             level.enter.draw();
         };
         level.customTopLayer = () => {
@@ -4635,20 +5405,16 @@ const level = {
             ctx.fillStyle = "rgba(0,0,0,0.15)"
             ctx.fillRect(-250, -300, 450, 300)
         };
-
         level.setPosToSpawn(-50, -60); //normal spawn
         spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
         level.exit.x = 1500;
         level.exit.y = -1875;
-
         level.defaultZoom = 2000
         simulation.zoomTransition(level.defaultZoom)
         powerUps.spawnStartingPowerUps(1475, -1175);
         spawn.debris(750, -2200, 3700, 16); //16 debris per level
         document.body.style.backgroundColor = "#dcdcde";
-        // simulation.draw.mapFill = "#444"
-        // simulation.draw.bodyFill = "rgba(140,140,140,0.85)"
-        // simulation.draw.bodyStroke = "#222"
+
         spawn.mapRect(-300, 0, 5100, 300); //***********ground
         spawn.mapRect(-300, -350, 50, 400); //far left starting left wall
         spawn.mapRect(-300, -10, 500, 50); //far left starting ground
@@ -4713,13 +5479,12 @@ const level = {
         spawn.randomMob(-100, -1700, -0.2);
         spawn.randomGroup(3700, -1500, 0.4);
         spawn.randomGroup(1700, -900, 0.4);
-        if (simulation.difficulty > 1) spawn.randomLevelBoss(2600, -2300);
+        if (simulation.difficulty > 1) spawn.randomLevelBoss(2800 + 200 * Math.random(), -2200 + 200 * Math.random());
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
-        spawn.secondaryBossChance(3075, -2050)
+        spawn.secondaryBossChance(4000, -1825)
 
         if (simulation.isHorizontalFlipped) { //flip the map horizontally
             level.flipHorizontal(); //only flips map,body,mob,powerUp,cons,consBB, exit
-
             boost1.boostBounds.min.x = -boost1.boostBounds.min.x - 100
             boost1.boostBounds.max.x = -boost1.boostBounds.max.x + 100
             boost2.boostBounds.min.x = -boost2.boostBounds.min.x - 100
@@ -5107,13 +5872,13 @@ const level = {
         spawn.mapRect(-1900, -600, 1775, 100);
         spawn.mapRect(-1900, -550, 100, 1250);
         //house
-        spawn.mapRect(-175, -550, 50, 400);
-        spawn.mapRect(-175, -10, 350, 50);
+        spawn.mapRect(-225, -550, 100, 400);
+        spawn.mapRect(-225, -10, 400, 50);
         spawn.mapRect(-25, -20, 100, 50);
 
         //exit house
         spawn.mapRect(300, -10, 350, 50);
-        spawn.mapRect(-150, -300, 800, 50);
+        spawn.mapRect(-150, -350, 800, 100);
         spawn.mapRect(600, -275, 50, 75);
         spawn.mapRect(425, -20, 100, 25);
         // spawn.mapRect(-1900, 600, 2700, 100);
@@ -5214,10 +5979,10 @@ const level = {
             Composite.add(engine.world, cons[cons.length - 1]);
         }
         //blocks
-        spawn.bodyRect(-165, -150, 30, 35, 1);
-        spawn.bodyRect(-165, -115, 30, 35, 1);
-        spawn.bodyRect(-165, -80, 30, 35, 1);
-        spawn.bodyRect(-165, -45, 30, 35, 1);
+        spawn.bodyRect(-212, -150, 30, 35, 1);
+        spawn.bodyRect(-212, -115, 30, 35, 1);
+        spawn.bodyRect(-212, -80, 30, 35, 1);
+        spawn.bodyRect(-212, -45, 30, 35, 1);
 
         spawn.bodyRect(-750, 400, 150, 150, 0.5);
         spawn.bodyRect(-400, 1175, 100, 250, 1); //block to get to top path on bottom level
@@ -5254,10 +6019,10 @@ const level = {
         spawn.randomSmallMob(-900, 825);
 
         if (simulation.difficulty > 1) {
-            if (Math.random() < 0.70) {
+            if (Math.random() < 0.80) {
                 spawn.randomLevelBoss(-800, -1300)
             } else {
-                spawn.snakeBoss(-1000 + Math.random() * 2500, -1300); //boss snake with head
+                spawn.dragonFlyBoss(-1000 + Math.random() * 2500, -1300); //boss snake with head
             }
         }
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
@@ -5540,6 +6305,8 @@ const level = {
 
     },
     stronghold() { // player made level  by    Francois 👑 from discord
+        simulation.makeTextLog(`<strong>stronghold</strong> by <span class='color-var'>Francois</span>`);
+
         const boost1 = level.boost(1470, -250, 1080)
         const boost2 = level.boost(-370, 0, 800)
         const boost3 = level.boost(4865, 0, 1800)
@@ -5708,6 +6475,7 @@ const level = {
         powerUps.addResearchToLevel() //needs to run after mobs are spawned
     },
     basement() { // player made level  by    Francois 👑 from discord
+        simulation.makeTextLog(`<strong>basement</strong> by <span class='color-var'>Francois</span>`);
         let button, door, buttonDoor, buttonPlateformEnd, doorPlateform
         let isLevelReversed = Math.random();
         if (isLevelReversed < 0.7) {
@@ -5934,7 +6702,7 @@ const level = {
                     spawn.tetherBoss(2300, -1300, { x: 2300, y: -1750 })
                     if (simulation.difficulty > 4) spawn.nodeGroup(2350, -1300, "spawns", 8, 20, 105);
                 } else {
-                    spawn.randomLevelBoss(2300, -1400, ["shooterBoss", "launcherBoss", "laserTargetingBoss", "spiderBoss", "laserBoss", "snakeBoss", "pulsarBoss"]);
+                    spawn.randomLevelBoss(2300, -1400, ["shooterBoss", "launcherBoss", "laserTargetingBoss", "spiderBoss", "laserBoss", "dragonFlyBoss", "pulsarBoss"]);
                 }
             }
         }
@@ -5996,320 +6764,322 @@ const level = {
         if (simulation.difficulty > 1) spawn.nodeGroup(2330, 1850, "spawns", 8, 20, 105);
         powerUps.chooseRandomPowerUp(3100, 1630);
     },
-    detours() { //by Francois from discord
-        level.setPosToSpawn(0, 0); //lower start
-        level.exit.y = 150;
-        spawn.mapRect(level.enter.x, 45, 100, 20);
-        level.exit.x = 10625;
-        spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 20);
-        level.defaultZoom = 1400;
-        simulation.zoomTransition(level.defaultZoom)
-        document.body.style.backgroundColor = "#d5d5d5";
-        const BGColor = "rgba(0,0,0,0.1)";
-        // level.fill.push({
-        //     x: -150,
-        //     y: -250,
-        //     width: 625,
-        //     height: 325,
-        //     color: BGColor
-        // });
-        // level.fill.push({
-        //     x: 475,
-        //     y: -520,
-        //     width: 5375,
-        //     height: 875,
-        //     color: BGColor
-        // });
-        // level.fill.push({
-        //     x: 5850,
-        //     y: -1275,
-        //     width: 2800,
-        //     height: 2475,
-        //     color: BGColor
-        // });
-        // level.fill.push({
-        //     x: 8650,
-        //     y: -500,
-        //     width: 1600,
-        //     height: 750,
-        //     color: BGColor
-        // });
-        // level.fill.push({
-        //     x: 10250,
-        //     y: -700,
-        //     width: 900,
-        //     height: 950,
-        //     color: BGColor
-        // });
-        const balance = level.spinner(5500, -412.5, 25, 660) //entrance
-        const rotor = level.rotor(7000, 580, -0.001);
-        const doorSortieSalle = level.door(8590, -520, 20, 800, 750)
-        // let buttonSortieSalle
-        // let portalEnBas
-        let portalEnHaut
-        // let door3isClosing = false;
+    // detours() { //by Francois from discord
+    //     simulation.makeTextLog(`<strong>detours</strong> by <span class='color-var'>Francois</span>`);
+    //     level.setPosToSpawn(0, 0); //lower start
+    //     level.exit.y = 150;
+    //     spawn.mapRect(level.enter.x, 45, 100, 20);
+    //     level.exit.x = 10625;
+    //     spawn.mapRect(level.exit.x, level.exit.y + 20, 100, 20);
+    //     level.defaultZoom = 1400;
+    //     simulation.zoomTransition(level.defaultZoom)
+    //     document.body.style.backgroundColor = "#d5d5d5";
+    //     const BGColor = "rgba(0,0,0,0.1)";
+    //     // level.fill.push({
+    //     //     x: -150,
+    //     //     y: -250,
+    //     //     width: 625,
+    //     //     height: 325,
+    //     //     color: BGColor
+    //     // });
+    //     // level.fill.push({
+    //     //     x: 475,
+    //     //     y: -520,
+    //     //     width: 5375,
+    //     //     height: 875,
+    //     //     color: BGColor
+    //     // });
+    //     // level.fill.push({
+    //     //     x: 5850,
+    //     //     y: -1275,
+    //     //     width: 2800,
+    //     //     height: 2475,
+    //     //     color: BGColor
+    //     // });
+    //     // level.fill.push({
+    //     //     x: 8650,
+    //     //     y: -500,
+    //     //     width: 1600,
+    //     //     height: 750,
+    //     //     color: BGColor
+    //     // });
+    //     // level.fill.push({
+    //     //     x: 10250,
+    //     //     y: -700,
+    //     //     width: 900,
+    //     //     height: 950,
+    //     //     color: BGColor
+    //     // });
+    //     const balance = level.spinner(5500, -412.5, 25, 660) //entrance
+    //     const rotor = level.rotor(7000, 580, -0.001);
+    //     const doorSortieSalle = level.door(8590, -520, 20, 800, 750)
+    //     // let buttonSortieSalle
+    //     // let portalEnBas
+    //     let portalEnHaut
+    //     // let door3isClosing = false;
 
-        function drawOnTheMapMapRect(x, y, dx, dy) {
-            spawn.mapRect(x, y, dx, dy);
-            len = map.length - 1
-            map[len].collisionFilter.category = cat.map;
-            map[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
-            Matter.Body.setStatic(map[len], true); //make static
-            Composite.add(engine.world, map[len]); //add to world
-            simulation.draw.setPaths() //update map graphics
-        }
+    //     function drawOnTheMapMapRect(x, y, dx, dy) {
+    //         spawn.mapRect(x, y, dx, dy);
+    //         len = map.length - 1
+    //         map[len].collisionFilter.category = cat.map;
+    //         map[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+    //         Matter.Body.setStatic(map[len], true); //make static
+    //         Composite.add(engine.world, map[len]); //add to world
+    //         simulation.draw.setPaths() //update map graphics
+    //     }
 
-        function drawOnTheMapBodyRect(x, y, dx, dy) {
-            spawn.bodyRect(x, y, dx, dy);
-            len = body.length - 1
-            body[len].collisionFilter.category = cat.body;
-            body[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.mob | cat.mobBullet
-            Composite.add(engine.world, body[len]); //add to world
-            body[len].classType = "body"
-        }
+    //     function drawOnTheMapBodyRect(x, y, dx, dy) {
+    //         spawn.bodyRect(x, y, dx, dy);
+    //         len = body.length - 1
+    //         body[len].collisionFilter.category = cat.body;
+    //         body[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.mob | cat.mobBullet
+    //         Composite.add(engine.world, body[len]); //add to world
+    //         body[len].classType = "body"
+    //     }
 
-        function spawnCouloirEnHaut() {
-            // level.fill.push({
-            //     x: 2575,
-            //     y: -1150,
-            //     width: 2550,
-            //     height: 630,
-            //     color: BGColor
-            // });
-            // level.fill.push({
-            //     x: 1900,
-            //     y: -2300,
-            //     width: 1650,
-            //     height: 1150,
-            //     color: BGColor
-            // });
-            // level.fill.push({
-            //     x: 3550,
-            //     y: -1625,
-            //     width: 1650,
-            //     height: 475,
-            //     color: BGColor
-            // });
-            // level.fill.push({
-            //     x: 1800,
-            //     y: -1120,
-            //     width: 775,
-            //     height: 600,
-            //     color: BGColor
-            // });
-            drawOnTheMapMapRect(3800, -270, 75, 75);
-            drawOnTheMapMapRect(3900, -895, 500, 75);
-            drawOnTheMapMapRect(3900, -1195, 75, 375);
-            drawOnTheMapMapRect(3525, -1195, 450, 75);
-            drawOnTheMapMapRect(3525, -1995, 50, 1575);
-            drawOnTheMapMapRect(3325, -1995, 50, 1575);
-            drawOnTheMapMapRect(3525, -1670, 1675, 75);
-            drawOnTheMapMapRect(5100, -1670, 100, 1250);
-            drawOnTheMapMapRect(1800, -1195, 1575, 75);
-            drawOnTheMapMapRect(1800, -1520, 375, 400);
-            drawOnTheMapMapRect(1800, -2370, 100, 1250);
-            drawOnTheMapMapRect(2375, -1845, 375, 250);
-            drawOnTheMapMapRect(2700, -1745, 650, 75);
-            drawOnTheMapMapRect(1800, -2370, 1775, 100);
-            drawOnTheMapMapRect(3525, -2370, 50, 775);
-            drawOnTheMapMapRect(4650, -1220, 550, 75);
-            drawOnTheMapBodyRect(3225, -1845, 100, 100);
-            drawOnTheMapBodyRect(3575, 1255, 125, 25);
-            drawOnTheMapBodyRect(2450, 2255, 25, 25);
-            drawOnTheMapBodyRect(3975, -945, 175, 50);
-            drawOnTheMapBodyRect(4825, -1295, 50, 75);
-            drawOnTheMapBodyRect(4850, -720, 250, 200);
-            drawOnTheMapBodyRect(4050, -970, 25, 25);
-            drawOnTheMapBodyRect(3075, -1245, 50, 50);
-            portalEnHaut = level.portal({
-                x: 3650,
-                y: -1470
-            }, Math.PI / 2, {
-                x: 3250,
-                y: -1473
-            }, Math.PI / 2)
+    //     function spawnCouloirEnHaut() {
+    //         // level.fill.push({
+    //         //     x: 2575,
+    //         //     y: -1150,
+    //         //     width: 2550,
+    //         //     height: 630,
+    //         //     color: BGColor
+    //         // });
+    //         // level.fill.push({
+    //         //     x: 1900,
+    //         //     y: -2300,
+    //         //     width: 1650,
+    //         //     height: 1150,
+    //         //     color: BGColor
+    //         // });
+    //         // level.fill.push({
+    //         //     x: 3550,
+    //         //     y: -1625,
+    //         //     width: 1650,
+    //         //     height: 475,
+    //         //     color: BGColor
+    //         // });
+    //         // level.fill.push({
+    //         //     x: 1800,
+    //         //     y: -1120,
+    //         //     width: 775,
+    //         //     height: 600,
+    //         //     color: BGColor
+    //         // });
+    //         drawOnTheMapMapRect(3800, -270, 75, 75);
+    //         drawOnTheMapMapRect(3900, -895, 500, 75);
+    //         drawOnTheMapMapRect(3900, -1195, 75, 375);
+    //         drawOnTheMapMapRect(3525, -1195, 450, 75);
+    //         drawOnTheMapMapRect(3525, -1995, 50, 1575);
+    //         drawOnTheMapMapRect(3325, -1995, 50, 1575);
+    //         drawOnTheMapMapRect(3525, -1670, 1675, 75);
+    //         drawOnTheMapMapRect(5100, -1670, 100, 1250);
+    //         drawOnTheMapMapRect(1800, -1195, 1575, 75);
+    //         drawOnTheMapMapRect(1800, -1520, 375, 400);
+    //         drawOnTheMapMapRect(1800, -2370, 100, 1250);
+    //         drawOnTheMapMapRect(2375, -1845, 375, 250);
+    //         drawOnTheMapMapRect(2700, -1745, 650, 75);
+    //         drawOnTheMapMapRect(1800, -2370, 1775, 100);
+    //         drawOnTheMapMapRect(3525, -2370, 50, 775);
+    //         drawOnTheMapMapRect(4650, -1220, 550, 75);
+    //         drawOnTheMapBodyRect(3225, -1845, 100, 100);
+    //         drawOnTheMapBodyRect(3575, 1255, 125, 25);
+    //         drawOnTheMapBodyRect(2450, 2255, 25, 25);
+    //         drawOnTheMapBodyRect(3975, -945, 175, 50);
+    //         drawOnTheMapBodyRect(4825, -1295, 50, 75);
+    //         drawOnTheMapBodyRect(4850, -720, 250, 200);
+    //         drawOnTheMapBodyRect(4050, -970, 25, 25);
+    //         drawOnTheMapBodyRect(3075, -1245, 50, 50);
+    //         portalEnHaut = level.portal({
+    //             x: 3650,
+    //             y: -1470
+    //         }, Math.PI / 2, {
+    //             x: 3250,
+    //             y: -1473
+    //         }, Math.PI / 2)
 
-            spawn.randomSmallMob(2500, -2070 + Math.random(), 1);
-            spawn.randomSmallMob(5000, -1370, 1);
-            spawn.randomMob(5000, -645, 0.9);
-            spawn.randomMob(4050, -970, 0.9);
-            spawn.randomSmallMob(2800, -1620, 0.7);
-            spawn.randomMob(2400, -1370, 0.5);
-            spawn.randomMob(3725, -1320, 0.3);
-            spawn.randomGroup(2115, -2020, 0.1)
+    //         spawn.randomSmallMob(2500, -2070 + Math.random(), 1);
+    //         spawn.randomSmallMob(5000, -1370, 1);
+    //         spawn.randomMob(5000, -645, 0.9);
+    //         spawn.randomMob(4050, -970, 0.9);
+    //         spawn.randomSmallMob(2800, -1620, 0.7);
+    //         spawn.randomMob(2400, -1370, 0.5);
+    //         spawn.randomMob(3725, -1320, 0.3);
+    //         spawn.randomGroup(2115, -2020, 0.1)
 
-            powerUps.spawn(5000, -1275, "heal");
+    //         powerUps.spawn(5000, -1275, "heal");
 
-            levelCustom2();
-        }
-        //////////////////////////////////////////
-        level.custom = () => {
-            level.exit.drawAndCheck();
-            rotor.rotate();
-            // rotor2.rotate()
+    //         levelCustom2();
+    //     }
+    //     //////////////////////////////////////////
+    //     level.custom = () => {
+    //         level.exit.drawAndCheck();
+    //         rotor.rotate();
+    //         // rotor2.rotate()
 
-            level.enter.draw();
-        };
-        level.customTopLayer = () => {
-            doorSortieSalle.draw();
-            ctx.fillStyle = "#233"
-            ctx.beginPath();
-            ctx.arc(balance.pointA.x, balance.pointA.y, 9, 0, 2 * Math.PI);
-            ctx.fill();
-        };
-        ////////////////////////////////////////
-        function levelCustom2() {
-            level.custom = () => {
-                portalEnHaut[2].query();
-                portalEnHaut[3].query();
-                rotor.rotate();
-                doorSortieSalle.openClose();
-                level.exit.drawAndCheck();
+    //         level.enter.draw();
+    //     };
+    //     level.customTopLayer = () => {
+    //         doorSortieSalle.draw();
+    //         ctx.fillStyle = "#233"
+    //         ctx.beginPath();
+    //         ctx.arc(balance.pointA.x, balance.pointA.y, 9, 0, 2 * Math.PI);
+    //         ctx.fill();
+    //     };
+    //     ////////////////////////////////////////
+    //     function levelCustom2() {
+    //         level.custom = () => {
+    //             portalEnHaut[2].query();
+    //             portalEnHaut[3].query();
+    //             rotor.rotate();
+    //             doorSortieSalle.openClose();
+    //             level.exit.drawAndCheck();
 
-                level.enter.draw();
-            };
-            // //////////////////////////////////////
-            level.customTopLayer = () => {
-                doorSortieSalle.draw();
-                portalEnHaut[0].draw();
-                portalEnHaut[1].draw();
-                portalEnHaut[2].draw();
-                portalEnHaut[3].draw();
-                ctx.fillStyle = "#233"
-                ctx.beginPath();
-                ctx.arc(balance.pointA.x, balance.pointA.y, 9, 0, 2 * Math.PI);
-                ctx.fill();
+    //             level.enter.draw();
+    //         };
+    //         // //////////////////////////////////////
+    //         level.customTopLayer = () => {
+    //             doorSortieSalle.draw();
+    //             portalEnHaut[0].draw();
+    //             portalEnHaut[1].draw();
+    //             portalEnHaut[2].draw();
+    //             portalEnHaut[3].draw();
+    //             ctx.fillStyle = "#233"
+    //             ctx.beginPath();
+    //             ctx.arc(balance.pointA.x, balance.pointA.y, 9, 0, 2 * Math.PI);
+    //             ctx.fill();
 
-            };
-        }
-        //spawn box
-        spawn.mapRect(-200, -295, 75, 425);
-        spawn.mapRect(-200, 55, 700, 75);
-        spawn.mapRect(-200, -295, 700, 75);
-        spawn.bodyRect(470, -220, 25, 275); //porte spawn box
-        //couloir
-        spawn.mapRect(450, -520, 50, 300); //muret gauche haut
-        spawn.mapRect(450, 55, 50, 300); //muret gauche bas
-        spawn.mapRect(1700, -520, 50, 325); //muret 2 haut
-        spawn.mapRect(1700, 55, 50, 300); //muret 2 bas
-        spawn.mapRect(4375, 55, 50, 300);
-        spawn.mapRect(4575, 55, 50, 300);
-        spawn.bodyRect(4625, 155, 75, 100);
-        spawn.bodyRect(4725, 230, 50, 25);
-        if (Math.random() > 0.5) {
-            powerUps.chooseRandomPowerUp(4500, 200);
-        } else {
-            powerUps.chooseRandomPowerUp(8350, -630);
-        }
-        //blocs
-        spawn.bodyRect(7475, 1055, 50, 75);
-        spawn.bodyRect(7775, 1105, 25, 25);
-        spawn.bodyRect(6925, 1105, 125, 25);
-        spawn.bodyRect(6375, 380, 50, 50);
-        spawn.bodyRect(6425, -220, 125, 150);
-        spawn.bodyRect(6475, -245, 125, 25);
-        spawn.bodyRect(7675, -245, 100, 50);
-        spawn.bodyRect(7075, -520, 50, 100);
-        spawn.bodyRect(8400, -595, 100, 75);
-        spawn.bodyRect(1700, 5, 50, 50);
-        spawn.bodyRect(1700, -45, 50, 50);
-        spawn.bodyRect(1700, -95, 50, 50);
-        spawn.bodyRect(1700, -145, 50, 50);
-        spawn.bodyRect(1700, -195, 50, 50);
-        spawn.mapRect(450, -520, 1600, 100); //plafond 1
-        spawn.mapRect(450, 255, 1600, 100); //sol 1
-        spawn.mapRect(2250, -45, 1450, 75); //entresol
-        spawn.mapRect(3900, -520, 2000, 100); //plafond 2
-        spawn.mapRect(3900, 255, 2000, 100); //sol 2
-        //grande salle
-        spawn.bodyRect(5900, 830, 325, 300); //bloc en bas à gauche
-        spawn.mapRect(5775, -1295, 2900, 100);
-        spawn.mapRect(5775, 1130, 2900, 100); //plancher + sol grande salle
-        spawn.mapRect(5925, -70, 650, 50); //plateforme middle entrée
-        spawn.mapRect(7575, -520, 1100, 100); //sol salle en haut à droite
-        spawn.mapRect(6800, -420, 450, 50); //petite plateforme transition vers salle en haut
-        spawn.mapRect(7750, -1295, 75, 575); //mur gauche salle en haut à droite
-        spawn.mapRect(6100, 430, 375, 50); //plateforme en bas, gauche rotor
-        spawn.mapRect(7450, -195, 1225, 75); //longue plateforme
-        //murs grande salle
-        spawn.mapRect(5775, -1295, 125, 875);
-        spawn.mapRect(5775, 255, 125, 975);
-        spawn.mapRect(8550, -1295, 125, 875);
-        spawn.mapRect(8550, 180, 125, 1050);
-        //couloir 2
-        spawn.mapRect(8875, -520, 1425, 325);
-        spawn.mapRect(8550, -520, 1750, 100);
-        spawn.mapRect(8550, 180, 2625, 100);
-        spawn.mapRect(10175, -745, 125, 325);
-        spawn.mapRect(10175, -745, 1000, 125);
-        spawn.mapRect(11050, -745, 125, 1025);
-        spawn.mapRect(8875, 80, 1425, 200);
-        //MOBS
-        spawn.randomSmallMob(900, -70, 1);
-        spawn.randomMob(4300, 95, 1);
-        spawn.randomSmallMob(6250, 630, 1);
-        spawn.randomMob(6255, -835, 0.9);
-        spawn.randomMob(8200, -900, 0.7);
-        spawn.randomMob(5700, -270, 0.7);
-        spawn.randomMob(8275, -320, 0.7);
-        spawn.randomMob(2700, -270, 0.7);
-        spawn.randomMob(7575, 950, 0.5);
-        spawn.randomMob(7000, -695, 0.4);
-        spawn.randomMob(1850, -345, 0.3);
-        spawn.randomMob(3600, -270, 0.3);
-        spawn.randomMob(1500, -270, 0.2);
-        spawn.randomMob(1250, 55, 0.2);
-        spawn.randomMob(8800, -45, 0.2);
-        spawn.randomGroup(8025, -845, 0.2);
+    //         };
+    //     }
+    //     //spawn box
+    //     spawn.mapRect(-200, -295, 75, 425);
+    //     spawn.mapRect(-200, 55, 700, 75);
+    //     spawn.mapRect(-200, -295, 700, 75);
+    //     spawn.bodyRect(470, -220, 25, 275); //porte spawn box
+    //     //couloir
+    //     spawn.mapRect(450, -520, 50, 300); //muret gauche haut
+    //     spawn.mapRect(450, 55, 50, 300); //muret gauche bas
+    //     spawn.mapRect(1700, -520, 50, 325); //muret 2 haut
+    //     spawn.mapRect(1700, 55, 50, 300); //muret 2 bas
+    //     spawn.mapRect(4375, 55, 50, 300);
+    //     spawn.mapRect(4575, 55, 50, 300);
+    //     spawn.bodyRect(4625, 155, 75, 100);
+    //     spawn.bodyRect(4725, 230, 50, 25);
+    //     if (Math.random() > 0.5) {
+    //         powerUps.chooseRandomPowerUp(4500, 200);
+    //     } else {
+    //         powerUps.chooseRandomPowerUp(8350, -630);
+    //     }
+    //     //blocs
+    //     spawn.bodyRect(7475, 1055, 50, 75);
+    //     spawn.bodyRect(7775, 1105, 25, 25);
+    //     spawn.bodyRect(6925, 1105, 125, 25);
+    //     spawn.bodyRect(6375, 380, 50, 50);
+    //     spawn.bodyRect(6425, -220, 125, 150);
+    //     spawn.bodyRect(6475, -245, 125, 25);
+    //     spawn.bodyRect(7675, -245, 100, 50);
+    //     spawn.bodyRect(7075, -520, 50, 100);
+    //     spawn.bodyRect(8400, -595, 100, 75);
+    //     spawn.bodyRect(1700, 5, 50, 50);
+    //     spawn.bodyRect(1700, -45, 50, 50);
+    //     spawn.bodyRect(1700, -95, 50, 50);
+    //     spawn.bodyRect(1700, -145, 50, 50);
+    //     spawn.bodyRect(1700, -195, 50, 50);
+    //     spawn.mapRect(450, -520, 1600, 100); //plafond 1
+    //     spawn.mapRect(450, 255, 1600, 100); //sol 1
+    //     spawn.mapRect(2250, -45, 1450, 75); //entresol
+    //     spawn.mapRect(3900, -520, 2000, 100); //plafond 2
+    //     spawn.mapRect(3900, 255, 2000, 100); //sol 2
+    //     //grande salle
+    //     spawn.bodyRect(5900, 830, 325, 300); //bloc en bas à gauche
+    //     spawn.mapRect(5775, -1295, 2900, 100);
+    //     spawn.mapRect(5775, 1130, 2900, 100); //plancher + sol grande salle
+    //     spawn.mapRect(5925, -70, 650, 50); //plateforme middle entrée
+    //     spawn.mapRect(7575, -520, 1100, 100); //sol salle en haut à droite
+    //     spawn.mapRect(6800, -420, 450, 50); //petite plateforme transition vers salle en haut
+    //     spawn.mapRect(7750, -1295, 75, 575); //mur gauche salle en haut à droite
+    //     spawn.mapRect(6100, 430, 375, 50); //plateforme en bas, gauche rotor
+    //     spawn.mapRect(7450, -195, 1225, 75); //longue plateforme
+    //     //murs grande salle
+    //     spawn.mapRect(5775, -1295, 125, 875);
+    //     spawn.mapRect(5775, 255, 125, 975);
+    //     spawn.mapRect(8550, -1295, 125, 875);
+    //     spawn.mapRect(8550, 180, 125, 1050);
+    //     //couloir 2
+    //     spawn.mapRect(8875, -520, 1425, 325);
+    //     spawn.mapRect(8550, -520, 1750, 100);
+    //     spawn.mapRect(8550, 180, 2625, 100);
+    //     spawn.mapRect(10175, -745, 125, 325);
+    //     spawn.mapRect(10175, -745, 1000, 125);
+    //     spawn.mapRect(11050, -745, 125, 1025);
+    //     spawn.mapRect(8875, 80, 1425, 200);
+    //     //MOBS
+    //     spawn.randomSmallMob(900, -70, 1);
+    //     spawn.randomMob(4300, 95, 1);
+    //     spawn.randomSmallMob(6250, 630, 1);
+    //     spawn.randomMob(6255, -835, 0.9);
+    //     spawn.randomMob(8200, -900, 0.7);
+    //     spawn.randomMob(5700, -270, 0.7);
+    //     spawn.randomMob(8275, -320, 0.7);
+    //     spawn.randomMob(2700, -270, 0.7);
+    //     spawn.randomMob(7575, 950, 0.5);
+    //     spawn.randomMob(7000, -695, 0.4);
+    //     spawn.randomMob(1850, -345, 0.3);
+    //     spawn.randomMob(3600, -270, 0.3);
+    //     spawn.randomMob(1500, -270, 0.2);
+    //     spawn.randomMob(1250, 55, 0.2);
+    //     spawn.randomMob(8800, -45, 0.2);
+    //     spawn.randomGroup(8025, -845, 0.2);
 
-        if (simulation.difficulty > 2) {
-            // if (Math.random() < 0.2) {
-            //     // tether ball
-            //     spawn.tetherBoss(8000, 630, { x: 8550, y: 680 })
-            //     let me = mob[mob.length - 1];
-            //     me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
-            //         this.removeCons(); //remove constraint
-            //         spawnCouloirEnHaut()
-            //         doorSortieSalle.isClosing = false;
-            //     };
-            //     if (simulation.difficulty > 4) spawn.nodeGroup(8000, 630, "spawns", 8, 20, 105);
-            // } else {
-            spawn.randomLevelBoss(8000, 630, ["shooterBoss", "launcherBoss", "laserTargetingBoss", "spiderBoss", "laserBoss", "bomberBoss", "orbitalBoss", "pulsarBoss"]);
-            spawn.secondaryBossChance(8000, 630)
-            //find level boss index
-            let me
-            for (let i = 0, len = mob.length; i < len; i++) {
-                if (mob[i].isBoss) me = mob[i]
-            }
-            if (me) {
-                me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
-                    spawnCouloirEnHaut()
-                    doorSortieSalle.isClosing = false;
-                };
-            } else {
-                spawnCouloirEnHaut()
-                doorSortieSalle.isClosing = false;
-            }
-            // }
-        } else {
-            spawn.randomLevelBoss(8000, 630, ["shooterBoss"]);
-            let me
-            for (let i = 0, len = mob.length; i < len; i++) {
-                if (mob[i].isBoss) me = mob[i]
-            }
-            if (me) {
-                me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
-                    spawnCouloirEnHaut()
-                    doorSortieSalle.isClosing = false;
-                };
-            } else {
-                spawnCouloirEnHaut()
-                doorSortieSalle.isClosing = false;
-            }
-        }
-    },
+    //     if (simulation.difficulty > 2) {
+    //         // if (Math.random() < 0.2) {
+    //         //     // tether ball
+    //         //     spawn.tetherBoss(8000, 630, { x: 8550, y: 680 })
+    //         //     let me = mob[mob.length - 1];
+    //         //     me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
+    //         //         this.removeCons(); //remove constraint
+    //         //         spawnCouloirEnHaut()
+    //         //         doorSortieSalle.isClosing = false;
+    //         //     };
+    //         //     if (simulation.difficulty > 4) spawn.nodeGroup(8000, 630, "spawns", 8, 20, 105);
+    //         // } else {
+    //         spawn.randomLevelBoss(8000, 630, ["shooterBoss", "launcherBoss", "laserTargetingBoss", "spiderBoss", "laserBoss", "bomberBoss", "orbitalBoss", "pulsarBoss"]);
+    //         spawn.secondaryBossChance(8000, 630)
+    //         //find level boss index
+    //         let me
+    //         for (let i = 0, len = mob.length; i < len; i++) {
+    //             if (mob[i].isBoss) me = mob[i]
+    //         }
+    //         if (me) {
+    //             me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
+    //                 spawnCouloirEnHaut()
+    //                 doorSortieSalle.isClosing = false;
+    //             };
+    //         } else {
+    //             spawnCouloirEnHaut()
+    //             doorSortieSalle.isClosing = false;
+    //         }
+    //         // }
+    //     } else {
+    //         spawn.randomLevelBoss(8000, 630, ["shooterBoss"]);
+    //         let me
+    //         for (let i = 0, len = mob.length; i < len; i++) {
+    //             if (mob[i].isBoss) me = mob[i]
+    //         }
+    //         if (me) {
+    //             me.onDeath = function() { //please don't edit the onDeath function this causes serious bugs
+    //                 spawnCouloirEnHaut()
+    //                 doorSortieSalle.isClosing = false;
+    //             };
+    //         } else {
+    //             spawnCouloirEnHaut()
+    //             doorSortieSalle.isClosing = false;
+    //         }
+    //     }
+    // },
     house() { //by Francois from discord
-        const rotor = level.rotor(4315, -315, -0.0002, 120, 20, 200);
+        simulation.makeTextLog(`<strong>house</strong> by <span class='color-var'>Francois</span>`);
+        const rotor = level.rotor(4251, -325, 120, 20, 200, 0, 0.01, 0, -0.0001);
         const hazard = level.hazard(4350, -1000, 300, 110);
         const doorBedroom = level.door(1152, -1150, 25, 250, 250);
         const doorGrenier = level.door(1152, -1625, 25, 150, 160);
@@ -6780,11 +7550,12 @@ const level = {
                 spawn.tetherBoss(3380, -1775, { x: 3775, y: -1775 })
                 if (simulation.difficulty > 4) spawn.nodeGroup(3380, -1775, "spawns", 8, 20, 105); //chance to spawn a ring of exploding mobs around this boss
             } else {
-                spawn.randomLevelBoss(3100, -1850, ["shooterBoss", "spiderBoss", "launcherBoss", "laserTargetingBoss", "snakeBoss", "laserBoss"]);
+                spawn.randomLevelBoss(3100, -1850, ["shooterBoss", "spiderBoss", "launcherBoss", "laserTargetingBoss", "dragonFlyBoss", "laserBoss"]);
             }
         }
     },
     perplex() { //by Oranger from discord
+        simulation.makeTextLog(`<strong>perplex</strong> by <span class='color-var'>Oranger</span>`);
         document.body.style.backgroundColor = "#dcdcde";
         level.setPosToSpawn(-600, 400);
         spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
@@ -6806,7 +7577,8 @@ const level = {
             x: 1700,
             y: -1700
         }, -Math.PI / 2) //up
-        const rotor = level.rotor(-200, -1950, -0.001)
+        //    rotor(x, y, width, height, density = 0.001, angle = 0, frictionAir = 0.001, angularVelocity = 0, rotationForce = 0.0005) {
+        const rotor = level.rotor(-600, -1950, 800, 50, 0.001, 0, 0.01, 0, -0.001)
 
         level.custom = () => {
             portal[2].query(true)
@@ -6925,7 +7697,7 @@ const level = {
         spawn.mapRect(-1450, -2700, 900, 50); //5-1 ceiling
         spawn.mapRect(-925, -2300, 325, 50); //5-1 right floor
         spawn.mapRect(-1900, -3000, 450, 50); //stair cover
-        spawn.bodyRect(-1150, -2950, 200, 250); //5-2 block
+        spawn.bodyRect(-1150, -2950, 150, 250); //5-2 block
 
         //top left corner stuff    
         spawn.mapRect(-1900, -2450, 250, 450); //
@@ -6969,6 +7741,7 @@ const level = {
         spawn.secondaryBossChance(7725, 2275)
     },
     coliseum() {
+        simulation.makeTextLog(`<strong>coliseum</strong> by <span class='color-var'>iNoobBoi</span>`);
         level.custom = () => {
             level.exit.drawAndCheck();
 
@@ -7119,6 +7892,8 @@ const level = {
         spawn.secondaryBossChance(6600, 600)
     },
     crossfire() {
+        simulation.makeTextLog(`<strong>crossfire</strong> by <span class='color-var'>iNoobBoi</span>`);
+
         //*1.5
         //Level Setup
         const slimePitOne = level.hazard(0, 850, 3800, 120);
@@ -7224,7 +7999,7 @@ const level = {
         // spawn.randomGroup(7700, -1100, 0.5);
         spawn.randomGroup(9800, -1100, 0.5);
 
-        if (simulation.difficulty > 3) spawn.randomLevelBoss(8600, -600, ["powerUpBoss", "bomberBoss", "snakeBoss", "spiderBoss", "historyBoss"])
+        if (simulation.difficulty > 3) spawn.randomLevelBoss(8600, -600, ["powerUpBoss", "bomberBoss", "dragonFlyBoss", "spiderBoss", "historyBoss"])
         spawn.secondaryBossChance(7900, -400)
 
         //Boss Spawning
@@ -7282,6 +8057,8 @@ const level = {
         spawn.debris(9300, -900, 400, debrisCount);
     },
     vats() { // Made by Dablux#6610 on Discord
+        simulation.makeTextLog(`<strong>vats</strong> by <span class='color-var'>Dablux</span>`);
+
         simulation.zoomScale = 1500;
         level.setPosToSpawn(4400, -1060)
         spawn.mapRect(level.enter.x, level.enter.y + 30, 100, 20)
@@ -7304,7 +8081,10 @@ const level = {
         const deliverySlime2 = level.hazard(3700, -461, 100, 1141)
         const slimePit = level.hazard(700, 1200, 2500, 1300, 0.004, "hsla(160, 100%, 35%,0.75)")
         const topSlime = level.hazard(800, -460, 2900, 90, 0.004, "hsla(160, 100%, 35%,0.75)")
-        const rotor = level.rotor(0, -725, 0.001)
+        // const rotor = level.rotor(0, -725, 0.001)
+        const rotor = level.rotor(-400, -725, 800, 50, 0.001, 0, 0.01, 0, 0.001)
+
+
         const portal = level.portal({
             x: -135,
             y: 800
@@ -7373,6 +8153,7 @@ const level = {
 
         spawn.bodyRect(-2100, 2050, 290, 30) //Portal platform
         let b = body[body.length - 1];
+        b.isNotHoldable = true
         cons[cons.length] = Constraint.create({
             pointA: {
                 x: -1820,
@@ -7718,6 +8499,8 @@ const level = {
         }
     },
     "n-gon"() { //make by Oranger
+        simulation.makeTextLog(`<strong>"n-gon"</strong> by <span class='color-var'>Oranger</span>`);
+
         document.body.style.backgroundColor = "#dcdcde";
         let needGravity = [];
         let s = { //mech statue
@@ -8121,6 +8904,8 @@ const level = {
         }
     },
     tunnel() { // by Scarlettt
+        simulation.makeTextLog(`<strong>tunnel</strong> by <span class='color-var'>Scarlettt</span>`);
+
         level.custom = () => {
             level.exit.drawAndCheck();
 
@@ -8174,7 +8959,7 @@ const level = {
             buttonThird.query();
             buttonThird.draw();
             if (!buttonThird.isUp && !hasSecretButton2) {
-                for (var i = 0; i < 4; i++) powerUps.spawn(1614, -3700, "research");
+                for (var i = 0; i < 1; i++) powerUps.spawn(1614, -3700, "research");
                 hasSecretButton2 = true;
             }
             if (!buttonSec.isUp) {
@@ -8593,6 +9378,8 @@ const level = {
         }
     },
     run() {
+        simulation.makeTextLog(`<strong>run</strong> by <span class='color-var'>iNoobBoi</span>`);
+
         addPartToMap = (len) => { //adds new map elements to the level while the level is already running  //don't forget to run simulation.draw.setPaths() after you all the the elements so they show up visually
             map[len].collisionFilter.category = cat.map;
             map[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
@@ -8601,7 +9388,7 @@ const level = {
         }
 
         anotherBoss = (x, y) => {
-            if (tech.isDuplicateBoss && Math.random() < 2 * tech.duplicationChance()) {
+            if (tech.isDuplicateBoss && Math.random() < tech.duplicationChance()) {
                 tech.isScaleMobsWithDuplication = true
                 spawn.randomLevelBoss(x, y, ["historyBoss"]);
                 tech.isScaleMobsWithDuplication = false
@@ -8612,7 +9399,7 @@ const level = {
                 } else {
                     tech.addJunkTechToPool(0.49)
                 }
-                // spawn.randomLevelBoss(x, y, ["historyBoss"]);
+                spawn.randomLevelBoss(x, y, ["historyBoss"]);
             }
         }
 
@@ -8943,6 +9730,8 @@ const level = {
         }
     },
     islands() {
+        simulation.makeTextLog(`<strong>islands</strong> by <span class='color-var'>Richard0820</span>`);
+
         const boost1 = level.boost(58500, -18264, 1300);
         let portal2, portal3;
         // const removeIndex1 = map.length - 1;
@@ -9286,6 +10075,2836 @@ const level = {
         powerUps.spawn(3000, -230, "heal");
         // level.difficultyIncrease(60)
     },
+    temple() {
+        simulation.makeTextLog(`<strong>temple</strong> by <span class='color-var'>Scar1337</span>`);
+
+        const V = Vector;
+        const Equation = (function() {
+            function Equation(a, b, c) {
+                this.a = a;
+                this.b = b;
+                this.c = c;
+            }
+            Equation.prototype.getXfromY = function(y) {
+                return (-this.b * y - this.c) / this.a;
+            }
+            Equation.prototype.getYfromX = function(x) {
+                return (-this.a * x - this.c) / this.b;
+            }
+            Equation.fromPoints = function(v1, v2) {
+                if (v1.x === v2.x) return new Equation(1, 0, -v1.x);
+                if (v1.y === v2.y) return new Equation(0, 1, -v1.y);
+                const d = (v2.y - v1.y) / (v2.x - v1.x);
+                return new Equation(-d, 1, d * v1.x - v1.y);
+            };
+            return Equation;
+        })();
+        const Rect = (function() {
+            function Rect(x, y, w, h) {
+                this.pos = { x, y };
+                this.width = w;
+                this.height = h;
+            }
+            Rect.prototype.has = function({ x, y }) {
+                return x >= this.pos.x && x <= this.pos.x + this.width &&
+                    y >= this.pos.y && y <= this.pos.y + this.height;
+            }
+            Rect.prototype.hasLine = function(eq) {
+                const leftInter = eq.getYfromX(this.pos.x);
+                const rightInter = eq.getYfromX(this.pos.x + this.width);
+                const topInter = eq.getXfromY(this.pos.y);
+                return (leftInter >= this.pos.y && leftInter <= this.pos.y + this.height) ||
+                    (rightInter >= this.pos.y && rightInter <= this.pos.y + this.height) ||
+                    (topInter >= this.pos.x && topInter <= this.pos.x + this.width);
+            }
+            Rect.prototype.addToMap = function() {
+                spawn.mapRect(this.pos.x, this.pos.y, this.width, this.height);
+            }
+            Object.defineProperty(Rect.prototype, "midPos", {
+                get() {
+                    return V.add(this.pos, { x: this.width / 2, y: this.height / 2 });
+                }
+            });
+            Rect.fromBounds = function(min, max) {
+                return new Rect(min.x, min.y, max.x - min.x, max.y - min.y);
+            }
+            Rect.prototype.isCollidingWith = function(other) {
+                const tc = {
+                    p1: [this.pos.x, this.pos.y],
+                    p2: [this.pos.x + this.width, this.pos.y + this.height]
+                };
+                const oc = {
+                    p1: [other.pos.x, other.pos.y],
+                    p2: [other.pos.x + other.width, other.pos.y + other.height]
+                };
+
+                // If one rectangle is on left side of other
+                if (tc.p1[0] >= oc.p2[0] || oc.p1[0] >= tc.p2[0])
+                    return false;
+
+                // If one rectangle is above other
+                if (tc.p1[1] >= oc.p2[1] || oc.p1[1] >= tc.p2[1])
+                    return false;
+
+                return true;
+            }
+            return Rect;
+        })();
+
+        function isInBound(bound) {
+            return bound.has(player.bounds.min) || bound.has(player.bounds.max);
+        }
+
+        function addWIMP(x, y) {
+            spawn.WIMP(x, y);
+            const me = mob[mob.length - 1];
+            me.isWIMP = true;
+        }
+
+        function relocateWIMPs(x, y) {
+            for (const i of mob) {
+                if (i.isWIMP) {
+                    setPos(i, { x: x + 300 * (Math.random() - 0.5), y: y + 300 * (Math.random() - 0.5) });
+                }
+            }
+        }
+
+        function secondRoomSuckerBoss(x, y, isDark = false, radius = 25) {
+            mobs.spawn(x, y, 12, radius, isDark ? "#000" : "#fff");
+            let me = mob[mob.length - 1];
+            me.isBoss = true;
+            me.isDark = isDark;
+
+            me.stroke = "transparent";
+            me.eventHorizon = 500; // How family friendly content much do I have to reduce this
+            me.seeAtDistance2 = 5e6; // Basically just see at all times, in the context it's given
+            me.accelMag = 0.00003 * simulation.accelScale;
+            me.collisionFilter.mask = cat.player | cat.bullet;
+            me.memory = 1600;
+            me.randomPRNGMult = Math.random() * 500;
+
+            me.attackCycle = 0;
+            me.lastAttackCycle = 0;
+            Matter.Body.setDensity(me, 0.012); // extra dense, normal is 0.001 // makes effective life much larger
+            me.onDeath = function() {
+                // applying forces to player doesn't seem to work inside this method, not sure why
+                powerUps.spawn(this.position.x + 20, this.position.y, "ammo");
+                if (Math.random() > 0.5) powerUps.spawn(this.position.x, this.position.y, "ammo");
+                if (Math.random() > 0.3) powerUps.spawn(this.position.x, this.position.y, "heal", true, null, 30 * (simulation.healScale ** 0.25) * Math.sqrt(tech.largerHeals) * Math.sqrt(0.1 + Math.random() * 0.5));
+            };
+            me.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1);
+            me.do = function() {
+                // keep it slow, to stop issues from explosion knock backs
+                if (this.speed > 1) {
+                    Matter.Body.setVelocity(this, {
+                        x: this.velocity.x * 0.95,
+                        y: this.velocity.y * 0.95
+                    });
+                }
+                if (!(simulation.cycle % this.seePlayerFreq)) {
+                    if (this.distanceToPlayer2() < this.seeAtDistance2) { // ignore cloak for black holes
+                        this.locatePlayer();
+                        if (!this.seePlayer.yes) this.seePlayer.yes = true;
+                    } else if (this.seePlayer.recall) {
+                        this.lostPlayer();
+                    }
+                }
+                this.checkStatus();
+                if (this.seePlayer.recall) {
+                    // accelerate towards the player
+                    const forceMag = this.accelMag * this.mass;
+                    const dx = this.seePlayer.position.x - this.position.x
+                    const dy = this.seePlayer.position.y - this.position.y
+                    const mag = Math.sqrt(dx * dx + dy * dy)
+                    this.force.x += forceMag * dx / mag;
+                    this.force.y += forceMag * dy / mag;
+
+                    // eventHorizon waves in and out
+                    const eventHorizon = this.eventHorizon * (1 + 0.2 * Math.sin(simulation.cycle * 0.008));
+
+                    // draw darkness
+                    ctx.fillStyle = this.isDark ? "rgba(0,20,40,0.6)" : "rgba(225,215,255,0.6)";
+                    DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.2, 0, 2 * Math.PI);
+                    ctx.fillStyle = this.isDark ? "rgba(0,20,40,0.4)" : "rgba(225,215,255,0.4)";
+                    DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.4, 0, 2 * Math.PI);
+                    ctx.fillStyle = this.isDark ? "rgba(0,20,40,0.3)" : "rgba(225,215,255,0.3)";
+                    DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.6, 0, 2 * Math.PI);
+                    ctx.fillStyle = this.isDark ? "rgba(0,20,40,0.2)" : "rgba(225,215,255,0.2)";
+                    DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.8, 0, 2 * Math.PI);
+                    ctx.fillStyle = this.isDark ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)";
+                    DrawTools.arc(this.position.x, this.position.y, eventHorizon, 0, 2 * Math.PI);
+                    // when player is inside event horizon
+                    if (distance(this.position, player.position) < eventHorizon) {
+                        if (this.isDark) {
+                            // Standard black hole stuff
+                            if (m.immuneCycle < m.cycle) {
+                                if (m.energy > 0) m.energy -= 0.003;
+                                if (m.energy < 0.1) m.damage(0.00015 * simulation.dmgScale);
+                            }
+                            const angle = Math.atan2(player.position.y - this.position.y, player.position.x - this.position.x);
+                            player.force.x -= 0.0005 * Math.cos(angle) * player.mass * (m.onGround ? 1.7 : 1);
+                            player.force.y -= 0.0005 * Math.sin(angle) * player.mass;
+                            // draw line to player
+                            ctx.lineWidth = Math.min(60, this.radius * 2);
+                            ctx.strokeStyle = "rgba(0,0,0,0.5)";
+                            DrawTools.line([this.position, m.pos]);
+                            ctx.fillStyle = "rgba(0,0,0,0.3)";
+                            DrawTools.arc(m.pos.x, m.pos.y, 40, 0, 2 * Math.PI);
+                        } else {
+                            // Lightning attacks
+                            this.attackCycle++;
+                            if (this.attackCycle >= 30) {
+                                this.attackCycle = 0;
+                                this.lastAttackCycle = simulation.cycle;
+                                Matter.Body.setVelocity(player, V.add(player.velocity, { x: 0, y: -10 }));
+                                if (m.immuneCycle < m.cycle) {
+                                    if (m.energy > 0) m.energy -= 0.03;
+                                    m.damage(0.005 * simulation.dmgScale);
+                                }
+                            }
+                            DrawTools.lightning(this.position, m.pos, this.lastAttackCycle, this.randomPRNGMult);
+                            ctx.fillStyle = `rgba(255,240,127,${0.12 * Math.max(15 - simulation.cycle + this.lastAttackCycle, 0)})`;
+                            DrawTools.arc(m.pos.x, m.pos.y, 40, 0, 2 * Math.PI);
+                        }
+                    }
+                }
+            }
+        };
+
+        function secondRoomPlacerBoss(x, y, isDark = false, size = 70) {
+            mobs.spawn(x, y, isDark ? 3 : 4, size, isDark ? "#0008" : "#fff8");
+            let me = mob[mob.length - 1];
+            me.isBoss = true;
+            me.isDark = isDark;
+
+            me.stroke = isDark ? "#000" : "#fff";
+            me.seeAtDistance2 = 5e6; // Basically just see at all times, in the context it's given
+            me.accelMag = 0.0001 * simulation.accelScale;
+            me.collisionFilter.mask = cat.player | cat.bullet;
+            me.memory = 1600;
+            me.randomPRNGMult = Math.random() * 500;
+
+            me.attackCycle = 0;
+            me.maxAttackCycle = isDark ? 90 : 240;
+            Matter.Body.setDensity(me, 0.006); // extra dense, normal is 0.001 // makes effective life much larger
+            me.onDeath = function() {
+                powerUps.spawn(this.position.x + 20, this.position.y, "ammo");
+                if (Math.random() > 0.5) powerUps.spawn(this.position.x, this.position.y, "ammo");
+                if (Math.random() > 0.3) powerUps.spawn(this.position.x, this.position.y, "heal", true, null, 30 * (simulation.healScale ** 0.25) * Math.sqrt(tech.largerHeals) * Math.sqrt(0.1 + Math.random() * 0.5));
+            };
+            me.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1);
+            me.do = function() {
+                // keep it slow, to stop issues from explosion knock backs
+                if (this.speed > 2) {
+                    Matter.Body.setVelocity(this, {
+                        x: this.velocity.x * 0.95,
+                        y: this.velocity.y * 0.95
+                    });
+                }
+                if (!(simulation.cycle % this.seePlayerFreq)) {
+                    if (this.distanceToPlayer2() < this.seeAtDistance2) { // ignore cloak
+                        this.locatePlayer();
+                        if (!this.seePlayer.yes) this.seePlayer.yes = true;
+                    } else if (this.seePlayer.recall) {
+                        this.lostPlayer();
+                    }
+                }
+                this.checkStatus();
+                if (this.seePlayer.recall) {
+                    // accelerate towards the player
+                    const forceMag = this.accelMag * this.mass;
+                    const dx = this.seePlayer.position.x - this.position.x
+                    const dy = this.seePlayer.position.y - this.position.y
+                    const mag = Math.sqrt(dx * dx + dy * dy)
+                    this.force.x += forceMag * dx / mag;
+                    this.force.y += forceMag * dy / mag;
+                    this.attackCycle++;
+                    if (this.attackCycle > this.maxAttackCycle) {
+                        this.attackCycle = 0;
+                        secondRoomObstacle(this.position.x, this.position.y, this.isDark, size);
+                    }
+                }
+            }
+        };
+
+        function secondRoomObstacle(x, y, isDark = false, size = 70) {
+            mobs.spawn(x, y, isDark ? 3 : 4, size, isDark ? "#0004" : "#fff4");
+            let me = mob[mob.length - 1];
+
+            me.stroke = isDark ? "#000b" : "#fffb";
+            me.collisionFilter.mask = isDark ? cat.player | cat.bullet : 0;
+            me.isDropPowerUp = false;
+            me.showHealthBar = false;
+            me.leaveBody = false;
+            me.timeLeft = 1200;
+            me.isObstacle = true;
+            me.damageReduction = isDark ? 0.5 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1) : 0;
+            if (!isDark) {
+                me.isBadTarget = true;
+                me.attackCycle = 0;
+                me.maxAttackCycle = 10;
+                me.inertia = Infinity;
+            }
+            me.do = isDark ? function() {
+                Matter.Body.setVelocity(this, {
+                    x: this.velocity.x * 0.95,
+                    y: this.velocity.y * 0.95
+                });
+            } : function() {
+                Matter.Body.setVelocity(this, {
+                    x: this.velocity.x * 0.95,
+                    y: this.velocity.y * 0.95
+                });
+                if (Rect.fromBounds(this.bounds.min, this.bounds.max).isCollidingWith(Rect.fromBounds(player.bounds.min, player.bounds.max))) {
+                    this.attackCycle++;
+                    this.attackCycle = Math.min(this.attackCycle, 10);
+                } else {
+                    this.attackCycle--;
+                    this.attackCycle = Math.max(this.attackCycle, 0);
+                }
+                if (this.attackCycle > 0) {
+                    ctx.beginPath();
+                    const vertices = this.vertices;
+                    ctx.moveTo(vertices[0].x, vertices[0].y);
+                    for (let j = 1, len = vertices.length; j < len; ++j) ctx.lineTo(vertices[j].x, vertices[j].y);
+                    ctx.lineTo(vertices[0].x, vertices[0].y);
+                    if (this.attackCycle >= 10) {
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = "rgb(255, 210, 64)";
+                    }
+                    ctx.fillStyle = `rgba(255, 210, 64, ${this.attackCycle / 15})`;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    if (this.attackCycle >= 10) {
+                        DrawTools.lightning(this.position, m.pos, simulation.cycle);
+                        m.damage(0.003 * simulation.dmgScale);
+                    }
+                }
+                this.timeLimit();
+            }
+        }
+
+        function mobGrenade(...args) {
+            spawn.grenade(...args);
+            const pulseRadius = args[3] || Math.min(550, 250 + simulation.difficulty * 3)
+            let me = mob[mob.length - 1];
+            me.fill = "#ace";
+            me.damageReduction = 0;
+            me.onDeath = function() {
+                //damage player if in range
+                if (distance(player.position, this.position) < pulseRadius && m.immuneCycle < m.cycle) {
+                    m.immuneCycle = m.cycle + m.collisionImmuneCycles; //player is immune to damage
+                    m.damage(0.02 * simulation.dmgScale);
+                }
+                simulation.drawList.push({ //add dmg to draw queue
+                    x: this.position.x,
+                    y: this.position.y,
+                    radius: pulseRadius,
+                    color: "rgba(170,204,238,0.3)",
+                    time: simulation.drawTime
+                });
+            };
+            me.do = function() {
+                this.timeLimit();
+                ctx.beginPath(); //draw explosion outline
+                ctx.arc(this.position.x, this.position.y, pulseRadius * (1.01 - this.timeLeft / this.lifeSpan), 0, 2 * Math.PI); //* this.fireCycle / this.fireDelay
+                ctx.fillStyle = "rgba(170,204,238,0.1)";
+                ctx.fill();
+            };
+        }
+        // Todo: nerf ThirdRoomBoss a bit?
+        function thirdRoomBoss(x, y) {
+            mobs.spawn(x, y, 6, 60, "#000");
+            let me = mob[mob.length - 1];
+            // Fix in place
+            me.constraint = Constraint.create({
+                pointA: {
+                    x: me.position.x,
+                    y: me.position.y
+                },
+                bodyB: me,
+                stiffness: 1,
+                damping: 1
+            });
+            Composite.add(engine.world, me.constraint);
+            me.isBoss = true;
+
+            me.stroke = "transparent";
+            me.eventHorizon = 900;
+            me.collisionFilter.mask = cat.player | cat.bullet | cat.body;
+
+            me.memory = Infinity;
+            me.attackCycle = 0;
+            me.lastAttackCycle = 0;
+            me.spawnCycle = 0;
+            Matter.Body.setDensity(me, 0.08); //extra dense //normal is 0.001 //makes effective life much larger
+            me.onDeath = function() {
+                for (let j = 0; j < 8; j++) { //in case some mobs leave things after they die
+                    for (let i = 0, len = mob.length; i < len; ++i) {
+                        if (mob[i] !== this) {
+                            if (mob[i].isInvulnerable) { //disable invulnerability
+                                mob[i].isInvulnerable = false
+                                mob[i].damageReduction = 1
+                            }
+                            mob[i].damage(Infinity, true);
+                        }
+                    }
+                }
+                // You earned it: One more tech
+                powerUps.spawn(this.position.x, this.position.y, "tech");
+                powerUps.spawnBossPowerUp(this.position.x, this.position.y);
+                templePlayer.room3ToEndAnim = 1;
+            };
+            me.nextHealthThreshold = 0.75;
+            me.trapCycle = 0;
+            me.onDamage = function() {
+                if (this.health < this.nextHealthThreshold) {
+                    this.health = this.nextHealthThreshold - 0.01
+                    this.nextHealthThreshold = Math.floor(this.health * 4) / 4 //0.75,0.5,0.25
+                    this.trapCycle = 1;
+                    this.isInvulnerable = true;
+                    this.damageReduction = 0;
+                }
+            };
+            me.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1);
+            me.rings = [{
+                colour: "#65f",
+                radius: 300,
+                id: 0
+            }, {
+                colour: "#0f0",
+                radius: 400,
+                id: 1
+            }, {
+                colour: "#f00",
+                radius: 500,
+                id: 2
+            }];
+            me.ring = function() {
+                if (this.isInvulnerable) return;
+                ctx.lineWidth = 10;
+                for (const ring of this.rings) {
+                    const radius = ring.radius * (1 + 0.3 * Math.sin(simulation.cycle / 60 * (ring.id + 2)));
+                    if (Math.abs(distance(player.position, this.position) - radius) < 60 && m.immuneCycle < simulation.cycle) {
+                        m.damage(0.4 / radius);
+                    }
+                    ctx.strokeStyle = ring.colour;
+                    DrawTools.arcOut(this.position.x, this.position.y, radius, 0, Math.PI * 2);
+                }
+            }
+            me.horizon = function() {
+                if (this.isInvulnerable) return this.fill = "#f00";
+                // eventHorizon waves in and out
+                const eventHorizon = this.eventHorizon * (1 + 0.2 * Math.sin(simulation.cycle * 0.008));
+
+                const charge = this.attackCycle / 90;
+                this.fill = `rgb(${charge * 255},${charge * 255},${charge * 255})`;
+                // draw darkness
+                ctx.fillStyle = `rgba(${charge * 225},${20 + charge * 195},${40 + charge * 215},0.6)`;
+                DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.2, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(${charge * 225},${20 + charge * 195},${40 + charge * 215},0.4)`;
+                DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.4, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(${charge * 225},${20 + charge * 195},${40 + charge * 215},0.3)`;
+                DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.6, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(${charge * 225},${20 + charge * 195},${40 + charge * 215},0.2)`;
+                DrawTools.arc(this.position.x, this.position.y, eventHorizon * 0.8, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgba(${charge * 255},${charge * 255},${charge * 255},0.05)`;
+                DrawTools.arc(this.position.x, this.position.y, eventHorizon, 0, 2 * Math.PI);
+
+                // when player is inside event horizon
+                if (V.magnitude(V.sub(this.position, player.position)) < eventHorizon) {
+                    // Standard black hole stuff
+                    if (m.immuneCycle < m.cycle) {
+                        if (m.energy > 0) m.energy -= 0.004;
+                        if (m.energy < 0.1) m.damage(0.0002 * simulation.dmgScale);
+                    }
+                    const angle = Math.atan2(player.position.y - this.position.y, player.position.x - this.position.x);
+                    player.force.x -= 0.001 * Math.cos(angle) * player.mass * (m.onGround ? 1.7 : 1);
+                    player.force.y -= 0.001 * Math.sin(angle) * player.mass;
+                    // draw line to player
+                    ctx.lineWidth = Math.min(60, this.radius * 2);
+                    ctx.strokeStyle = "rgba(0,0,0,0.5)";
+                    DrawTools.line([this.position, m.pos]);
+                    ctx.fillStyle = "rgba(0,0,0,0.3)";
+                    DrawTools.arc(m.pos.x, m.pos.y, 40, 0, 2 * Math.PI);
+                    // Lightning attacks
+                    this.attackCycle++;
+                    if (this.attackCycle >= 90) {
+                        this.attackCycle = 0;
+                        this.lastAttackCycle = simulation.cycle;
+                        Matter.Body.setVelocity(player, V.add(player.velocity, { x: 0, y: -20 }));
+                        if (m.immuneCycle < m.cycle) {
+                            m.damage(0.012 * simulation.dmgScale);
+                        }
+                    }
+                    const lightningCycle = simulation.cycle * 2 / 3 + this.lastAttackCycle / 3;
+                    DrawTools.lightning(this.position, m.pos, lightningCycle, 1, 12);
+                    DrawTools.lightning(this.position, m.pos, lightningCycle, 2, 12);
+                    ctx.fillStyle = `rgba(255,240,127,${0.12 * Math.max(15 - simulation.cycle + this.lastAttackCycle, 0)})`;
+                    DrawTools.arc(m.pos.x, m.pos.y, 40, 0, 2 * Math.PI);
+                }
+            }
+            me.periodicSpawns = function() {
+                if (this.isInvulnerable) return;
+                this.spawnCycle++;
+                // Spawn annoying purple thing(s) that chases the player
+                if (!(this.spawnCycle % 180)) {
+                    spawn.seeker(this.position.x, this.position.y, 15 * (0.7 + 0.5 * Math.random()), 7);
+                    spawn.seeker(this.position.x, this.position.y, 4 * (0.7 + 0.5 * Math.random()), 7);
+                    spawn.seeker(this.position.x, this.position.y, 4 * (0.7 + 0.5 * Math.random()), 7);
+                }
+                // Spawn the annoying pink (now blue) exploder that doesn't chase the player
+                if (!(this.spawnCycle % 300)) {
+                    for (let i = 0; i < 3; i++) {
+                        mobGrenade(1100 + 700 * i, -13030, undefined, Math.min(700, 300 + simulation.difficulty * 4), 10);
+                        setVel(mob[mob.length - 1], { x: 0, y: -10 });
+                        mobGrenade(1100 + 700 * i, -14370, undefined, Math.min(700, 300 + simulation.difficulty * 4), 10);
+                        setVel(mob[mob.length - 1], { x: 0, y: 10 });
+                    }
+                }
+                // Spawn a bunch of mobs
+                if (simulation.difficulty > 10 && !(this.spawnCycle % 600)) {
+                    // This is just ripped off of spawn.nodeGroup because I don't want the shield
+                    const nodes = 3;
+                    const radius = Math.ceil(Math.random() * 10) + 18;
+                    const sideLength = Math.ceil(Math.random() * 100) + 70;
+                    const stiffness = Math.random() * 0.03 + 0.005;
+                    spawn.allowShields = false; //don't want shields on individual group mobs
+                    const angle = 2 * Math.PI / nodes
+                    for (let i = 0; i < nodes; ++i) {
+                        spawn.focuser(x + sideLength * Math.sin(i * angle), y + sideLength * Math.cos(i * angle), radius);
+                    }
+                    spawn.constrainAllMobCombos(nodes, stiffness);
+                    spawn.allowShields = true;
+                }
+            }
+            me.invulnerableTrap = function() {
+                if (this.trapCycle < 1) return;
+                this.trapCycle++;
+                // 24 is just an arbitrarily large number
+                const spawnCycles = Math.min(24, Math.max(6, 4 + Math.floor(simulation.difficulty / 3)));
+                // I have no idea how to balance at all, please help me
+                const spawnDelay = Math.floor(5 + 10 / (1 + Math.sqrt(simulation.difficulty) / 5));
+                if (this.trapCycle >= 90) {
+                    const cycle = this.trapCycle - 90;
+                    if (!(cycle % spawnDelay)) {
+                        const radius = Math.min(500, 200 + simulation.difficulty * 3);
+                        mobGrenade(600, -13050, 30, radius);
+                        Matter.Body.setVelocity(mob[mob.length - 1], { x: 35, y: 0 });
+                        mobGrenade(3000, -13050, 30, radius);
+                        Matter.Body.setVelocity(mob[mob.length - 1], { x: -35, y: 0 });
+                        mobGrenade(600, -14350, 30, radius);
+                        Matter.Body.setVelocity(mob[mob.length - 1], { x: 35, y: 0 });
+                        mobGrenade(3000, -14350, 30, radius);
+                        Matter.Body.setVelocity(mob[mob.length - 1], { x: -35, y: 0 });
+                        if (Math.floor(cycle / spawnDelay) >= spawnCycles - 1) {
+                            this.trapCycle = 0;
+                            this.isInvulnerable = false;
+                            this.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1);
+                        }
+                    }
+                }
+                ctx.font = "100px Arial";
+                ctx.fillStyle = "#f00";
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#f00";
+                ctx.textAlign = "center";
+                ctx.textBaseLine = "middle";
+                ctx.fillText("!", 900, -13050);
+                ctx.fillText("!", 900, -14350);
+                ctx.fillText("!", 1800, -13050);
+                ctx.fillText("!", 1800, -14350);
+                ctx.fillText("!", 2700, -13050);
+                ctx.fillText("!", 2700, -14350);
+                ctx.shadowBlur = 0;
+            }
+            me.do = function() {
+                this.checkStatus();
+                this.horizon();
+                this.ring();
+                this.periodicSpawns();
+                this.invulnerableTrap();
+            }
+        };
+        let oldNextLevel = level.nextLevel;
+        const oldFallHeight = simulation.fallHeight;
+        level.nextLevel = () => {
+            color.map = "#444";
+            m.death = m.oldDeath;
+            canvas.style.filter = "";
+            level.nextLevel = oldNextLevel;
+            simulation.fallHeight = oldFallHeight;
+            oldNextLevel();
+        }
+        let bounds = [];
+        let mobPositionsQueue = Array.from(Array(10), () => []);
+        m.oldDeath = m.death;
+        m.death = function() {
+            if (!tech.isImmortal) {
+                requestAnimationFrame(() => color.map = "#444");
+                m.death = m.oldDeath;
+                canvas.style.filter = "";
+                level.nextLevel = oldNextLevel;
+                simulation.fallHeight = oldFallHeight;
+                m.oldDeath();
+            } else {
+                m.switchWorlds();
+                Matter.Body.setPosition(player, {
+                    x: level.enter.x + 50,
+                    y: level.enter.y - 20
+                });
+                makeLore("How did you not die?");
+                setTimeout(() => makeLore("I'll let you off this one time."), 2000);
+                tech.isImmortal = false;
+            }
+        }
+        let name = "⥟ᘊ5⪊Ыᳪៗⱕ␥ዘᑧ⍗";
+        addPartToMap = (len = map.length - 1) => {
+            map[len].collisionFilter.category = cat.map;
+            map[len].collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet | cat.powerUp | cat.mob | cat.mobBullet;
+            Matter.Body.setStatic(map[len], true); // make static
+            Composite.add(engine.world, map[len]);
+        }
+        level.setPosToSpawn(50, -50); // normal spawn
+        // Make the level exit really far away so WIMP powerups don't show up at all
+        level.exit.x = 1e6;
+        level.exit.y = -1e6;
+        Promise.resolve().then(() => {
+            // Clear all WIMPS and their research
+            for (let i = 0; i < mob.length; i++) {
+                while (mob[i] && !mob[i].isMACHO) {
+                    mob[i].replace(i);
+                }
+            }
+            for (let i = 0; i < powerUp.length; i++) {
+                while (powerUp[i] && powerUp[i].name === "research") {
+                    Matter.Composite.remove(engine.world, powerUp[i]);
+                    powerUp.splice(i, 1);
+                }
+            }
+            level.exit.x = 1500;
+            level.exit.y = -30;
+        });
+        spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
+        spawn.mapRect(1500, -10, 100, 20);
+        level.defaultZoom = 1800
+        simulation.setZoom(1200);
+        document.body.style.backgroundColor = "#daa69f";
+        color.map = "#600";
+
+        function box(x, y, w, h, s) {
+            spawn.mapRect(x, y, w, s);
+            spawn.mapRect(x, y, s, h);
+            spawn.mapRect(x + w - s, y, s, h);
+            spawn.mapRect(x, y + h - s, w, s);
+        }
+
+        function diamond(x, y, s) {
+            spawn.mapVertex(x, y, `0 -${s}  -${s} 0  0 ${s}  ${s} 0`);
+        }
+
+        // Fake level
+        bounds.push(new Rect(-200, -500, 2000, 600));
+        box(-200, -500, 2000, 600, 100);
+
+        // Actual level, Room 1
+        const firstRoomBounds = new Rect(-200, -4000, 5000, 2100);
+        bounds.push(firstRoomBounds);
+
+        box(-200, -4000, 5000, 2100, 100);
+        spawn.mapRect(-200, -2500, 1300, 100);
+        spawn.mapRect(3500, -2500, 1300, 100);
+        spawn.mapRect(-200, -4000, 1000, 1600);
+        spawn.mapRect(3800, -4000, 1000, 1600);
+        // Enter and Exit platforms
+        spawn.mapRect(0, -2010, 100, 20);
+        spawn.mapRect(4500, -2010, 100, 20);
+
+        // Altar of Room 1
+        spawn.mapRect(2100, -2200, 100, 300);
+        spawn.mapRect(2400, -2200, 100, 300);
+        spawn.mapRect(2070, -2200, 460, 20);
+
+        spawn.debris(1700, -2100, 300, 10);
+        spawn.debris(2500, -2100, 300, 10);
+
+        // Actual level, Room 2
+        const secondRoomBounds = new Rect(-1500, -10500, 3000, 3600);
+        bounds.push(secondRoomBounds);
+
+        box(-1500, -10500, 3000, 3600, 100);
+        spawn.mapRect(-2000, -8500, 1600, 1600);
+        spawn.mapRect(400, -8500, 1600, 1600);
+        // Enter and Exit platforms
+        spawn.mapRect(-50, -7010, 100, 20);
+        spawn.mapRect(-50, -10010, 100, 20);
+
+        // Hazard traversing
+        spawn.mapRect(-300, -7320, 800, 20);
+        spawn.mapRect(175, -7600, 325, 20);
+        spawn.mapRect(200, -7775, 300, 20);
+        spawn.mapRect(-500, -7600, 325, 20);
+        spawn.mapRect(-500, -7775, 300, 20);
+        spawn.mapRect(-500, -7950, 800, 20);
+        spawn.mapRect(-300, -8100, 800, 20);
+        spawn.mapRect(-500, -8250, 800, 20);
+        for (let i = 0; i < 2; i++) spawn.mapRect(-250, -8400 + 150 * i, 500, 60);
+        const room2SlimePit = level.hazard(-400, -8410, 800, 1090);
+        room2SlimePit.logic = function() {
+            if (this.height > 0 && Matter.Query.region([player], this).length) {
+                if (m.immuneCycle < m.cycle) {
+                    // Trolled
+                    const hasCPT = tech.isRewindAvoidDeath;
+                    tech.isRewindAvoidDeath = false;
+                    const DRAIN = 0.002 * (tech.isRadioactiveResistance ? 0.25 : 1) + 0.001;
+                    if (m.energy > DRAIN && !tech.isEnergyHealth) {
+                        m.energy -= DRAIN;
+                    }
+                    m.damage(0.00015 * (tech.isRadioactiveResistance ? 0.25 : 1));
+                    if (tech.isEnergyHealth) {
+                        const previousEnergy = m.energy;
+                        m.regenEnergy();
+                        const energyRegenerated = m.energy - previousEnergy;
+                        if (energyRegenerated > 0) {
+                            m.energy = previousEnergy;
+                            m.damage(energyRegenerated);
+                        }
+                    }
+                    tech.isRewindAvoidDeath = hasCPT;
+                }
+                player.force.y -= 0.3 * player.mass * simulation.g;
+                setVel(player, Vector.sub(player.velocity, { x: 0, y: player.velocity.y * 0.02 }));
+            }
+            // Float power ups
+            powerUpCollide = Matter.Query.region(powerUp, this)
+            for (let i = 0, len = powerUpCollide.length; i < len; i++) {
+                const diameter = 2 * powerUpCollide[i].size
+                const buoyancy = 1 - 0.2 * Math.max(0, Math.min(diameter, this.min.y - powerUpCollide[i].position.y + powerUpCollide[i].size)) / diameter
+                powerUpCollide[i].force.y -= buoyancy * 1.14 * powerUpCollide[i].mass * simulation.g;
+                setVel(powerUpCollide[i], { x: powerUpCollide[i].velocity.x, y: 0.96 * powerUpCollide[i].velocity.y });
+            }
+        }
+        room2SlimePit.draw = function() {
+            if (this.isOn) {
+                ctx.fillStyle = "hsla(160, 100%, 35%, 0.75)";
+                ctx.fillRect(this.min.x, this.min.y, this.width, this.height);
+            }
+        }
+        // Room 2 spawning bounds
+        const secondRoomSpawnBounds = new Rect(-1500, -10500, 3000, 2000);
+        spawn.mapRect(-700, -8700, 150, 20);
+        spawn.mapRect(550, -8700, 150, 20);
+        spawn.mapRect(-400, -8900, 800, 20);
+        diamond(-600, -9800, 30);
+        diamond(0, -9800, 30);
+        diamond(600, -9800, 30);
+
+        spawn.mapRect(-1000, -10000, 2000, 30);
+
+        // Actual level, Room 3 (Final Boss?)
+        const thirdRoomBounds = new Rect(-200, -14500, 4000, 1600);
+        bounds.push(thirdRoomBounds);
+        box(-200, -14500, 4000, 1600, 100);
+        spawn.mapRect(-200, -14500, 800, 1100);
+        spawn.mapRect(3000, -14500, 800, 1100);
+        // Enter and Exit platforms
+        spawn.mapRect(0, -13110, 100, 20);
+        spawn.mapRect(-200, -13100, 800, 200);
+        spawn.mapRect(3500, -13110, 100, 20);
+        spawn.mapRect(3000, -13100, 800, 200);
+        for (let i = 0; i < 4; i++) spawn.bodyRect(570, -13400 + i * 75, 30, 75);
+
+        for (let i = 0; i < 3; i++) {
+            diamond(1100 + 700 * i, -13000, 30, 30);
+            diamond(1100 + 700 * i, -14400, 30, 30);
+        }
+
+        const Objects = {
+            altar: {
+                get isHeal() {
+                    return simulation.cycle % 600 >= 300;
+                },
+                pos: {
+                    x: 2300,
+                    y: -2200
+                },
+                get isActive() {
+                    const roughPlayerCentre = V.add(m.pos, { x: 0, y: 40 });
+                    return distance(roughPlayerCentre, this.pos) < 240 &&
+                        (Math.abs(angle(roughPlayerCentre, this.pos) - Math.PI / 2) < 1);
+                },
+                logic() {
+                    if (!this.isActive) return;
+                    if (this.isHeal) {
+                        m.energy += 0.005;
+                    } else {
+                        m.energy = Math.max(m.energy - 0.006, 0);
+                        if (m.energy <= 0.01 && m.immuneCycle < m.cycle) m.damage(0.002);
+                    }
+                },
+                drawTop() {
+                    if (!isInBound(firstRoomBounds)) return;
+                    const colour = this.isHeal ? m.fieldMeterColor : "#f00";
+                    DrawTools.flame([2300, -2200, 26, 4, colour], 7);
+                    ctx.fillStyle = colour;
+                    ctx.fillRect(2200, -2200, 200, 200);
+                },
+                drawBottom() {
+                    ctx.fillStyle = this.isHeal ? "#fff5" : "#0005";
+                    for (const radius of [230, 180, 130, 80, 30]) {
+                        DrawTools.arc(2300, -2200, radius, 0, Math.PI, true);
+                    }
+                }
+            },
+            room2Initiator: {
+                pos: {
+                    x: 0,
+                    y: -9050
+                },
+                get distance() {
+                    return distance(player.position, this.pos);
+                },
+                range: 120,
+                rings: [{
+                    colour: [102, 85, 255],
+                    radius: 200
+                }, {
+                    colour: [0, 255, 0],
+                    radius: 300
+                }, {
+                    colour: [255, 0, 0],
+                    radius: 400
+                }],
+                get ringNumber() {
+                    return this.rings.length;
+                },
+                get cap() {
+                    return (this.ringNumber + 1) * 90 + 240;
+                },
+                get capped() {
+                    return templePlayer.room2.spawnInitiatorCycles > this.cap;
+                },
+                logic() {
+                    if (this.distance < this.range) {
+                        templePlayer.room2.spawnInitiatorCycles++;
+                    }
+                },
+                draw() {
+                    Promise.resolve().then(() => {
+                        const cycle = templePlayer.room2.spawnInitiatorCycles;
+                        if (!this.capped && this.distance < 400) {
+                            ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, (400 - this.distance) / (400 - this.range)) * 0.9})`;
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        }
+                        ctx.save();
+                        simulation.camera();
+                        if (this.distance < this.range && !this.capped) {
+                            DrawTools.lightning(V.sub(this.pos, { x: 300, y: 300 }), V.add(this.pos, { x: 300, y: 300 }), simulation.cycle - 5);
+                            DrawTools.lightning(V.add(this.pos, { x: -300, y: 300 }), V.add(this.pos, { x: 300, y: -300 }), simulation.cycle - 5);
+                        }
+                        if (!this.capped && cycle >= this.cap - 200) {
+                            const multCoeff = (cycle - this.cap + 200) * 0.4
+                            ctx.translate((Math.random() - 0.5) * multCoeff, (Math.random() - 0.5) * multCoeff);
+                        }
+                        ctx.shadowBlur = 20;
+                        ctx.lineWidth = 12;
+                        ctx.strokeStyle = (templePlayer.room2.cycles % 60 < 30) ? "#fff" : "#000";
+                        ctx.shadowColor = (templePlayer.room2.cycles % 60 < 30) ? "#fff" : "#000";
+                        DrawTools.arcOut(this.pos.x, this.pos.y, 100, 0, Math.PI * 2);
+                        if (templePlayer.room2.cycles <= 100) {
+                            for (let i = 0; i < this.ringNumber; i++) {
+                                if (cycle < i * 90 + 90) break;
+                                const ring = this.rings[i];
+                                ctx.shadowColor = `rgb(${ring.colour.join(",")})`;
+                                const opacity = this.capped ? 1 - 0.01 * templePlayer.room2.cycles : (cycle / 180 - i / 2 - 0.5);
+                                ctx.strokeStyle = `rgba(${ring.colour.join(",")}, ${Math.min(opacity, 1)})`;
+                                const radius = (this.capped ? 1 + 0.07 * templePlayer.room2.cycles : Math.sin(Math.min(cycle - i * 90 - 90, 45) / 90 * Math.PI)) * ring.radius;
+                                DrawTools.arcOut(this.pos.x, this.pos.y, radius, 0, Math.PI * 2);
+                            }
+                        }
+                        ctx.restore();
+                    });
+                }
+            },
+            room2Lightning: {
+                one: [{ x: -1400, y: -10400 }, { x: 1400, y: -8500 }],
+                two: [{ x: -1400, y: -8500 }, { x: 1400, y: -10400 }],
+                get isHeal() {
+                    return simulation.cycle % 360 < 180;
+                },
+                get oneEq() {
+                    return Equation.fromPoints(this.one[0], this.one[1]);
+                },
+                get twoEq() {
+                    return Equation.fromPoints(this.two[0], this.two[1]);
+                },
+                logic() {
+                    if (!isInBound(secondRoomSpawnBounds) || !templePlayer.room2.cycles) return;
+
+                    const playerbounds = Rect.fromBounds(player.bounds.min, player.bounds.max);
+                    if (playerbounds.hasLine(this.oneEq) || playerbounds.hasLine(this.twoEq)) {
+                        if (this.isHeal) {
+                            m.energy += 0.003;
+                        } else if (m.immuneCycle < m.cycle) {
+                            m.energy -= 0.003;
+                        }
+                    }
+                },
+                draw() {
+                    if (!isInBound(secondRoomBounds) || !templePlayer.room2.cycles) return;
+
+                    const colour = this.isHeal ? undefined : [0, 0, 0];
+                    DrawTools.lightning(...this.one, Math.floor(simulation.cycle / 15) * 15, 1, 9, colour);
+                    DrawTools.lightning(...this.two, Math.floor(simulation.cycle / 15) * 15, 2, 9, colour);
+                }
+            },
+            room2GeneratedPath: {
+                rects: (function() {
+                    const rects = [];
+                    for (let i = 0; i < 4; i++) {
+                        rects.push(new Rect(-1405 + (i & 1) * 200, -9700 + i * 300, 205, 30));
+                        rects.push(new Rect(1200 - (i & 1) * 200, -9700 + i * 300, 205, 30));
+                    }
+                    return rects;
+                })(),
+                logic() {
+                    if (templePlayer.room2.readyPathCycle && simulation.cycle - templePlayer.room2.readyPathCycle === 180) {
+                        for (const r of this.rects) {
+                            r.addToMap();
+                            addPartToMap();
+                            simulation.draw.setPaths();
+                        }
+                    }
+                },
+                draw() {
+                    if (templePlayer.room2.readyPathCycle && simulation.cycle - templePlayer.room2.readyPathCycle < 180) {
+                        ctx.fillStyle = "#fe79";
+                        for (const r of this.rects) {
+                            ctx.fillRect(r.pos.x, r.pos.y, r.width, r.height);
+                        }
+                    } else if (simulation.cycle - templePlayer.room2.readyPathCycle < 195) {
+                        for (const r of this.rects) {
+                            DrawTools.lightning(Objects.room2Initiator.pos, r.midPos, templePlayer.room2.readyPathCycle + 180);
+                        }
+                    }
+                }
+            },
+            room3Rotors: {
+                rotor1: (function() {
+                    const rotor = level.spinner(900, -13700, 200, 30);
+                    rotor.rotate = function() {
+                        Matter.Body.setAngularVelocity(this.bodyB, (this.bodyB.angularVelocity + 0.01) * 0.9)
+                    }
+                    return rotor;
+                })(),
+                rotor2: (function() {
+                    const rotor = level.spinner(2700, -13700, 200, 30);
+                    rotor.rotate = function() {
+                        Matter.Body.setAngularVelocity(this.bodyB, (this.bodyB.angularVelocity - 0.01) * 0.9)
+                    }
+                    return rotor;
+                })(),
+                logic() {
+                    this.rotor1.rotate();
+                    this.rotor2.rotate();
+                }
+            },
+            room3SlimePits: {
+                pit1: level.hazard(-100, -13400, 0, 0, 0.004),
+                pit2: level.hazard(3700, -13400, 0, 0, 0.004),
+                logic() {
+                    if (templePlayer.room2ToRoom3Anim >= 1320 && templePlayer.room2ToRoom3Anim <= 1570) {
+                        this.pit1.height = this.pit2.height = 300;
+                        this.pit1.max.y = this.pit2.max.y = -13100;
+                        this.pit1.width = this.pit2.width = templePlayer.room2ToRoom3Anim * 2 - 2640;
+                        this.pit1.max.x = this.pit1.min.x + this.pit1.width;
+                        this.pit2.min.x = this.pit2.max.x - this.pit2.width;
+                    }
+                    if (templePlayer.room3ToEndAnim) {
+                        this.pit1.height = this.pit1.width = 0;
+                        this.pit2.height = this.pit2.width = 0;
+                    }
+                },
+                draw() {
+                    this.pit1.query();
+                    this.pit2.query();
+                }
+            }
+        };
+        let templePlayer = {
+            room1: {
+                cycles: 300
+            },
+            room2: {
+                spawnInitiatorCycles: 0,
+                cycles: 0,
+                readyPathCycle: 0
+            },
+            stage: 1,
+            startAnim: 0,
+            room1ToRoom2Anim: 0,
+            room2ToRoom3Anim: 0,
+            room3ToEndAnim: 0,
+            initialTrapY: 0,
+            clearedCycle: 0,
+            drawExit: true
+        };
+
+        const RoomTransitionHandler = {
+            room0() {
+                if (templePlayer.startAnim <= 0) return;
+                templePlayer.startAnim++;
+                if (templePlayer.startAnim == 120) {
+                    makeLore("Not so fast.");
+                }
+                if (templePlayer.startAnim < 360) {
+                    trapPlayer(1000, templePlayer.initialTrapY);
+                } else {
+                    level.exit.x = 4500;
+                    level.exit.y = -2030;
+                    relocateTo(50, -2050);
+                    simulation.fallHeight = -1000;
+                    simulation.setZoom(1800);
+                    templePlayer.startAnim = -1;
+                    templePlayer.drawExit = false;
+                }
+            },
+            room1() {
+                if (templePlayer.room1ToRoom2Anim <= 0) return;
+                if (templePlayer.room1ToRoom2Anim === 1) {
+                    level.exit.x = -50;
+                    level.exit.y = -10030;
+                    makeLore("Pathetic.");
+                }
+                if (templePlayer.room1ToRoom2Anim === 121) {
+                    makeLore("You will never succeed.");
+                }
+                if (templePlayer.room1ToRoom2Anim >= 360 && templePlayer.room1ToRoom2Anim <= 720) {
+                    const factor = 200 - 200 * Math.cos((templePlayer.room1ToRoom2Anim / 120 - 3) * Math.PI);
+                    ctx.translate(factor, factor);
+                    Promise.resolve().then(() => {
+                        ctx.save();
+                        ctx.globalCompositeOperation = "color-burn";
+                        ctx.fillStyle = DrawTools.randomColours;
+                        DrawTools.updateRandomColours(5);
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.restore();
+                    });
+                }
+                if (templePlayer.room1ToRoom2Anim === 720) {
+                    makeLore("You are trying too hard.");
+                    relocateTo(0, -7050);
+                    simulation.fallHeight = -6000;
+                    templePlayer.stage = 2;
+                }
+                if (templePlayer.room1ToRoom2Anim === 960) {
+                    makeLore("I have mastered the understandings of the universe.");
+                }
+                if (templePlayer.room1ToRoom2Anim === 1200) {
+                    // Congrats, you discovered the actual words by looking at the source code. Are you happy now?
+                    const x = (
+                        ["a speck of dust", "an insignificant hindrance", "a tiny obstacle"]
+                    )[Math.floor(Math.random() * 3)].split("");
+                    for (let i = 0; i < x.length / 1.6; i++) {
+                        const randomIndex = Math.floor(Math.random() * x.length);
+                        if (x[randomIndex] !== " ") {
+                            x[randomIndex] = String.fromCharCode(Math.floor(Math.random() * 50) + 192);
+                        }
+                    };
+                    makeLore(`You are no more than ${x.join("")} to me.</h3></h2>`);
+                    relocateWIMPs(0, -10030);
+                }
+                templePlayer.room1ToRoom2Anim++;
+            },
+            room2() {
+                if (templePlayer.room2ToRoom3Anim <= 0) return;
+                if (templePlayer.room2ToRoom3Anim === 1) {
+                    level.exit.x = 3500;
+                    level.exit.y = -13130;
+                    makeLore("Do not try me.");
+                }
+                if (templePlayer.room2ToRoom3Anim === 180) {
+                    makeLore("I have absolute power over you.");
+                    canvas.style.filter = "hue-rotate(90deg)";
+                }
+                if (templePlayer.room2ToRoom3Anim === 360) {
+                    makeLore("You will not succeed...");
+                    canvas.style.filter = "invert(0.2)";
+                }
+                if (templePlayer.room2ToRoom3Anim === 420) {
+                    makeLore("<h6 style='display: inline-block'>...</h6>");
+                    canvas.style.filter = "invert(0.4)";
+                }
+                if (templePlayer.room2ToRoom3Anim > 480 && templePlayer.room2ToRoom3Anim <= 660) {
+                    canvas.style.filter = `sepia(${(templePlayer.room2ToRoom3Anim - 480) / 180}) invert(${0.5 + (templePlayer.room2ToRoom3Anim - 480) / 180})`;
+                }
+                if (templePlayer.room2ToRoom3Anim === 780) {
+                    makeLore("Do not interfere with me.");
+                    templePlayer.stage = 3;
+                    relocateTo(50, -13150);
+                    simulation.fallHeight = -10000;
+                    simulation.zoomTransition(1800);
+                    templePlayer.startAnim = -1;
+                    // Might be a bit harsh to the player if the WIMPs are involved in the third level
+                    for (let i = 0; i < mob.length; i++) {
+                        while (mob[i] && !mob[i].isWIMP) {
+                            mob[i].replace(i);
+                        }
+                    }
+                }
+                if (templePlayer.room2ToRoom3Anim > 780 && templePlayer.room2ToRoom3Anim <= 960) {
+                    canvas.style.filter = `sepia(${(960 - templePlayer.room2ToRoom3Anim) / 180}) invert(${(960 - templePlayer.room2ToRoom3Anim) / 180})`;
+                }
+                templePlayer.room2ToRoom3Anim++;
+            },
+            room3() {
+                if (templePlayer.room3ToEndAnim <= 0) return;
+                if (templePlayer.room3ToEndAnim === 1) {
+                    makeLore("No.");
+                }
+                if (templePlayer.room3ToEndAnim === 120) {
+                    makeLore("This cannot be.");
+                }
+                if (templePlayer.room3ToEndAnim === 240) {
+                    makeLore("Has my power failed me?");
+                }
+                if (templePlayer.room3ToEndAnim === 360) {
+                    makeLore("Was it worth it, destroying this place?");
+                }
+                if (templePlayer.room3ToEndAnim === 600) {
+                    makeLore("No one is greater than me.");
+                }
+                const text = "noone-";
+                for (let i = 0; i < 12; i++) {
+                    if (templePlayer.room3ToEndAnim === 720 + i * 20) {
+                        name = name.slice(0, -1);
+                        simulation.makeTextLog(`<span style="font-size: 1em"><span style="color: #f00">${name}:</span> &nbsp; ${text[i % 6]}</span>`);
+                        canvas.style.filter = `brightness(${1 - i / 22})`;
+                    }
+                }
+                if (templePlayer.room3ToEndAnim === 1060) {
+                    templePlayer.drawExit = true;
+                    for (let i = 0; i < 5 * tech.wimpCount; i++) {
+                        powerUps.spawn(level.exit.x + 100 * (Math.random() - 0.5), level.exit.y - 100 + 100 * (Math.random() - 0.5), "research", false);
+                    }
+                    canvas.style.filter = "";
+                }
+                templePlayer.room3ToEndAnim++;
+            },
+            end() {
+                if (!templePlayer.clearedCycle) return;
+                Promise.resolve().then(() => {
+                    ctx.save();
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.fillStyle = `rgba(0, 0, 0, ${(simulation.cycle - templePlayer.clearedCycle) / 300})`;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                });
+                if (simulation.cycle - templePlayer.clearedCycle > 420) level.nextLevel();
+            }
+        };
+        const LogicHandler = {
+            bounds() {
+                let isInBounds = false;
+                for (const b of bounds) {
+                    if (isInBound(b)) {
+                        isInBounds = true;
+                        break;
+                    }
+                }
+                if (!isInBounds) {
+                    m.damage(0.1 * simulation.difficultyMode);
+                    trapPlayer(level.enter.x, level.enter.y);
+                    simulation.makeTextLog("<span style='color: #f00'>" + name + "</span>: &nbsp; You thought I could let you get away with that?");
+                }
+            },
+            room0() {
+                // Block the player from entering the first seemingly innocuous exit
+                if ((m.pos.x > 1000) && templePlayer.startAnim === 0) {
+                    spawn.mapRect(1200, -500, 100, 600);
+                    templePlayer.initialTrapY = Math.min(player.position.y, -75);
+                    trapPlayer(1000, templePlayer.initialTrapY);
+
+                    addPartToMap();
+                    simulation.draw.setPaths();
+                    templePlayer.startAnim = 1;
+                }
+            },
+            room1() {
+                WaveHandler.room1();
+                Objects.altar.logic();
+            },
+            room2() {
+                room2SlimePit.logic();
+                Objects.room2Initiator.logic();
+                Objects.room2Lightning.logic();
+                Objects.room2GeneratedPath.logic();
+                WaveHandler.room2();
+            },
+            room3() {
+                Objects.room3Rotors.logic();
+                Objects.room3SlimePits.logic();
+                WaveHandler.room3();
+            },
+            exit() {
+                if (!templePlayer.drawExit) return;
+                if (player.position.x > level.exit.x &&
+                    player.position.x < level.exit.x + 100 &&
+                    player.position.y > level.exit.y - 150 &&
+                    player.position.y < level.exit.y - 40 &&
+                    player.velocity.y < 0.1 &&
+                    level.exitCount + (input.down ? 8 : 2) > 100) {
+                    if (templePlayer.stage === 1) {
+                        templePlayer.drawExit = false;
+                        level.exitCount = 0;
+                        templePlayer.room1ToRoom2Anim = 1;
+                    } else if (templePlayer.stage === 2) {
+                        templePlayer.drawExit = false;
+                        templePlayer.room2ToRoom3Anim = 1;
+                        level.exitCount = 0;
+                    } else {
+                        level.exitCount = 99 - (input.down ? 8 : 2);
+                        if (!templePlayer.clearedCycle) templePlayer.clearedCycle = simulation.cycle;
+                    }
+                }
+            }
+        };
+        const DrawHandler = {
+            // Bottom layer
+            base() {
+                // Draw base red background
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.fillStyle = color.map;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.restore();
+
+                // Draw the normal bg on the bounds
+                ctx.fillStyle = "#eab6af";
+                for (const b of bounds) {
+                    if (isInBound(b)) ctx.fillRect(b.pos.x + 2, b.pos.y + 2, b.width - 4, b.height - 4);
+                }
+            },
+            entrance() {
+                ctx.beginPath();
+                ctx.moveTo(level.enter.x, level.enter.y + 30);
+                ctx.lineTo(level.enter.x, level.enter.y - 80);
+                ctx.bezierCurveTo(level.enter.x, level.enter.y - 170, level.enter.x + 100, level.enter.y - 170, level.enter.x + 100, level.enter.y - 80);
+                ctx.lineTo(level.enter.x + 100, level.enter.y + 30);
+                ctx.lineTo(level.enter.x, level.enter.y + 30);
+                ctx.fillStyle = "#fca";
+                ctx.fill();
+            },
+            room1() {
+                if (!isInBound(firstRoomBounds)) return;
+
+                // Draw Cross
+                ctx.fillStyle = "#fed";
+                ctx.fillRect(2200, -3300, 200, 800);
+                ctx.fillRect(2000, -3100, 600, 200);
+
+                // Final boss-like spawn fire thing. Was it necessary? No!
+                const spawnFlameAngle = Math.min(Math.min(templePlayer.room1.cycles, 2520) % 600, 120) * Math.PI / 30 + Math.PI / 2;
+                DrawTools.flame([2300, -3000, 26, 4, "#f60", spawnFlameAngle], 7);
+
+                Objects.altar.drawBottom();
+            },
+            room2() {
+                if (!isInBound(secondRoomBounds)) return;
+
+                if (templePlayer.room2.cycles) {
+                    ctx.fillStyle = "#0006";
+                    ctx.fillRect(secondRoomBounds.pos.x + 2, secondRoomBounds.pos.y + 2, secondRoomBounds.width - 4, secondRoomBounds.height - 4);
+                }
+                room2SlimePit.draw();
+            },
+            room3() {
+                if (!isInBound(thirdRoomBounds)) return;
+                ctx.fillStyle = "#0006";
+                ctx.fillRect(thirdRoomBounds.pos.x + 2, thirdRoomBounds.pos.y + 2, thirdRoomBounds.width - 4, thirdRoomBounds.height - 4);
+                Objects.room3SlimePits.draw();
+            },
+            // Top layer
+            mobTrails() {
+                if (simulation.cycle % 4 === 0) {
+                    let newMobPositions = [];
+                    for (const i of mob) {
+                        if (!(i.isMACHO || i.isWIMP || i.isObstacle)) newMobPositions.push({ x: i.position.x, y: i.position.y });
+                    }
+                    mobPositionsQueue.shift();
+                    mobPositionsQueue.push(newMobPositions);
+                }
+                // Draw "holy" trails for mobs for no particular reason at all
+                ctx.strokeStyle = "#bae";
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 10; i++) {
+                    const p = mobPositionsQueue[i];
+                    for (const m of p) {
+                        DrawTools.holy(m.x, m.y, i / 2 + 10);
+                    }
+                }
+                ctx.shadowBlur = 0;
+            },
+            waveTimer() {
+                const roomConditions = [
+                    isInBound(firstRoomBounds) && templePlayer.room1.cycles < 2400,
+                    isInBound(secondRoomBounds) && templePlayer.room2.cycles > 0 && templePlayer.room2.cycles < 2160,
+                    isInBound(thirdRoomBounds) && templePlayer.room2ToRoom3Anim < 1320
+                ];
+                Promise.resolve(roomConditions).then(roomConditions => {
+                    // First Room
+                    if (roomConditions[0]) {
+                        ctx.save();
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.fillStyle = "#0004";
+                        ctx.fillRect(canvas.width2 - 288, 50, 576, 20);
+                        ctx.fillStyle = "#0cf";
+                        ctx.fillRect(canvas.width2 - 288, 50, 0.96 * (600 - templePlayer.room1.cycles % 600), 20);
+                        ctx.restore();
+                    }
+                    // Second Room
+                    if (roomConditions[1]) {
+                        ctx.save();
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.fillStyle = "#0004";
+                        ctx.fillRect(canvas.width2 - 288, 50, 576, 20);
+                        ctx.fillStyle = (Math.ceil(templePlayer.room2.cycles / 720) & 1) ? "#000" : "#e1d7ff";
+                        ctx.fillRect(canvas.width2 - 288, 50, 0.8 * (720 - templePlayer.room2.cycles % 720), 20);
+                        ctx.restore();
+                    }
+                    // Third Room
+                    if (roomConditions[2]) {
+                        ctx.save();
+                        ctx.setTransform(1, 0, 0, 1, 0, 0);
+                        ctx.fillStyle = "#0004";
+                        ctx.fillRect(canvas.width2 - 288, 50, 576, 20);
+                        ctx.fillStyle = "#000";
+                        ctx.fillRect(canvas.width2 - 288, 50, 1.6 * (1320 - templePlayer.room2ToRoom3Anim), 20);
+                        ctx.restore();
+                    }
+                });
+            },
+            room2Top() {
+                if (!isInBound(secondRoomBounds)) return;
+                Objects.room2Lightning.draw();
+                Objects.room2GeneratedPath.draw();
+                Objects.room2Initiator.draw();
+            }
+        };
+        const WaveHandler = {
+            room1() {
+                if (!isInBound(firstRoomBounds)) return;
+                if (templePlayer.room1.cycles === 0) powerUps.spawnStartingPowerUps(0, -2050);
+                templePlayer.room1.cycles++;
+                if (templePlayer.room1.cycles === 2400) {
+                    spawn.secondaryBossChance(2300, -2800);
+                    powerUps.addResearchToLevel();
+                }
+                if (templePlayer.room1.cycles % 600 === 0 && templePlayer.room1.cycles <= 2400) {
+                    const spawnAmt = Math.min(3 + Math.pow(simulation.difficulty / 1.7, 0.6), 10) + Math.floor(templePlayer.room1.cycles / 720);
+                    for (let i = 0; i < spawnAmt; i++) {
+                        if (Math.random() < 0.5 + 0.07 * simulation.difficulty) {
+                            spawn.randomMob(800 + Math.random() * 3e3, -2400 - Math.random() * 600, Infinity);
+                        }
+                    }
+                    spawn.randomMob(800 + Math.random() * 3e3, -2400 - Math.random() * 600, Infinity);
+                }
+                if (templePlayer.room1.cycles === 2520) {
+                    templePlayer.drawExit = true;
+                }
+            },
+            room2() {
+                if (!isInBound(secondRoomBounds)) return;
+                if (templePlayer.room2.spawnInitiatorCycles > Objects.room2Initiator.cap) {
+                    const randomSecondRoomBoss = [secondRoomSuckerBoss, secondRoomPlacerBoss];
+                    if (templePlayer.room2.cycles % 720 === 0 && templePlayer.room2.cycles <= 2160) {
+                        const isOdd = Math.floor(templePlayer.room2.cycles / 720) & 1;
+                        randomSecondRoomBoss[Math.floor(randomSecondRoomBoss.length * Math.random())](-600, -9800, isOdd);
+                        randomSecondRoomBoss[Math.floor(randomSecondRoomBoss.length * Math.random())](600, -9800, isOdd);
+                        randomSecondRoomBoss[Math.floor(randomSecondRoomBoss.length * Math.random())](0, -9800, !isOdd);
+                    }
+                    templePlayer.room2.cycles++;
+                    if (templePlayer.room2.cycles === 2400) {
+                        templePlayer.drawExit = true;
+                        templePlayer.room2.readyPathCycle = simulation.cycle;
+                    }
+                }
+            },
+            room3() {
+                if (templePlayer.room2ToRoom3Anim === 1320) {
+                    thirdRoomBoss(1800, -13700);
+                    for (let i = 0; i < 3; i++) {
+                        powerUps.spawn(m.spawnPos.x, m.spawnPos.y, "heal");
+                    }
+                }
+            }
+        };
+        const DrawTools = {
+            get randomColours() {
+                return `rgb(${this._randomColours.join(",")})`
+            },
+            _randomColours: [Math.random() * 255, Math.random() * 255, Math.random() * 255],
+            updateRandomColours(x = 0.8) {
+                for (let i = 0; i < this._randomColours.length; i++) {
+                    this._randomColours[i] = Math.max(Math.min(this._randomColours[i] + (this.randFact() * x * 2) - x, 255), 0);
+                }
+            },
+            randFact() {
+                return Math.random() * 0.8 + Math.sin(Date.now() / 300) * 0.2;
+            },
+
+            line(vecs) {
+                ctx.beginPath();
+                ctx.moveTo(vecs[0].x, vecs[0].y);
+                for (const v of vecs.slice(1)) ctx.lineTo(v.x, v.y);
+                ctx.stroke();
+            },
+            arc(...x) {
+                ctx.beginPath();
+                ctx.arc(...x);
+                ctx.fill();
+            },
+            arcOut(...x) {
+                ctx.beginPath();
+                ctx.arc(...x);
+                ctx.stroke();
+            },
+            flame(props, repeat) {
+                for (let i = 0; i < repeat; i++) this.singleFlame(...props);
+            },
+            singleFlame(x, y, size = 10, repeat = 3, color = "#f00", angle = Math.PI / 2) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                const path = [{ x, y }];
+                for (let i = 0; i < repeat; i++) {
+                    const randAng = (Math.random() - 0.5) * 2 + angle;
+                    const randLen = 2 * size + Math.random() * size;
+
+                    x += Math.cos(randAng) * randLen;
+                    y -= Math.sin(randAng) * randLen;
+                    path.push({ x, y })
+                }
+                DrawTools.line(path);
+            },
+            lightning(from, to, cycle, randomPRNGMult = 1, width = 8, color = [255, 240, 127]) {
+                const diff = simulation.cycle - cycle;
+                if (diff >= 15) return;
+                ctx.strokeStyle = `rgba(${color.join(",")},${(1 - diff / 15) * 255})`;
+                ctx.lineWidth = width * (1 - diff / 15);
+                ctx.shadowColor = `rgb(${color.join(",")})`;
+                ctx.shadowBlur = 20;
+                const path = [{ x: from.x, y: from.y }];
+                let vector = { x: from.x, y: from.y };
+                let distanceLeft = V.magnitude(V.sub(from, to));
+                const d = distanceLeft > 800 ? distanceLeft / 40 : 20;
+                const normalised = V.normalise(V.sub(to, from));
+                while (1) {
+                    const randOffset = rotateVector({ y: RNG(Math.floor(cycle * randomPRNGMult + distanceLeft)) * 2 * d - d, x: 0 }, normalised);
+                    const randLen = RNG(Math.floor(cycle * (randomPRNGMult + 1) + distanceLeft)) * d + d;
+                    distanceLeft -= randLen;
+                    if (distanceLeft <= 0) {
+                        path.push({ x: to.x, y: to.y });
+                        break;
+                    }
+                    vector = V.add(vector, V.mult(normalised, randLen));
+                    path.push({ x: vector.x + randOffset.x, y: vector.y + randOffset.y });
+                }
+                DrawTools.line(path);
+                ctx.shadowBlur = 0;
+            },
+            holy(x, y, size = 12) {
+                this.line([{ x, y: y - size }, { x: x - size, y },
+                    { x, y: y + size }, { x: x + size, y }, { x, y: y - size }
+                ]);
+            }
+        };
+
+        function RNG(x) {
+            x += Math.seed;
+            let start = Math.pow(x % 97, 4.3) * 232344573;
+            const a = 15485863;
+            const b = 521791;
+            start = (start * a) % b;
+            for (let i = 0; i < (x * x) % 90 + 90; i++) {
+                start = (start * a) % b;
+            }
+            return start / b;
+        }
+
+        function rotateVector(v, ang) {
+            const c = typeof ang === "number" ? { x: Math.cos(ang), y: Math.sin(ang) } : V.normalise(ang);
+            return { x: v.x * c.x - v.y * c.y, y: v.y * c.x + v.x * c.y };
+        }
+
+        function trapPlayer(x, y) {
+            setPosAndFreeze(player, { x, y });
+            const bLen = bullet.length;
+            for (let i = 0; i < bLen; i++) {
+                if (bullet[i].botType) setPosAndFreeze(bullet[i], V.add(player.position, { x: 100 * (RNG(i) - 0.5), y: 100 * (RNG(i + bLen) - 0.5) }));
+            }
+        }
+
+        function relocateTo(x, y) {
+            level.setPosToSpawn(x, y);
+            trapPlayer(x, y);
+            for (let i = 0; i < mob.length; i++) {
+                if (mob[i].isMACHO) {
+                    setPos(mob[i], { x, y });
+                    break;
+                }
+            }
+            m.resetHistory();
+        }
+        const distance = (a, b) => V.magnitude(V.sub(a, b));
+        const angle = (a, b) => Math.atan2(b.y - a.y, a.x - b.x);
+        const setPos = (a, b) => Matter.Body.setPosition(a, b);
+        const setVel = (a, b) => Matter.Body.setVelocity(a, b);
+        const freeze = a => setVel(a, { x: 0, y: 0 });
+        const setPosAndFreeze = (a, b) => {
+            setPos(a, b);
+            freeze(a);
+        };
+        const makeLore = (x, t) => simulation.makeTextLog(`<h2 style='color: #f00; display: inline-block'>${name}:</h2> &nbsp; <h3 style='display: inline-block'>${x}</h3>`, t);
+        level.custom = () => {
+            // All the logic gets handled here. How nice!
+            for (const i in LogicHandler) {
+                LogicHandler[i]();
+            }
+
+            // Animations and lore for things that seem like exits
+            for (const i in RoomTransitionHandler) {
+                RoomTransitionHandler[i]();
+            }
+
+            // Bottom layer graphics
+            DrawHandler.base();
+            DrawHandler.room1();
+            DrawHandler.room2();
+            DrawHandler.room3();
+            DrawHandler.entrance();
+            if (templePlayer.drawExit) level.exit.drawAndCheck();
+        };
+        level.customTopLayer = () => {
+            // Top layer graphics
+            DrawHandler.mobTrails();
+            Objects.altar.drawTop();
+            DrawHandler.waveTimer();
+            DrawHandler.room2Top();
+        };
+    },
+    dripp() {
+        simulation.makeTextLog(`<strong>dripp</strong> by <span class='color-var'>M. B.</span>`);
+
+        const door = level.door(780, -350, 15, 400, 265);
+        const buttonDoor = level.button(420, -10);
+        const boost = level.boost(130, -445);
+        const hazard = level.hazard(690, -1050, 10, 700, 0.4)
+        const hazard2 = level.hazard(2470, -1515, 162, 14, 0.4)
+        const hazard3 = level.hazard(740, -1050, 10, 700, 0.4)
+        const hazard4 = level.hazard(3400, -380, 350, 6, 0.2)
+        const hazard5 = level.hazard(3425, -1420, 400, 8, 0.2)
+        const slimePit = level.hazard(2250, -100, 2700, 200, 0.004, "hsla(160, 100%, 35%,0.75)")
+        const door2 = level.door(3131, -898, 40, 520, 522)
+        const buttonDoor2 = level.button(2495, -270)
+        const toggle = level.toggle(1463, -708, true)
+        const elevator = level.elevator(4310, -150, 200, 50, -1443, 0.0025, { up: 0.1, down: 0.2 })
+        const portal = level.portal({ //main portals
+            x: 2117,
+            y: -1560
+        }, -2 * Math.PI, { //up
+            x: -80,
+            y: -475
+        }, -Math.PI / 100) //up
+
+        const drip1 = level.drip(4100 + 1000 * Math.random(), -1900, 50, 100) // drip(x, yMin, yMax, period = 100, color = "hsla(160, 100%, 35%, 0.5)") {
+        const drip2 = level.drip(4100 + 1000 * Math.random(), -1900, 50, 207) // drip(x, yMin, yMax, period = 100, color = "hsla(160, 100%, 35%, 0.5)") {
+        const drip3 = level.drip(4100 + 1000 * Math.random(), -1900, 50, 133) // drip(x, yMin, yMax, period = 100, color = "hsla(160, 100%, 35%, 0.5)") {
+        const drip4 = level.drip(4100 + 1000 * Math.random(), -1900, 50, 157) // drip(x, yMin, yMax, period = 100, color = "hsla(160, 100%, 35%, 0.5)") {
+
+        level.custom = () => {
+            level.exit.drawAndCheck();
+
+            drip1.draw()
+            drip2.draw()
+            drip3.draw()
+            drip4.draw()
+            buttonDoor.query();
+            buttonDoor.draw();
+            if (buttonDoor.isUp) {
+                door.isClosing = true
+            } else {
+                door.isClosing = false
+            }
+            door.openClose();
+
+            buttonDoor2.query();
+            buttonDoor2.draw();
+            if (buttonDoor2.isUp) {
+                door2.isClosing = true
+            } else {
+                door2.isClosing = false
+            }
+            door2.openClose();
+
+            // shadow/shades builds  
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"
+            ctx.fillRect(3169, -900, 891, 580)
+            ctx.fillRect(417, -1057, 380, 730)
+            ctx.fillRect(930, -515, 207, 520)
+            ctx.fillRect(930, -1280, 207, 760)
+            ctx.fillRect(1220, -1280, 54, 800)
+            ctx.fillRect(1221, -1394, 451, 1398)
+            ctx.fillRect(1924, -800, 219, 674)
+            ctx.fillRect(2264, -1488, 214, 1550)
+            ctx.fillRect(2631, -1488, 201, 1550)
+            ctx.fillRect(2889, -930, 237, 1090)
+            ctx.fillRect(3124, -311, 957, 360)
+            ctx.fillRect(1919, -1480, 220, 700)
+            // ctx.fillRect(1768, -1200, 71, 500)
+            level.enter.draw();
+            elevator.move();
+            toggle.query();
+        };
+        level.customTopLayer = () => {
+            boost.query();
+            hazard.opticalQuery();
+            hazard2.opticalQuery();
+            hazard3.opticalQuery();
+            hazard4.opticalQuery();
+            hazard5.opticalQuery();
+            slimePit.query();
+            // slimePit.draw();
+            hazard.isOn = toggle.isOn
+            hazard3.isOn = toggle.isOn
+            portal[0].draw();
+            portal[1].draw();
+            portal[2].draw();
+            portal[2].query()
+            portal[3].query()
+        };
+        level.setPosToSpawn(0, -50); //normal spawn
+        level.exit.x = 1400;
+        level.exit.y = -1500;
+        spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20);
+        level.defaultZoom = 1800
+        simulation.zoomTransition(level.defaultZoom)
+        document.body.style.backgroundColor = "#d8dadf";
+
+        //builds   
+        spawn.mapRect(-100, 0, 1485, 100);
+        spawn.mapRect(-279, -750, 200, 850);
+        spawn.mapRect(1781, -125, 375, 75);
+        spawn.mapRect(1670, -100, 590, 200);
+        spawn.mapRect(2261, 50, 3100, 50);
+        spawn.mapRect(2420, -260, 300, 50);
+        spawn.bodyRect(235, -240, 50, 50, 1, spawn.propSLide)
+        spawn.mapRect(410, -1100, 400, 50);
+        spawn.mapRect(1220, -1470, 420, 80)
+        spawn.mapRect(927, -1325, 220, 50);
+        spawn.mapRect(4950, -200, 425, 375);
+        spawn.bodyRect(5200, -300, 100, 100);
+
+        //random builds
+        spawn.mapRect(2150, 50, 225, 50);
+
+        //large border walls
+        spawn.mapRect(-300, -2375, 6075, 475);
+        spawn.mapRect(-951, -2374, 675, 2476);
+        spawn.mapRect(-950, 100, 6950, 500);
+        spawn.mapRect(5300, -2374, 700, 2700);
+
+        // create enemies
+        spawn.randomMob(3000, -300, 0.5);
+        spawn.randomMob(1900, -1000, 0.5);
+        spawn.randomMob(2960, -800, 0.6)
+        spawn.randomMob(3500, -1700, 0.4)
+        spawn.randomMob(800, -1700, 0.6)
+        spawn.randomMob(100, -1150, 0.6)
+        spawn.randomMob(1095, -700, 0.6)
+
+        //powerUps    
+        powerUps.spawn(590, -200, "ammo")
+        powerUps.spawn(600, -200, "heal")
+        // powerUps.spawn(590, -200, "gun")
+        powerUps.spawnStartingPowerUps(590, -200);
+
+        // more builds
+        spawn.blockDoor(1230, -1490)
+        // spawn.blockDoor(728, -1130);
+        spawn.mapRect(-100, -380, 900, 50);
+        spawn.mapRect(-279, -1400, 200, 650);
+        spawn.mapRect(-279, -1900, 200, 650);
+        // spawn.mapRect(-100, -1900, 2300, 75);
+        // spawn.mapRect(2200, -1900, 1025, 75);
+        // spawn.mapRect(2700, -1900, 2000, 75);
+        spawn.mapRect(2270, -1530, 199, 50);
+        spawn.mapRect(2633, -1530, 199, 50)
+        // spawn.mapRect(4570, -1825, 125, 1925);
+        spawn.mapRect(3106, -400, 300, 50)
+        spawn.mapRect(3750, -400, 330, 50)
+        spawn.mapRect(3130, -1030, 930, 130);
+        spawn.mapRect(4015, -900, 46, 275);
+        spawn.blockDoor(4016, -400)
+        spawn.mapRect(3168, -1440, 290, 50);
+        spawn.mapRect(3771, -1440, 294, 50);
+        spawn.mapRect(3106, -355, 974, 42);
+        spawn.mapRect(3228, -1395, 834, 380);
+        spawn.mapRect(3129, -1350, 100, 325);
+        spawn.mapRect(3129, -1400, 175, 100);
+        spawn.mapRect(3129, -1437, 125, 75);
+        spawn.mapRect(1382, 0, 295, 100);
+        spawn.mapRect(1600, -50, 560, 85);
+        spawn.mapRect(2264, -945, 220, 50);
+        spawn.mapRect(1925, -800, 220, 50);
+        spawn.mapRect(1390, -700, 260, 50);
+        spawn.mapRect(927, -520, 220, 50);
+        spawn.mapRect(2894, -948, 300, 50)
+        spawn.mapRect(1230, -1825, 440, 81);
+        spawn.mapRect(1616, -1750, 54, 360);
+        spawn.mapRect(3128, -1440, 50, 50);
+        spawn.mapRect(1705, -120, 125, 75);
+        spawn.mapRect(1550, -25, 150, 50);
+        spawn.mapRect(1628, -75, 100, 50);
+        spawn.mapRect(1729, -130, 650, 75);
+        //ground for blue portal
+        spawn.mapRect(1917, -1484, 300, 50);
+        spawn.mapRect(1917, -1950, 200, 325);
+        spawn.mapRect(1917, -1825, 50, 375);
+
+        //split
+        spawn.mapRect(1221, -1420, 57, 465);
+        spawn.mapRect(1221, -634, 57, 450);
+        spawn.bodyRect(1227, -105, 42, 189, 1, spawn.propSlide)
+        // spawn.mapRect(1770, -1900, 70, 750);
+        spawn.mapRect(1770, -780, 70, 400)
+        spawn.bodyRect(1783, -289, 38, 250, 1, spawn.propSlide)
+        if (simulation.difficulty > 1) spawn.randomLevelBoss(4800, -750);
+        spawn.secondaryBossChance(4700, -1500)
+
+        powerUps.addResearchToLevel() //needs to run after mobs are spawned
+    },
+    biohazard() {
+        // MAP BY INOOBBOI AND THESHWARMA
+        simulation.makeTextLog(`<strong>biohazard</strong> by <span class='color-var'>INOOBBOI</span> and <span class='color-var'>THESHWARMA</span>`);
+
+        // set here for the cutscene later
+        level.setPosToSpawn(-2800, -150)
+
+        // set up cutscenes
+        simulation.cutscene = (locations, speed, stay, xPos = m.pos.x, yPos = m.pos.y) => {
+            // locations: an array of location vectors, reversed for the pop ahead
+            locations.reverse()
+            // speed: the speed of the cutscene transition (0 to 1)
+            // stay: how much to stay in the destination (ticks)
+            // xPos & yPos: the initial location, also used as the current location
+
+            // start by disabling the default camera draw. Don't worry, it's backed up
+            const camera = simulation.camera
+            // create a new camera function
+            simulation.camera = () => {
+                ctx.save()
+                ctx.translate(canvas.width2, canvas.height2) //center
+                ctx.scale(simulation.zoom, simulation.zoom)
+                const xScaled = canvas.width2 - xPos
+                const yScaled = canvas.height2 - yPos
+                ctx.translate(-canvas.width2 + xScaled, -canvas.height2 + yScaled) //translate
+            }
+
+            // and set a restoring function
+            const restore = () => (simulation.camera = camera)
+
+            // then choose the next destination. There should be always at least one destination,
+            // if there isn't there's no point checking, the game should and will crash
+            let dest = locations.pop()
+            // animate the camera
+            const lerp = (first, second, percent) => first * (1 - percent) + second * percent
+            const speedDelta = speed / 5
+            // wait timer
+            let wait = 0
+            // polls the animation, should be called every tick
+            const poll = () => {
+                // update position
+                xPos = lerp(xPos, dest.x, speedDelta)
+                yPos = lerp(yPos, dest.y, speedDelta)
+                // if position is close enough, wait and go to the next position
+                const TOO_CLOSE = 100
+                if (Math.abs(dest.x - xPos) < TOO_CLOSE && Math.abs(dest.y - yPos) < TOO_CLOSE) {
+                    // wait for a bit
+                    if (++wait > stay) {
+                        // if there is another target, reset the wait timer and go there
+                        // otherwise end the cutscene
+                        wait = 0
+                        if (!(dest = locations.pop())) {
+                            // no more locations! End
+                            restore()
+                            return true
+                        }
+                    }
+                }
+                // early return if the player skips by fielding
+                if (input.field) {
+                    restore()
+                    return true
+                }
+                return false
+            }
+            return poll
+        }
+
+        const boost1 = level.boost(-1400, -100, 900)
+        const boost2 = level.boost(500, -900, 2500)
+        const boost3 = level.boost(4200, -100, 900)
+        const boost4 = level.boost(2200, -900, 2500)
+
+        const toggle = level.toggle(1340, -600, false, true)
+
+        let bossInit = false
+
+        const cutscenePoll = simulation.cutscene([{ x: 230, y: -2700 }, { x: 3500, y: -1400 }, { x: 1450, y: -1150 }, m.pos], 0.1, 10)
+        let hasEnded = false
+
+        // ** PROPS ** 
+        // create some drips
+        const rndInRange = (min, max) => Math.random() * (max - min) + min
+
+        const amount = Math.round(5 + 20 * Math.random())
+        const drips = []
+        for (let i = 0; i < amount; i++) {
+            const locX = rndInRange(-2000, 4800)
+            drips.push(level.drip(locX, -3100, 1500, 200 + Math.random() * 500))
+        }
+
+        // a barrel of radioactive waste, which can drop ammo and heals
+        const barrelMob = (x, y, dirVector) => {
+            const MAX_WIDTH = 150
+            const personalWidth = MAX_WIDTH / 2
+            mobs.spawn(x, y, 4, personalWidth, 'rgb(232, 191, 40)')
+            const me = mob[mob.length - 1]
+            // steal some vertices
+            const betterVertices = Matter.Bodies.rectangle(x, y, personalWidth, personalWidth * 1.7).vertices
+            me.vertices = betterVertices
+            me.collisionFilter.mask = cat.player | cat.map | cat.body | cat.mob | cat.bullet
+            me.g = simulation.g
+            me.leaveBody = me.isDropPowerUp = false
+            me.do = function() {
+                this.gravity()
+                // apply shock damage when touching the map, if it's fast
+                if (this.speed > 5) {
+                    const collision = Matter.Query.collides(this, map)
+                    if (collision.length > 0) {
+                        // on collision reduce health
+                        this.health = this.health - this.speed / 250
+                        // die when it's too low, doesn't register for some reason
+                    }
+                }
+                // becomes more radioactive as it gets damaged!
+                this.fill = `rgb(${232 * this.health}, 191, 40)`
+            }
+
+            me.onDeath = function() {
+                const END = Math.floor(input.down ? 10 : 7)
+                const totalBullets = 10
+                const angleStep = (input.down ? 0.4 : 1.3) / totalBullets
+                let dir = m.angle - (angleStep * totalBullets) / 2
+                for (let i = 0; i < totalBullets; i++) {
+                    //5 -> 7
+                    dir += angleStep
+                    const me = bullet.length
+                    bullet[me] = Bodies.rectangle(
+                        this.position.x + 50 * Math.cos(this.angle),
+                        this.position.y + 50 * Math.sin(this.angle),
+                        17,
+                        4,
+                        b.fireAttributes(dir)
+                    )
+                    const end = END + Math.random() * 4
+                    bullet[me].endCycle = 2 * end + simulation.cycle
+                    const speed = (25 * end) / END
+                    const dirOff = dir + (Math.random() - 0.5) * 3
+                    Matter.Body.setVelocity(bullet[me], {
+                        x: speed * Math.cos(dirOff),
+                        y: speed * Math.sin(dirOff)
+                    })
+                    bullet[me].onEnd = function() {
+                        b.explosion(
+                            this.position,
+                            150 + (Math.random() - 0.5) * 40
+                        ) //makes bullet do explosive damage at end
+                    }
+                    bullet[me].beforeDmg = function() {
+                        this.endCycle = 0 //bullet ends cycle after hitting a mob and triggers explosion
+                    }
+                    bullet[me].do = function() {}
+                    Composite.add(engine.world, bullet[me]) //add bullet to world
+                }
+                // barrels drop a ton of ammo and some heals, scales up with difficulty because I have mercy
+                const amount = ~~(5 * Math.random() * simulation.difficulty / 10)
+                for (let i = 0; i < amount; i++) {
+                    powerUps.spawn(this.position.x, this.position.y, 'ammo', true)
+                    if (Math.random() > 0.7) {
+                        powerUps.spawn(this.position.x, this.position.y, 'heal', true)
+                    }
+                }
+            }
+            Matter.Body.rotate(me, Math.random() * Math.PI)
+            Matter.Body.setVelocity(me, dirVector)
+        }
+
+        // creates a platform with shadow
+        const platformShadow = (x, y, width, height, shadowList) => {
+            // faster than making manual shadows... Why not just calculate them semi-realsitically?
+            // the shadows are calculated on the object creation, so if you add map blocks it won't update.
+            // shadowList is an array of shadows that'll be rendered. When the platform shadow is ready,
+            // it is added to the list.
+            // some helper functions first
+            const perpCollision = point => {
+                // takes a point, and finds a collision with the map downwards
+                // the end of the ray, 3000 units down
+                const lowerPoint = Vector.add(point, { x: 0, y: 3000 })
+                // the destination point. If a collision was not found, then it defaults to some
+                // arbiterary point 3000 units down.
+                let dest = lowerPoint
+                for (const mapBody of map) {
+                    const check = simulation.checkLineIntersection(point, lowerPoint, mapBody.vertices[0], mapBody.vertices[1])
+                    // a collision was found
+                    if (check.onLine1 && check.onLine2) {
+                        dest = { x: check.x, y: check.y }
+                        break
+                    }
+                }
+                return dest
+            }
+            const boundsToRectangle = (firstBound, secondBound) => {
+                // takes two bounds and returns an (x, y, width, height) rectangle. The first one
+                // must be the top left, and the second one must be the bottom right
+                // sub to find the width and height
+                const width = Math.abs(firstBound.x - secondBound.x)
+                const height = Math.abs(firstBound.y - secondBound.y)
+                // compile to an object
+                return { x: firstBound.x, y: firstBound.y, width, height }
+            }
+            // create the actual platform
+            spawn.mapRect(x, y, width, height)
+            const me = map[map.length - 1]
+            // the bottom vertices are the third and fourth ones
+            const first = me.vertices[3]
+            const second = me.vertices[2]
+            // cast shadows to find the last shadow location.
+            // iterate over all map objects, and check for collisions between a perpendicular ray
+            // cast from the vertex down to the map object's top panel
+            // const firstDown = perpCollision(first) // not needed in a rectangle settings
+            const secondDown = perpCollision(second)
+            // possible TODO: make it multirect for efficiency
+            // create a single rectangle and return
+            shadowList.push(boundsToRectangle(first, secondDown))
+        }
+
+        // cages with mobs, One of them holds the boss pre mutation
+        const cage = (x, y, maxChainLength, drawList, mobType = null, isTheBoss = false) => {
+            // the drawList is an array that the drawing function is added to
+            // if the cage containing the boss it has a 50% chance to just not spawn. Spices things a bit
+            if (!isTheBoss && Math.random() > 0.5) {
+                return
+            }
+            if (!mobType) {
+                // if mob type is null, then it picks a random mob
+                mobType = spawn.fullPickList[~~(Math.random() * spawn.fullPickList.length)]
+            }
+            // create the chain length, must take into account the radius of the mob.
+            // therefore, it'll create a pseudo mob of that type, take it radius and instantly kill it
+            const chainLength = maxChainLength / 5 + maxChainLength * Math.random()
+
+            // spawn and insantly kill a mob of the same type to get the radius.
+            // this is used to prevent spawning the mob too short, it's a horrible
+            // solution but it works
+            spawn[mobType](0, 0)
+            mob[mob.length - 1].leaveBody = mob[mob.length - 1].isDropPowerUp = false
+            const radius = mob[mob.length - 1].radius
+            mob[mob.length - 1].alive = false
+            // spawn the mob. Disable shields first
+            spawn.allowShields = false
+            spawn[mobType](x, y + chainLength + radius * 2)
+            const trappedMob = mob[mob.length - 1]
+            // destroy its mind so it won't attack
+            trappedMob.do = () => {}
+            // spawn the cage
+            mobs.spawn(x, y + chainLength + radius * 2, 4, trappedMob.radius + 50, 'rgba(150, 255, 150, 0.3)')
+            const cage = mob[mob.length - 1]
+            cage.g = simulation.g
+            cage.do = function() {
+                this.gravity()
+            }
+            // label it
+            cage.label = 'Cage'
+            // a special orb when hit
+            let damageTick = 0
+            cage.onDamage = (dmg) => {
+                // add some damage ticks, if the trapped mob is still alive.
+                // activating the boss by this method is almost impossible, since you need 10x damage
+                if (trappedMob.alive) damageTick += ~~(isTheBoss ? 5 * dmg : 50 * dmg)
+            }
+            // collision filter
+            trappedMob.collisionFilter.mask = cage.collisionFilter.mask = cat.player | cat.map | cat.bullet
+            // constrain together
+            spawn.constrain2AdjacentMobs(2, 0.05, false)
+            // move them to be together
+            trappedMob.position = Vector.clone(cage.position) // make sure you clone... Otherwise........
+            // invincibility, make homing bullets not hit these, remove health bar
+            trappedMob.health = cage.health = Infinity
+            trappedMob.isBadTarget = cage.isBadTarget = true
+            trappedMob.showHealthBar = cage.showHealthBar = false
+            trappedMob.leaveBody = trappedMob.isDropPowerUp = cage.leaveBody = trappedMob.isDropPowerUp = false
+            // cross all edges of the cage with the rope, and see where it collides. Attach the rope there
+            const verts = cage.vertices
+            // the crossing location, doesn't stay null
+            let cross = null
+            for (let i = 0; i < verts.length; i++) {
+                // iterate over all vertices to form lines
+                const v1 = verts[i]
+                const v2 = verts[(i + 1) % verts.length]
+                const result = simulation.checkLineIntersection(cage.position, { x, y }, v1, v2)
+                if (result.onLine1 && result.onLine2) {
+                    // both lines cross!
+                    cross = result
+                    break
+                }
+            }
+
+            if (!cross) {
+                // for some odd reason, sometimes it never finds a collision. I have no idea why
+                // just default to the center then
+                console.error("Couldn't find a cross... Origin: ", { x, y }, " center: ", cage.position, ' vertices: ', cage.vertices)
+                cross = cage.position
+            }
+            // create the rope
+            const rope = Constraint.create({
+                pointA: {
+                    x,
+                    y
+                },
+                // offset the point be in the attachment point
+                pointB: Vector.sub(cross, cage.position),
+                bodyB: cage,
+                // the longer the rope, the looser it is
+                stiffness: Math.max(0.0005 - chainLength / 10000000, 0.00000001),
+                length: chainLength
+            })
+            Matter.Composite.add(engine.world, rope)
+            // create and return a function for drawing the rope
+            const draw = () => {
+                // draw a little recantagle at the base
+                ctx.fillStyle = color.map
+                ctx.fillRect(x - 20, y - 5, 40, 25)
+                // if the cage was destroyed... Do nothing beyond
+                if (!cage.alive) {
+                    return
+                }
+                // draw the rope
+                ctx.beginPath()
+                ctx.moveTo(x, y)
+                // line to the crossing point
+                // ctx.lineTo(cons[i].bodyB.position.x, cons[i].bodyB.position.y);
+                ctx.lineTo(cage.position.x + rope.pointB.x, cage.position.y + rope.pointB.y);
+                ctx.lineWidth = 7
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)'
+                ctx.stroke()
+                // now draw a mystic hit orb if touched
+                if (damageTick) damageTick-- // reduce the ticks
+                ctx.beginPath()
+                ctx.arc(cage.position.x, cage.position.y, cage.radius + 30, 0, Math.PI * 2)
+                ctx.lineWidth = 10
+                ctx.fillStyle = `rgba(255, 0, 0, ${Math.min(1, damageTick / 2000)})`
+                ctx.strokeStyle = `rgba(255, 100, 0, ${Math.min(1, damageTick / 1000)})`
+                ctx.setLineDash([125 * Math.random(), 125 * Math.random()])
+                ctx.stroke()
+                ctx.setLineDash([])
+                ctx.fill()
+                // if it's the boss, draw sucking arcs
+                if (isTheBoss && bossInit) {
+                    for (const entity of mob) {
+                        // suck the health of all mobs
+                        // I hate string manipulation in control flow but heh
+                        if (entity.alive) {
+                            ctx.beginPath()
+                            ctx.moveTo(entity.position.x, entity.position.y)
+                            ctx.lineTo(trappedMob.position.x, trappedMob.position.y)
+                            ctx.lineWidth = 10
+                            ctx.strokeStyle = 'rgba(38, 0, 255, 0.67)'
+                            ctx.stroke()
+                            // damage the mob
+                            entity.damage(1)
+                            // damage itself bonus
+                            cage.damage(1)
+                        }
+                    }
+                    cage.damage(5)
+                }
+
+                // ok if it's too much, explode
+                if (damageTick > 2000) {
+                    b.explosion(cage.position, cage.radius * 10)
+                    // die a silent death
+                    trappedMob.alive = cage.alive = false
+                    damageTick = 0
+                    if (isTheBoss) {
+                        // become the real boss
+                        geneticBoss(trappedMob.position.x, trappedMob.position.y)
+                    }
+                }
+            }
+            // restore the shields
+            spawn.allowShields = true
+            // add the drawing function
+            drawList.push(draw)
+        }
+
+        // platform shadows
+        const shadows = []
+        // cages
+        const cages = []
+
+        level.custom = () => {
+            level.exit.drawAndCheck() //draws the exit
+            level.enter.draw() //draws the entrance
+
+            player.force.y -= player.mass * simulation.g * 0.25 //this gets rid of some gravity on player
+
+            // if the cutscene is yet to end, continue polling
+            if (!hasEnded) {
+                hasEnded = cutscenePoll()
+            }
+
+            for (const drip of drips) drip.draw()
+            // throw some barrels after the boss spawns
+            if (Math.random() > 0.999 && bossInit && !hasEnded) {
+                const spawnLocs = [-1415, -30, 1345, 2815, 4285]
+                // const randVec = Vector.mult({ x: Math.cos(randAngle), y: Math.sin(randAngle) }, Math.random() * 15)
+                barrelMob(spawnLocs[~~(spawnLocs.length * Math.random())], -4200, { x: 0, y: 0 })
+            }
+
+            // platform shadow
+            ctx.beginPath()
+            for (const shadow of shadows) {
+                ctx.rect(shadow.x, shadow.y, shadow.width, shadow.height)
+            }
+            ctx.fillStyle = 'rgba(0,10,30,0.1)'
+            ctx.fill()
+
+            // player pressed lever
+            if (toggle.isOn && !bossInit) {
+                bossInit = true
+            }
+            // draw the cage
+        } //for dynamic stuff that updates while playing that is one Z layer below the player
+
+        level.customTopLayer = () => {
+            boost1.query()
+            boost2.query()
+            boost3.query()
+            boost4.query()
+            toggle.query()
+
+            // shadow holes
+            ctx.fillStyle = 'rgba(68, 68, 68,0.95)'
+            ctx.fillRect(-1450 - 10, -4350, 150 + 20, 1250)
+            ctx.fillRect(-50 - 10, -4350, 150 + 20, 1250)
+            ctx.fillRect(1325 - 10, -4350, 150 + 20, 1250)
+            ctx.fillRect(2800 - 10, -4350, 150 + 20, 1250)
+            ctx.fillRect(4275 - 10, -4350, 150 + 20, 1250)
+
+            for (const drawCage of cages) {
+                drawCage()
+            }
+        } //for dynamic stuff that updates while playing that is one Z layer above the player
+
+        const anotherBoss = (x, y) => {
+            if (tech.isDuplicateBoss && Math.random() < tech.duplicationChance()) {
+                tech.isScaleMobsWithDuplication = true
+                spawn.historyBoss(x, y)
+                tech.isScaleMobsWithDuplication = false
+            } else if (tech.isResearchBoss) {
+                if (powerUps.research.count > 3) {
+                    powerUps.research.changeRerolls(-4)
+                    simulation.makeTextLog(
+                        `<span class='color-var'>m</span>.<span class='color-r'>research</span> <span class='color-symbol'>-=</span> 4<br>${powerUps.research.count}`
+                    )
+                } else {
+                    tech.addJunkTechToPool(0.49)
+                }
+                spawn.historyBoss(x, y)
+            }
+        }
+
+        //GENETICBOSS
+        function drawEnergyBar(mob) {
+            if (mob.seePlayer.recall && mob.energy > 0) {
+                const h = mob.radius * 0.3
+                const w = mob.radius * 2
+                const x = mob.position.x - w / 2
+                const y = mob.position.y - w * 0.9
+                ctx.fillStyle = 'rgba(100, 100, 100, 0.3)'
+                ctx.fillRect(x, y, w, h)
+                ctx.fillStyle = '#0cf'
+                ctx.fillRect(x, y, w * mob.energy, h)
+            }
+        }
+
+        function generateGenome() {
+            // creates a random genome and returns it
+            const genome = {
+                density: Math.random() * 0.001,
+                size: 15 + Math.random() * 15,
+                speed: Math.random() * 0.1,
+                // color and vertex properties are "trash" genes as they don't really contribute to the orb
+                color: [Math.random() * 255, Math.random() * 255, Math.random() * 255, 50 + Math.random() * 205],
+                vertexCount: Math.floor(Math.random() * 5) + 3,
+                // TODO fix possible concaving
+                vertexOffset: null // placeholder
+            }
+            // initialized here as it depends on vertexCount. I could use `new function()` but nah.
+            genome.vertexOffset = Array(genome.vertexCount)
+                .fill()
+                .map(() => ({ x: Math.random() - 0.5, y: Math.random() - 0.5 }))
+            return genome
+        }
+
+        function mutateGenome(genome) {
+            // takes an existing genome and applies tiny changes
+            const randomInRange = (min, max) => Math.random() * (max - min) + min
+            const tinyChange = x => randomInRange(-x, x)
+
+            const vertexMutator = x => ({ x: x.x + tinyChange(0.5), y: x.y + tinyChange(0.5) })
+            // mutates a genome and returns the mutated version.
+            const newGenome = {
+                density: genome.density + tinyChange(0.0005),
+                size: genome.size + tinyChange(5),
+                speed: genome.speed + tinyChange(0.05),
+                color: genome.color.map(x => (x + tinyChange(10)) % 255), // wrap around
+                vertexCount: Math.max(genome.vertexCount + Math.round(tinyChange(1)), 3),
+                vertexOffset: genome.vertexOffset.map(vertexMutator)
+            }
+            if (genome.vertexOffset.length < newGenome.vertexCount) {
+                const vo = newGenome.vertexOffset
+                vo.push(vertexMutator(vo[~~(vo.length * Math.random())]))
+            } else if (genome.vertexOffset.length > newGenome.vertexCount) {
+                newGenome.vertexOffset.pop()
+            }
+
+            return newGenome
+        }
+
+        function calculateGenomeCost(genome) {
+            // calculates the cost of a genome and returns it. The cost is used to
+            // determine how "costly" the genome is to make, and after the orb's life ends it
+            // is used together with the orb success score to determine the fittest orb.
+            const score = (1 / (genome.density * genome.size * genome.speed)) * 0.000001
+            return score
+        }
+        // distance functions
+        const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+        const dist = (a, b) => Math.sqrt(dist2(a, b))
+
+        // ** MAP SPECIFIC MOBS **
+        function energyTransferBall(origin, target, boss, charge) {
+            // transports energy to the boss
+            // when the boss is hit by it, how much of the energy stored the boss actually recives
+            const ENERGY_TRANSFER_RATE = 80 /*%*/
+            // add 1 to the active ball list
+            boss.activeBalls++
+            const color = `rgba(${150 + 105 * charge}, 81, 50, 0.6)`
+            mobs.spawn(origin.x, origin.y, 12, 20 + 20 * charge, color)
+            const me = mob[mob.length - 1]
+            me.end = function() {
+                simulation.drawList.push({
+                    // some nice graphics
+                    x: this.position.x,
+                    y: this.position.y,
+                    radius: this.radius,
+                    color: '#f3571d',
+                    time: ~~(Math.random() * 20 + 10)
+                })
+                // on death spawn and explode a bomb
+                if (Math.random() > 0.95) {
+                    spawn.bomb(this.position.x, this.position.y, this.radius, this.vertices.length)
+                    mob[mob.length - 1].death()
+                }
+                // remove 1 from the active ball list
+                boss.activeBalls--
+                this.death()
+            }
+            me.collisionFilter.mask = cat.player | cat.map
+            // me.onHit = this.end
+            me.life = 0
+            me.isDropPowerUp = false
+            me.leaveBody = false
+            me.do = function() {
+                // die on collision with the map
+                if (Matter.Query.collides(this, map).length > 0) {
+                    this.end()
+                }
+                // die if too much time passes. Stronger bullets explode earlier
+                if (++this.life > 200 - charge * 100) {
+                    this.end()
+                }
+                // if the orb collides with the boss, die but give energy to the boss
+                if (Matter.Query.collides(this, [boss]).length > 0) {
+                    boss.energy = Math.min(charge * (ENERGY_TRANSFER_RATE / 100) + boss.energy, 1)
+                    // also make the boss fire once regardless of energy
+                    boss.spawnOrbs()
+                    this.end()
+                }
+                const movement = Vector.normalise(Vector.sub(target, origin))
+                Matter.Body.setVelocity(this, {
+                    x: this.velocity.x + movement.x,
+                    y: this.velocity.y + movement.y
+                })
+                // nice graphics
+                simulation.drawList.push({
+                    x: this.position.x,
+                    y: this.position.y,
+                    radius: this.radius,
+                    color: '#e81e1e',
+                    time: 3
+                })
+                simulation.drawList.push({
+                    x: this.position.x,
+                    y: this.position.y,
+                    radius: this.radius,
+                    color: '#e87f1e',
+                    time: 6
+                })
+                simulation.drawList.push({
+                    x: this.position.x,
+                    y: this.position.y,
+                    radius: this.radius,
+                    color: '#e8e41e',
+                    time: 9
+                })
+            }
+            me.onDamage = me.end
+        }
+
+        function energyBeacon(x, y, parentBoss) {
+            // an unmoving beacon that charges the genetic boss with energy either stolen
+            // from the player or generated. That energy is used to create stronger mobs.
+            mobs.spawn(x, y, 3, 50, '') // default color, changed an instant later
+            const me = mob[mob.length - 1]
+            me.laserRange = 500
+            me.leaveBody = false
+            me.isDropPowerUp = false
+            // custom variables
+            // max energy is 1
+            me.energy = 0
+            me.seed = simulation.cycle // seed to make sure this mob is unique render wise
+            me.chargeTicks = 0 // used to time charging the boss
+            me.bossPos = null // the position that the mob remembers when charging
+            me.density = me.density * 2
+            Matter.Body.setDensity(me, 0.0022 * 3 + 0.0002 * Math.sqrt(simulation.difficulty)) //extra dense
+            me.do = function() {
+                // if the boss is dead, die
+                if (!parentBoss.alive) {
+                    this.death()
+                }
+                // slowly rotate
+                Matter.Body.setAngularVelocity(this, 0.01)
+                this.fill = `rgba(${this.energy * 255}, 29, 136, 0.80)`
+                this.seePlayerCheck()
+                // steal energy from player
+                // this.harmZone() // regular harmZone
+                // custom effects on top of that
+                if (this.distanceToPlayer() < this.laserRange) {
+                    if (m.immuneCycle < m.cycle) {
+                        // suck extra energy from the player if it's in range
+                        if (m.energy > 0.1 && this.energy < 1 - 0.012) {
+                            m.energy -= 0.012
+                            this.energy += 0.012
+                        }
+                        // special "sucking" graphics
+                        ctx.beginPath()
+                        ctx.moveTo(this.position.x, this.position.y)
+                        ctx.lineTo(m.pos.x, m.pos.y)
+                        ctx.lineWidth = 3 + Math.abs(Math.sin((simulation.cycle + this.seed) / 100)) * 2
+                        ctx.strokeStyle = `rgb(${(
+							Math.abs(Math.sin((simulation.cycle + this.seed + 100) / 100)) * 255
+						).toFixed(3)}, 204, 255)`
+                        ctx.setLineDash([125 * Math.random(), 125 * Math.random()])
+                        ctx.stroke()
+                        ctx.setLineDash([])
+                    }
+                }
+                // if the mob's energy is at least 50% full, try to send that energy to the boss.
+                // don't send that energy yet if more than 5 other transfer balls are active
+                if (this.energy > 0.5 && parentBoss.energy < 1 && parentBoss.activeBalls <= 5 && this.chargeTicks === 0) {
+                    const seesBoss = Matter.Query.ray(map, this.position, parentBoss.position).length === 0
+                    if (seesBoss) {
+                        this.chargeTicks = 100
+                        this.bossPos = Vector.clone(parentBoss.position)
+                    }
+                }
+                if (this.chargeTicks > 0) {
+                    if (--this.chargeTicks === 0) {
+                        // spawn the orb
+                        const location = Vector.add(
+                            Vector.mult(Vector.normalise(Vector.sub(this.bossPos, this.position)), this.radius * 3),
+                            this.position
+                        )
+                        energyTransferBall(location, this.bossPos, parentBoss, this.energy)
+                        this.energy = 0
+                    }
+                    // create a beam and aim it at the bossPos
+                    ctx.beginPath()
+                    ctx.moveTo(this.position.x, this.position.y)
+                    ctx.lineTo(this.bossPos.x, this.bossPos.y)
+                    ctx.lineWidth = 10 + Math.abs(Math.sin((simulation.cycle + this.seed) / 100)) * 5
+                    ctx.strokeStyle = `rgb(${(
+						Math.abs(Math.sin((simulation.cycle + this.seed + 100) / 100)) * 255
+					).toFixed(3)}, 204, 255)`
+                    ctx.setLineDash([125 * Math.random(), 125 * Math.random()])
+                    ctx.stroke()
+                    ctx.setLineDash([])
+                }
+                // generate (0.15 * difficulty / 4)% energy per tick
+                if (this.energy < 1) this.energy += 0.0015 * (simulation.difficulty / 4)
+                // draw energy bar
+                drawEnergyBar(this)
+            }
+            me.onDeath = function() {
+                // remove itself from the list
+                const beacons = parentBoss.energyBeacons
+                beacons.splice(beacons.indexOf(this), 1)
+                // explode with the strength of its energy!
+                this.alive = false // to prevent retriggering infinitly
+                b.explosion(this.position, this.energy * this.radius * 15)
+                // when it dies, it reduces some of the boss' energy
+                parentBoss.energy -= 0.025
+                // and stuns it
+                mobs.statusStun(parentBoss, 70 + ~~(100 / simulation.difficulty))
+            }
+        }
+
+        function geneticSeeker(x, y, genome, parentBoss) {
+            // special bullets that get score based on their performance.
+            mobs.spawn(x, y, genome.vertexCount, genome.size, '#' + genome.color.map(it => (~~it).toString(16)).join(''))
+            const me = mob[mob.length - 1]
+            // apply genome
+            Matter.Body.setDensity(me, genome.density)
+            me.accelMag = genome.speed
+            // apply vertex offset
+            for (let i = 0; i < me.vertices.length; i++) {
+                const vertex = me.vertices[i]
+                const offset = genome.vertexOffset[i]
+                if (!offset) console.log(genome, me)
+                vertex.x += offset.x
+                vertex.y += offset.y
+            }
+
+            me.stroke = 'transparent'
+            Matter.Body.setDensity(me, 0.00001) //normal is 0.001
+            // increased if the orb done things that are deemed successful
+            me.score = 30
+            me.timeLeft = 9001 / 9
+            me.accelMag = 0.00017 * simulation.accelScale //* (0.8 + 0.4 * Math.random())
+            me.frictionAir = 0.01
+            me.restitution = 0.5
+            me.leaveBody = false
+            me.isDropPowerUp = false
+            me.isBadTarget = true
+            me.isMobBullet = true
+            me.showHealthBar = false
+            me.collisionFilter.category = cat.mobBullet
+            me.collisionFilter.mask = cat.player | cat.map | cat.body | cat.bullet
+            me.do = function() {
+                this.alwaysSeePlayer()
+                this.attraction()
+                this.timeLimit()
+
+                if (Matter.Query.collides(this, map).length > 0) {
+                    // colliding with the map gives a score reduction, 0.5 per tick
+                    this.score -= 0.5
+                }
+                // default score is slowly reduced every tick to give mobs that reached the player faster a benefit
+                this.score -= 0.05
+                if (this.score < 0) {
+                    this.alive = false // no point continuing if this orb is that bad! Silent death
+                }
+                // give a bonus if some projectile is nearby or the mouse position is close (like laser pointing)
+                // if a mob survives this for long, then it gets a score benefit.
+                const bulletCloseToOrb = bullet.some(it => dist2(this.position, it.position) < 10000 /* 100 ^ 2 */ )
+                // player shoots and aims close
+                const mouseCloseToOrb = dist2(this.position, simulation.mouseInGame) < 10000 && input.fire
+                if (bulletCloseToOrb || mouseCloseToOrb) {
+                    this.score += 1
+                }
+                // die if too far from the boss... It would be incredibly difficult to dodge otherwise
+                if (dist2(this.position, parentBoss.position) > 2000 * 2000) {
+                    this.alive = false
+                }
+                // DEBUG score printer
+                // ctx.font = '48px sans-serif'
+                // ctx.fillStyle = 'rgba(252, 0, 143, 1)'
+                // ctx.fillText(~~this.score, this.position.x - this.radius, this.position.y - this.radius)
+            }
+            me.onHit = function() {
+                // hitting the player gives a 50 points score bonus
+                this.score += 50
+                this.score += this.mass * 2 // bigger mass = bigger damage, add that too
+                // a marker for later
+                this.hitPlayer = true
+                this.explode(this.mass)
+            }
+            me.onDeath = function() {
+                if (!this.hitPlayer) {
+                    // if it didn't hit the player, give it a score based on its distance
+                    this.score += 10000 / this.distanceToPlayer()
+                }
+                // 3% chance to drop ammo
+                if (Math.random() > 0.97) {
+                    powerUps.spawn(this.position.x, this.position.y, 'ammo', true)
+                }
+                parentBoss.deadOrbs.push({ genome: genome, score: this.score })
+            }
+        }
+
+        function geneticBoss(x, y, radius = 130, spawnBossPowerUp = true) {
+            // a modified orb shooting boss that evolves its orbs.
+            // the way this boss works is different from the regular orb shooting boss,
+            // because the orbs have evolving properties via a "machine learning" scoring algorithm.
+            const MAX_BEACONS = Math.round(3 + Math.random() * simulation.difficulty / 3)
+            mobs.spawn(x, y, 8, radius, 'rgb(83, 32, 58)')
+            let me = mob[mob.length - 1]
+            me.isBoss = true
+
+            me.accelMag = 0.0001 * simulation.accelScale
+            me.fireFreq = Math.floor((330 * simulation.CDScale) / simulation.difficulty)
+            me.frictionStatic = 0
+            me.friction = 0
+            me.frictionAir = 0.02
+            me.memory = (420 / 69) * 42 // 🧌
+            me.repulsionRange = 1000000
+            me.energyBeacons = []
+            me.activeBalls = 0
+            // starts by random, or by the stored genomes if they exist
+            const init = () => ({ genome: generateGenome(), score: 0 })
+            me.fittestOrbs = (localStorage && localStorage.genome) ? JSON.parse(localStorage.genome) : [init(), init(), init()] // best genomes so far. Size of three
+            // when an orb died it's moved here. When a new spawn cycle starts, their scores get calculated
+            // and they get put in the fittest orbs array, if they are better than the old ones.
+            me.deadOrbs = []
+            me.energy = 1
+            // this boss has no orbitals, because it's not meant to ever attack on its own
+            me.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1)
+            // has a shield and sustains that shield
+            spawn.shield(me, x, y, Infinity)
+            me.fireFreq = 30
+            me.ionizeFreq = 20
+            me.ionized = []
+            me.laserRange = radius * 4
+
+            Matter.Body.setDensity(me, 0.0022 * 4 + 0.0002 * Math.sqrt(simulation.difficulty)) //extra dense //normal is 0.001 //makes effective life much larger
+            me.onDeath = function() {
+                if (spawnBossPowerUp) {
+                    powerUps.spawnBossPowerUp(this.position.x, this.position.y)
+                    const amount = ~~(5 * Math.random() * simulation.difficulty / 10) * 2
+                    for (let i = 0; i < amount; i++) {
+                        powerUps.spawn(this.position.x, this.position.y, 'ammo', true)
+                        if (Math.random() > 0.7) {
+                            powerUps.spawn(this.position.x, this.position.y, 'heal', true)
+                        }
+                    }
+                }
+                // keep the best genome and use it next fight...
+                if (localStorage) {
+                    localStorage.setItem("genome", JSON.stringify(this.fittestOrbs))
+                }
+
+                // stop spawning barrels
+                bossInit = false
+            }
+            me.onDamage = function() {}
+            me.spawnBeacon = function() {
+                // the vertex to spawn the beacon from
+                const vert = this.vertices[~~(Math.random() * this.vertices.length)]
+                // the position should be a little to the side to prevent crashing into the boss
+                // TODO check for collisions with the wall
+                const spawnPos = Vector.add(vert, Vector.mult(Vector.normalise(Vector.sub(this.position, vert)), -60))
+                // some velocity
+                const velocity = Vector.mult(Vector.normalise(Vector.sub(this.position, vert)), -5)
+                energyBeacon(spawnPos.x, spawnPos.y, this) // spawn the beacon, a bit ahead
+                const beacon = mob[mob.length - 1]
+                this.energyBeacons.push(beacon)
+                Matter.Body.setVelocity(beacon, {
+                    x: this.velocity.x + velocity.x,
+                    y: this.velocity.y + velocity.y
+                })
+            }
+            me.spawnOrbs = function() {
+                Matter.Body.setAngularVelocity(this, 0.11)
+                // sort the vertices by the distance to the player
+                const sorted = [...this.vertices].sort(dist2)
+                // spawn the bullets based on how close they are to the player.
+                // the way it works is it picks the fittest three orbs and clones them.
+                // but start by taking old mobs and checking if they are better than the new ones
+                let next
+                while ((next = this.deadOrbs.pop())) {
+                    // material costs are calculated as a contra to the score
+                    const cost = calculateGenomeCost(next.genome) * 500 // normalize via multiplication
+                    const totalScore = next.score - cost
+                    // try to insert itself into the best orbs, if it can
+                    for (let i = 0; i < this.fittestOrbs.length; i++) {
+                        const fitEntry = this.fittestOrbs[i]
+                        if (fitEntry.score < totalScore) {
+                            this.fittestOrbs[i] = next
+                            break
+                        }
+                    }
+                }
+                // finally sort them using their score
+                this.fittestOrbs.sort((a, b) => a.score - b.score)
+                // only take the genome, the score doesn't matter here
+                const bestOrbs = this.fittestOrbs.map(it => it.genome)
+                for (let vertex of sorted) {
+                    // pick a random fit orb and try to spawn it. If the cost is too high, it'll attempt
+                    // to generate a new random orb instead. If that orb is too expensive too, just ignore this vertex.
+                    // the evolution part comes here, as the genome is mutated first.
+                    let randGenome = mutateGenome(bestOrbs[~~(Math.random() * bestOrbs.length)])
+                    const cost = calculateGenomeCost(randGenome) * 2
+                    if (this.energy - cost < 0) {
+                        // okay this orb is too expensive for the boss to spawn,
+                        // make a new orb from scratch
+                        randGenome = generateGenome()
+                        const secondCost = calculateGenomeCost(randGenome)
+                        if (this.energy - secondCost < 0) {
+                            // that was too expensive too, heh
+                            continue
+                        }
+                    } else {
+                        // alright the boss can afford that
+                        this.energy -= Math.abs(cost) // TODO: Fix this, why the heck can it even be negative??
+                    }
+
+                    geneticSeeker(vertex.x, vertex.y, randGenome, this)
+                    // give the bullet a rotational velocity as if they were attached to a vertex
+                    const velocity = Vector.mult(
+                        Vector.perp(Vector.normalise(Vector.sub(this.position, vertex))),
+                        -10
+                    )
+                    Matter.Body.setVelocity(mob[mob.length - 1], {
+                        x: this.velocity.x + velocity.x,
+                        y: this.velocity.y + velocity.y
+                    })
+                }
+            }
+            me.do = function() {
+                this.seePlayerCheck()
+                this.checkStatus()
+                this.attraction()
+                this.repulsion()
+                // draw laser arcs if it sees the player
+                this.harmZone()
+                // 
+                const regularChance = Math.random() > 0.99
+                const biggerChance = Math.random() > 0.95 && this.energy > 0.25
+                // start by making sure there is always at least one beacon
+                if (this.energyBeacons.length === 0) {
+                    this.spawnBeacon()
+                }
+                // then, spawn some energy beacons if there are less than the maximum.
+                // small chance if there's no energy, bigger chance if there is at least 10% (which is drained)
+                if ((this.energyBeacons.length < MAX_BEACONS && biggerChance) || regularChance) {
+                    if (biggerChance) {
+                        // if the spawn was a selection of bigger chance, reduce 10% energy
+                        this.energy -= 0.10
+                    }
+                    this.spawnBeacon()
+                }
+                // then, spawn genetic seekers
+                if (this.seePlayer.recall && !(simulation.cycle % this.fireFreq)) {
+                    // fire a bullet from each vertex if there's enough energy
+                    if (this.energy > 0.15) {
+                        this.spawnOrbs()
+                    }
+                }
+
+                if (this.energy > 1) {
+                    // clean excess energy
+                    this.energy -= 0.003
+                } else {
+                    // or slowly generate energy
+                    this.energy += 0.001
+                }
+                // the boss will ionize every bullet in its radius, but that will cause its energy to deplete
+                if (!(simulation.cycle % this.ionizeFreq)) {
+                    for (let i = 0; i < bullet.length; i++) {
+                        const it = bullet[i]
+                        // if it's not a bot and it's close
+                        if (!it.botType && dist(this.position, it.position) < this.laserRange) {
+                            // add it to the ionized list
+                            this.ionized.push({ target: it, ticks: 0 })
+                        }
+                    }
+                }
+
+                for (let i = 0; i < this.ionized.length; i++) {
+                    const entry = this.ionized[i]
+
+                    // skip if there's not enough energy
+                    if (this.energy <= 0) break
+
+                    // terminate if it's no longer in the radius
+                    if (dist(this.position, entry.target.position) > this.laserRange) {
+                        this.ionized.splice(i, 1)
+                        continue
+                    }
+                    // terminate after some ticks
+                    if (++entry.ticks === 10) {
+                        entry.target.endCycle = 0
+                        // draw nice popping graphics
+                        simulation.drawList.push({
+                            x: entry.target.position.x,
+                            y: entry.target.position.y,
+                            radius: 5,
+                            color: '#f24',
+                            time: ~~(Math.random() * 20 + 10)
+                        })
+                        // and remove
+                        this.ionized.splice(i, 1)
+                        continue
+                    }
+                    // draw line
+                    ctx.beginPath()
+                    ctx.moveTo(this.position.x, this.position.y)
+                    ctx.lineTo(entry.target.position.x, entry.target.position.y)
+                    ctx.lineWidth = 7
+                    ctx.strokeStyle = `rgb(${60 - entry.ticks * 2}, 50, 50)`
+                    ctx.stroke()
+                    // reduce energy, as it's hard to ionize
+                    this.energy -= entry.target.mass / 25
+                }
+
+                // if it has energy, shield itself and drain energy
+                if (!this.isShielded && this.energy > 0.5) {
+                    spawn.shield(this, this.position.x, this.position.y, Infinity)
+                    this.energy -= 0.25
+                }
+                drawEnergyBar(this)
+                // change fill color
+                this.fill = `rgb(${((Math.sin(simulation.cycle / 100) + 1) / 2) * 100}, 32, 58)`
+            }
+            // start by spawning several beacons to gain initial energy
+            const amount = Math.ceil(2 + Math.random() * simulation.difficulty / 5)
+            for (let i = 0; i < amount; i++)
+                me.spawnBeacon()
+        }
+
+        // LEVEL SETUP
+        spawn.mapRect(level.enter.x, level.enter.y + 20, 100, 20) //don't change this
+
+        level.exit.x = 5700 //you exit at x
+        level.exit.y = -130 //you exit at y
+        spawn.mapRect(5800, -110, -100, 10)
+
+        level.defaultZoom = 2000 //how far out you want the image to be zoomed at (lower = zoom in, higher = zoom out)
+        simulation.zoomTransition(level.defaultZoom) //makes the level transition to have the zoom at the start of a level
+        document.body.style.backgroundColor = 'hsl(138, 3%, 74%)' //sets background color
+
+        //LEVEL STRUCTURE
+        spawn.mapRect(-3100, -100, 9200, 100)
+        spawn.mapRect(-3100, -600, 100, 500)
+        spawn.mapRect(-3100, -600, 1100, 100)
+        spawn.mapRect(-2100, -3100, 100, 2700)
+        spawn.mapRect(4800, -3100, 100, 2600)
+        spawn.mapRect(4800, -600, 1300, 100)
+        spawn.mapRect(6000, -600, 100, 600)
+
+        spawn.mapRect(400, -200, 2000, 100)
+        spawn.mapRect(600, -300, 1600, 100)
+        spawn.mapRect(800, -400, 1200, 100)
+        spawn.mapRect(1000, -500, 800, 100)
+        spawn.mapRect(1200, -600, 400, 100)
+        // roof
+        spawn.mapRect(-2100, -4350, 650, 1250)
+        spawn.mapRect(-1300, -4350, 1250, 1250)
+        spawn.mapRect(100, -4350, 1225, 1250)
+        spawn.mapRect(1475, -4350, 1325, 1250)
+        spawn.mapRect(2950, -4350, 1325, 1250)
+        spawn.mapRect(4425, -4350, 475, 1250)
+
+        // arc
+        // spawn.mapVertex(1400, -892, '700, -800, 700, -900, 1000, -1000, 1800, -1000, 2100, -900, 2100, -800')
+
+
+        //PLATFORMS
+        platformShadow(-1200, -500, 300, 100, shadows)
+        platformShadow(-400, -700, 300, 100, shadows)
+        platformShadow(400, -900, 300, 100, shadows)
+        platformShadow(-2000, -800, 300, 100, shadows)
+        platformShadow(-1000, -1000, 300, 100, shadows)
+        platformShadow(-400, -1300, 300, 100, shadows)
+        platformShadow(-1600, -1300, 300, 100, shadows)
+        platformShadow(-1300, -1600, 300, 100, shadows)
+        platformShadow(-2000, -1700, 300, 100, shadows)
+        platformShadow(-700, -1800, 300, 100, shadows)
+        platformShadow(-1500, -2100, 300, 100, shadows)
+        platformShadow(-600, -2200, 300, 100, shadows)
+        platformShadow(-2000, -2500, 300, 100, shadows)
+        platformShadow(-1100, -2400, 300, 100, shadows)
+        platformShadow(-500, -2700, 300, 100, shadows)
+        platformShadow(100, -2400, 300, 100, shadows)
+        platformShadow(700, -2700, 300, 100, shadows)
+
+        platformShadow(3700, -500, 300, 100, shadows)
+        platformShadow(2900, -700, 300, 100, shadows)
+        platformShadow(2100, -900, 300, 100, shadows)
+        platformShadow(4500, -800, 300, 100, shadows)
+        platformShadow(3500, -1000, 300, 100, shadows)
+        platformShadow(4100, -1300, 300, 100, shadows)
+        platformShadow(2900, -1300, 300, 100, shadows)
+        platformShadow(3800, -1600, 300, 100, shadows)
+        platformShadow(4500, -1700, 300, 100, shadows)
+        platformShadow(3200, -1800, 300, 100, shadows)
+        platformShadow(4000, -2100, 300, 100, shadows)
+        platformShadow(3100, -2200, 300, 100, shadows)
+        platformShadow(4500, -2500, 300, 100, shadows)
+        platformShadow(3600, -2400, 300, 100, shadows)
+        platformShadow(3000, -2700, 300, 100, shadows)
+        platformShadow(2400, -2400, 300, 100, shadows)
+        platformShadow(1800, -2700, 300, 100, shadows)
+
+        // cages
+        cage(-1492, -1200, 100, cages)
+        cage(-875, -2300, 300, cages)
+        cage(-1600, -3100, 1000, cages)
+        cage(225, -2300, 1000, cages)
+        cage(-750, -3100, 700, cages)
+        cage(-625, -1700, 1200, cages)
+        cage(2200, -3100, 500, cages)
+        cage(3275, -1700, 500, cages)
+        cage(3650, -900, 300, cages)
+        cage(2500, -2300, 300, cages)
+        cage(3625, -2300, 300, cages)
+        cage(3875, -1500, 300, cages)
+        cage(4025, -3100, 300, cages)
+
+        // boss cage
+        platformShadow(1275, -2150, 250, 100, shadows)
+        cage(1400, -2050, 500, cages, 'starter', true)
+        map[map.length] = Bodies.trapezoid(1400, -2193, 250, 100, 0.5)
+
+        //DEBRIS
+        //idk just put the debris wherever you want
+        spawn.debris(-550, -225, 100)
+        spawn.debris(-1150, -1725, 75)
+        spawn.debris(-275, -1400, 50)
+        spawn.debris(2850, -2075, 150)
+        spawn.debris(4250, -2250, 150)
+
+        //BOSS
+        // geneticBoss(1400, -3800)
+        anotherBoss(0, 0) //will only spawn historyBoss if there is an additional boss
+
+        //POWERUPS
+
+    },
+
     // ********************************************************************************************************
     // ********************************************************************************************************
     // ***************************************** training levels **********************************************
@@ -10175,7 +13794,7 @@ const level = {
         spawn.mapRect(1550, 12, 50, 25);
         spawn.mapRect(1600, -400, 50, 225); //exit room left upper wall
     },
-    matterWave() { //fire matter wave through the map to kill mosb
+    matterWave() { //fire wave through the map to kill mosb
         level.difficultyIncrease(1) //difficulty on training mode resets to zero with each new level
         level.setPosToSpawn(60, -50); //normal spawn
         spawn.mapRect(10, -10, 100, 20); //small platform for player
@@ -10187,17 +13806,17 @@ const level = {
         simulation.zoomTransition(level.defaultZoom, 1)
         document.body.style.backgroundColor = level.trainingBackgroundColor
         b.removeAllGuns();
-        b.giveGuns("matter wave")
+        b.giveGuns("wave")
         // b.guns[b.activeGun].ammo = 0
         // simulation.updateGunHUD();
         const door = level.door(1612.5, -175, 25, 190, 185, 3)
         let instruction = 0
-        level.trainingText(`use <strong class='color-g'>matter wave</strong> to clear the room of mobs`)
+        level.trainingText(`use <strong class='color-g'>wave</strong> to clear the room of mobs`)
 
         level.custom = () => {
             if (instruction === 0 && mob.length === 0) {
                 instruction++
-                level.trainingText(`<s>use <strong class='color-g'>matter wave</strong> to clear the room of mobs</s>`)
+                level.trainingText(`<s>use <strong class='color-g'>wave</strong> to clear the room of mobs</s>`)
             }
             //spawn ammo if you run out
             let isAmmo = false
